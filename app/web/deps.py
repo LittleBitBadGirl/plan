@@ -143,12 +143,22 @@ def _period_phase(day: int, avg_cycle: int, avg_period: int) -> str:
     return "pms"
 
 
-def _build_month_calendar(today: date, period_map: dict) -> tuple[str, int, list]:
-    """Обычный календарь текущего месяца — цифры = числа месяца.
-    period_map: {date: (has_pain, is_spotting)} — оба bool."""
+def _build_month_calendar(
+    anchor: date,
+    period_map: dict,
+    today: date,
+    archival_dates=frozenset(),
+) -> tuple[str, int, list]:
+    """Календарь месяца `anchor` — цифры = числа месяца.
+
+    period_map: {date: (has_pain, is_spotting)} — оба bool, только текущие отметки.
+    archival_dates: отметки старого приложения — показываем, но не даём менять:
+    в средние они не входят, и тап по ним только путал бы.
+    Дни позже `today` — «future» и не нажимаются.
+    """
     import calendar as _cal
 
-    year, month = today.year, today.month
+    year, month = anchor.year, anchor.month
     month_label = f"{_MONTH_NAMES[month]} {year}"
     start_weekday = date(year, month, 1).weekday()
     days_in_month = _cal.monthrange(year, month)[1]
@@ -164,6 +174,8 @@ def _build_month_calendar(today: date, period_map: dict) -> tuple[str, int, list
                 state = "spotting"
             else:
                 state = "period"
+        elif d in archival_dates:
+            state = "archival"
         elif d > today:
             state = "future"
         else:
@@ -179,12 +191,41 @@ def _build_month_calendar(today: date, period_map: dict) -> tuple[str, int, list
     return month_label, start_weekday, calendar_days
 
 
-# Пауза длиннее этого — не цикл. Между последней отметкой старого приложения
-# (март 2024) и первой отметкой нового (май 2026) был разрыв 792 дня, и он
-# попадал в «среднюю длину цикла» архива как один цикл. Такие промежутки —
-# пауза, а не цикл: в статистику не идут, у цикла перед паузой длина не
-# показывается (просьба Веры, 10.10.2026).
-MAX_CYCLE_LENGTH_DAYS = 60
+def _month_key(d: date) -> str:
+    return f"{d.year:04d}-{d.month:02d}"
+
+
+def _shift_month(d: date, delta: int) -> date:
+    """Первый день месяца со сдвигом на delta (отрицательный — назад)."""
+    idx = d.year * 12 + (d.month - 1) + delta
+    return date(idx // 12, idx % 12 + 1, 1)
+
+
+def _month_nav(anchor: date, today: date) -> dict:
+    """Ключи соседних месяцев для стрелок в карточке.
+
+    Вперёд дальше текущего месяца не пускаем: отмечать будущее нечего.
+    """
+    current_first = today.replace(day=1)
+    anchor_first = anchor.replace(day=1)
+    next_anchor = _shift_month(anchor_first, 1)
+    prev_anchor = _shift_month(anchor_first, -1)
+    return {
+        "month_key": _month_key(anchor_first),
+        "prev_month": _month_key(prev_anchor),
+        "next_month": _month_key(next_anchor) if next_anchor <= current_first else None,
+        "is_current_month": anchor_first == current_first,
+    }
+
+
+# Пауза длиннее этого — не цикл, а перерыв в наблюдениях. 60 дней было мало:
+# задержка 21.08 → 27.09.2026 (37 дней) и любая задержка дольше двух месяцев
+# выпадали из истории циклов, хотя трекер как раз для них и нужен (жалоба Веры,
+# 02.11.2026 «была большая задержка — это не повод разрывать отслеживание»).
+# Полгода — уже не цикл: между старым приложением (март 2024) и новым (май 2026)
+# разрыв 792 дня, и вот такие промежутки в статистику не идут; у цикла перед
+# разрывом длина не показывается («—»).
+MAX_CYCLE_LENGTH_DAYS = 180
 
 
 def _group_period_cycles(sorted_entries):
@@ -254,9 +295,13 @@ def _build_period_archive(archival_entries) -> Optional[dict]:
     }
 
 
-def compute_period_data(entries, today: date) -> dict:
+def compute_period_data(entries, today: date, month: date | None = None) -> dict:
     """
     entries: list of PeriodEntry objects.
+    month: первый день месяца, который рисуем в календаре (по умолчанию — текущий).
+        Стрелки в карточке листают месяцы назад, чтобы можно было поправить
+        отметку за прошлый месяц: раньше вид всегда был «сегодняшний», и
+        вчерашний день в новом месяце отметить было нечем (жалоба Веры, 02.11.2026).
     Returns context dict for the dashboard period tracker card.
 
     Spotting days (is_spotting=True) are tracked but excluded from avg_period.
@@ -264,17 +309,23 @@ def compute_period_data(entries, today: date) -> dict:
 
     Архивные записи (is_archival=True — перенесённые из старого приложения)
     в средние, текущий цикл и календарь не входят: для них считается
-    отдельный блок `archive`.
+    отдельный блок `archive`. В календаре они всё же видны (state="archival"),
+    но не нажимаются — иначе месяц выглядел бы пустым и отметку добавляли заново.
     """
     entries = list(entries)
     archival_entries = [e for e in entries if getattr(e, "is_archival", False)]
     entries = [e for e in entries if not getattr(e, "is_archival", False)]
     archive = _build_period_archive(archival_entries)
+    archival_dates = frozenset(e.date for e in archival_entries)
+    month_anchor = (month or today).replace(day=1)
+    nav = _month_nav(month_anchor, today)
 
     period_map = {e.date: (e.has_pain, e.is_spotting) for e in entries} if entries else {}
 
     if not entries:
-        month_label, start_weekday, calendar_days = _build_month_calendar(today, period_map)
+        month_label, start_weekday, calendar_days = _build_month_calendar(
+            month_anchor, period_map, today, archival_dates
+        )
         return {
             "has_data": False,
             "last_period_start": None,
@@ -295,6 +346,7 @@ def compute_period_data(entries, today: date) -> dict:
             "pending_spotting_days": 0,
             "pending_spotting_start": None,
             "archive": archive,
+            **nav,
         }
 
     sorted_entries = sorted(entries, key=lambda e: e.date)
@@ -378,7 +430,9 @@ def compute_period_data(entries, today: date) -> dict:
         current_phase_label = "Мазня (цикл не начался)"
         days_until_next = None
 
-    month_label, start_weekday, calendar_days = _build_month_calendar(today, period_map)
+    month_label, start_weekday, calendar_days = _build_month_calendar(
+        month_anchor, period_map, today, archival_dates
+    )
 
     # Only groups with an actual bleed day are cycles. A spotting-only group
     # (pre-menstrual spotting) is NOT a cycle — it's surfaced separately below.
@@ -441,6 +495,7 @@ def compute_period_data(entries, today: date) -> dict:
         "pending_spotting_days": pending_spotting_days,
         "pending_spotting_start": pending_spotting_start,
         "archive": archive,
+        **nav,
     }
 
 
@@ -448,25 +503,32 @@ PERIOD_DASHBOARD_WINDOW_DAYS = 120
 
 
 async def load_period_entries_for_dashboard(
-    db: AsyncSession, today: date, *, window_days: int = PERIOD_DASHBOARD_WINDOW_DAYS
+    db: AsyncSession, today: date, *, window_days: int | None = None
 ) -> list:
-    """Period entries для дашборда — только последние window_days.
+    """Period entries для дашборда — вся история, кроме архивной.
+
+    Раньше грузили окно в 120 дней: хватало для календаря текущего месяца, но
+    средняя длина цикла и число циклов считались по обрезанной истории и
+    расходились со страницей /cycle (в ноябре 2026 в окно не попадали циклы
+    мая–июля). Отметок десятки, окно экономило миллисекунды, а врало в цифрах —
+    поэтому грузим всё. `window_days` остался только для явных узких выборок.
 
     Архивные отметки (is_archival) в карточку дашборда не попадают — они живут
     отдельным блоком на /cycle.
     """
     from app.models.period_entry import PeriodEntry
 
-    window_start = today - timedelta(days=window_days)
-    result = await db.execute(
+    query = (
         select(PeriodEntry)
-        .where(PeriodEntry.date >= window_start)
         # NULL читаем как «не архив»: колонка заводилась позже данных, и сравнение
         # с False выбрасывало такие отметки из карточки, хотя в средние они
         # попадали (там пустое значение читается как false).
         .where(or_(PeriodEntry.is_archival.is_(None), PeriodEntry.is_archival == False))  # noqa: E712
         .order_by(PeriodEntry.date)
     )
+    if window_days is not None:
+        query = query.where(PeriodEntry.date >= today - timedelta(days=window_days))
+    result = await db.execute(query)
     return list(result.scalars().all())
 
 

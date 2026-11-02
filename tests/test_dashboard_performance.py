@@ -180,20 +180,34 @@ async def test_append_today_stats_oob_uses_single_bundle(db):
 
 
 @pytest.mark.asyncio
-async def test_load_period_entries_for_dashboard_window(db):
-    """Дашборд не тянет period entries старше окна."""
+async def test_load_period_entries_for_dashboard_covers_full_history(db):
+    """Дашборд считает средние по всей истории, а не по окну в 120 дней.
+
+    С окном в ноябре 2026 из средних выпадали циклы мая–июля, и карточка
+    расходилась с /cycle. Узкая выборка теперь только явным window_days.
+    """
     from app.models.period_entry import PeriodEntry
     from app.web.deps import PERIOD_DASHBOARD_WINDOW_DAYS, load_period_entries_for_dashboard
 
     today = date.today()
-    db.add(PeriodEntry(date=today - timedelta(days=PERIOD_DASHBOARD_WINDOW_DAYS + 10), has_pain=False))
-    db.add(PeriodEntry(date=today - timedelta(days=5), has_pain=True))
+    old_day = today - timedelta(days=PERIOD_DASHBOARD_WINDOW_DAYS + 10)
+    recent_day = today - timedelta(days=5)
+    db.add(PeriodEntry(date=old_day, has_pain=False))
+    db.add(PeriodEntry(date=recent_day, has_pain=True))
     await db.commit()
 
-    entries = await load_period_entries_for_dashboard(db, today)
-    dates = {e.date for e in entries}
-    assert today - timedelta(days=5) in dates
-    assert today - timedelta(days=PERIOD_DASHBOARD_WINDOW_DAYS + 10) not in dates
+    default_dates = {e.date for e in await load_period_entries_for_dashboard(db, today)}
+    assert recent_day in default_dates
+    assert old_day in default_dates, "вся история: отметки старше окна тоже нужны"
+
+    narrow_dates = {
+        e.date
+        for e in await load_period_entries_for_dashboard(
+            db, today, window_days=PERIOD_DASHBOARD_WINDOW_DAYS
+        )
+    }
+    assert recent_day in narrow_dates
+    assert old_day not in narrow_dates
 
 
 @pytest.mark.asyncio
