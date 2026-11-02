@@ -374,12 +374,19 @@ def compute_period_data(entries, today: date, month: date | None = None) -> dict
     # Is the most recent group spotting-only? → period not yet started
     pending_spotting = bool(cycles) and all(e.is_spotting for e in cycles[-1])
 
-    cycle_lengths = [
-        (cycle_starts[i + 1] - cycle_starts[i]).days
-        for i in range(len(cycle_starts) - 1)
-        # Паузу (разрыв длиннее MAX_CYCLE_LENGTH_DAYS) циклом не считаем.
-        if (cycle_starts[i + 1] - cycle_starts[i]).days <= MAX_CYCLE_LENGTH_DAYS
-    ]
+    # Длина каждого цикла по порядку групп: от старта до следующего старта.
+    # Список выровнен с cycle_starts — длина не «съезжает» на соседний цикл,
+    # когда в истории есть разрыв (тогда в списке стоит None).
+    group_lengths: list[int | None] = []
+    for i, start in enumerate(cycle_starts):
+        if i + 1 < len(cycle_starts):
+            gap = (cycle_starts[i + 1] - start).days
+            # Разрыв длиннее MAX_CYCLE_LENGTH_DAYS — перерыв в наблюдениях, не цикл.
+            group_lengths.append(gap if gap <= MAX_CYCLE_LENGTH_DAYS else None)
+        else:
+            group_lengths.append(None)  # текущий цикл ещё не закончился
+
+    cycle_lengths = [length for length in group_lengths if length is not None]
 
     # avg_period = mean of non-spotting days per REAL cycle (skip spotting-only groups)
     period_day_counts = [
@@ -442,7 +449,7 @@ def compute_period_data(entries, today: date, month: date | None = None) -> dict
         period_entries = [e for e in grp if not e.is_spotting]
         if not period_entries:
             continue
-        cl = cycle_lengths[real_idx] if real_idx < len(cycle_lengths) else None
+        cl = group_lengths[real_idx] if real_idx < len(group_lengths) else None
         pain_count = sum(1 for e in grp if e.has_pain)
         full_period_days = len(period_entries)
         first_period_date = period_entries[0].date
@@ -461,7 +468,9 @@ def compute_period_data(entries, today: date, month: date | None = None) -> dict
             "spotting_before": spotting_before,
             "spotting_after": spotting_after,
             "total_days": len(grp),
-            "is_current": cl is None,
+            # Текущий цикл — последняя группа со стартом; длина у него ещё
+            # не посчитана, и путать это с разрывом в истории нельзя.
+            "is_current": real_idx == len(cycle_starts) - 1,
             "deviation": round(cl - avg_cycle, 1) if cl is not None and cycle_lengths else None,
         })
         real_idx += 1

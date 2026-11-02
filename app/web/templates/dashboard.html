@@ -598,6 +598,13 @@ async function togglePeriodDay(dateStr, btn) {
         refreshPeriodCard(month);
     } catch (e) {
         console.error('Period toggle error:', e);
+        // Молчаливая ошибка выглядит как «отметка не ставится»: говорим прямо.
+        const hint = document.getElementById('period-card-hint');
+        if (hint) {
+            hint.textContent = 'не сохранилось — нажми ещё раз';
+            hint.classList.remove('text-gray-700');
+            hint.classList.add('text-rose-400');
+        }
     }
 }
 

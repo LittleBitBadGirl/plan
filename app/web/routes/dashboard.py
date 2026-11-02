@@ -115,7 +115,8 @@ async def dashboard(request: Request):
                 ),
             })
 
-        # Period tracker data (последние 120 дней — достаточно для фазы и календаря)
+        # Period tracker: вся неархивная история — средние считаются по ней,
+        # а не по окну в 120 дней (иначе карточка расходилась с /cycle).
         period_entries = await load_period_entries_for_dashboard(db, today)
         period_data = compute_period_data(period_entries, today)
 

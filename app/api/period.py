@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 from app.db.database import async_session
 from app.models.period_entry import PeriodEntry
@@ -20,7 +20,14 @@ async def toggle_period_day(data: PeriodToggleRequest):
       spotting  → period (no pain)
       period    → period + pain
       pain      → absent (delete)
+
+    Будущий день отметить нельзя: карточка листает месяцы, и раньше запрет жил
+    только в интерфейсе (disabled на кнопке). Отметка «на будущее» портит и
+    текущий день цикла, и средние, поэтому отказываем и на уровне API.
     """
+    if data.date > date.today():
+        raise HTTPException(status_code=400, detail="Будущий день отметить нельзя")
+
     async with async_session() as db:
         result = await db.execute(
             select(PeriodEntry).where(PeriodEntry.date == data.date)

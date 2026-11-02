@@ -5,11 +5,11 @@
 шести, потому что отметки мая–августа 2026 были помечены архивом (миграция 028),
 а задержка 21.08 → 27.09.2026 (37 дней) считалась разрывом наблюдений.
 """
-from datetime import date
+from datetime import date, timedelta
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 
 from app.models.period_entry import PeriodEntry
 from app.web.deps import compute_period_data
@@ -137,6 +137,39 @@ def test_gap_up_to_half_year_is_still_a_cycle_and_longer_is_break():
     )
     assert break_between_apps["archive"]["cycles"][0]["length"] is None
     assert break_between_apps["archive"]["avg_cycle"] is None
+
+
+def test_length_after_break_does_not_shift_to_the_previous_cycle():
+    """Разрыв в истории не сдвигает длины: у цикла после разрыва своя длина.
+
+    Старое построение (отфильтрованный список + индекс группы) приписывало
+    длину следующего цикла предыдущему, а цикл перед разрывом выглядел
+    «текущим».
+    """
+    entries = [
+        _entry("2026-01-05"),
+        _entry("2026-07-24"),  # разрыв 200 дней — перерыв в наблюдениях
+        _entry("2026-08-25"),
+    ]
+    data = compute_period_data(entries, date(2026, 9, 1))
+    cycles = data["cycles_history"]
+
+    assert [c["length"] for c in cycles] == [None, 32, None]
+    assert [c["is_current"] for c in cycles] == [False, False, True]
+    assert data["avg_cycle"] == 32
+
+
+@pytest.mark.asyncio
+async def test_future_day_is_rejected_by_api(client, db):
+    await db.execute(delete(PeriodEntry))
+    await db.commit()
+
+    tomorrow = date.today() + timedelta(days=1)
+    resp = await client.post("/api/period/toggle", json={"date": tomorrow.isoformat()})
+
+    assert resp.status_code == 400
+    left = await db.execute(select(PeriodEntry).where(PeriodEntry.date == tomorrow))
+    assert left.scalar_one_or_none() is None, "будущая отметка не должна сохраняться"
 
 
 @pytest.mark.asyncio
