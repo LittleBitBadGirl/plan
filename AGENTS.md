@@ -7,7 +7,7 @@
 ## Что это
 
 Персональный task-планировщик с Telegram-ботом. FastAPI + SQLite + HTMX + aiogram.
-Деплой: Docker Compose на VPS (91.186.217.66), reverse proxy через Nginx Proxy Manager.
+Деплой: Docker Compose на VPS (89.22.230.199), reverse proxy через Nginx Proxy Manager.
 
 ---
 
@@ -165,10 +165,10 @@ pytest tests/ -q
 ## Деплой (VPS)
 
 ```
-Сервер: root@91.186.217.66
+Сервер: root@89.22.230.199
 Проект: /opt/projects/planner
 Деплой: docker compose up -d --build
-Проверка: curl http://91.186.217.66/login
+Проверка: curl http://89.22.230.199/login
 ```
 
 Подробно: `docs/DEPLOY.md`

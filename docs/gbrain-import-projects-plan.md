@@ -117,7 +117,7 @@ Telegram ──► telegram_bot (aiogram, run_bot.py) ──► та же planne
 
 ## Деплой (production)
 
-- **VPS:** `91.186.217.66`, путь `/opt/projects/planner`
+- **VPS:** `89.22.230.199`, путь `/opt/projects/planner`
 - **Docker:** `task_planner` + `telegram_bot`, сеть `npm_default` (external), порт 8000 **не** публикуется наружу
 - **NPM:** Forward Host `task_planner:8000`, SSL Let's Encrypt
 - **Проверка:** `docker exec task_planner curl -s http://127.0.0.1:8000/api/health`

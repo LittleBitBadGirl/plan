@@ -124,9 +124,10 @@ class TestTodayLoadBannerHTMX:
         assert "1 готово" in resp.text
         assert "9 осталось" in resp.text
 
-    async def test_append_today_stats_oob_includes_subtask_block_id(self, db):
+    async def test_append_today_stats_oob_has_no_subtask_block(self, db):
+        """Полоску подзадач Вера убрала 24.11.2026: функции у неё не осталось."""
         await _seed_overdue_subtask_parent(db, sub_count=3, overdue_open=3)
 
         html = await append_today_stats_oob("", db)
-        assert 'id="today-subtask-stats-block"' in html
-        assert 'id="today-subtask-counter"' in html
+        assert 'id="today-subtask-stats-block"' not in html
+        assert 'id="today-stats-counter"' in html

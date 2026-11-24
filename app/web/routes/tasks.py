@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request, Form, HTTPException, Query
+from fastapi import APIRouter, Request, Form, HTTPException, Query, BackgroundTasks
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, Response
 from sqlalchemy import select, func, delete
 from sqlalchemy.orm import selectinload
@@ -21,6 +21,7 @@ from app.services.day_pool_service import take_to_day, return_to_backlog
 from app.services.day_win_service import sync_day_win
 from app.services.task_delete_service import delete_tasks_hard
 from app.services.category_memory_service import remember_category
+from app.services.jev_category_service import categorize_task_by_id
 
 from app.web.deps import (
     templates,
@@ -383,6 +384,7 @@ async def tasks_list_htmx(request: Request):
 @router.post("/tasks/create", response_class=HTMLResponse)
 async def task_create_htmx(
     request: Request,
+    background_tasks: BackgroundTasks,
     title: str = Form(...),
     category_id: str = Form(None),
     where: str = Form("today"),
@@ -410,9 +412,11 @@ async def task_create_htmx(
             pass
 
     async with async_session() as db:
-        # Категория ставится ТОЛЬКО при явном выборе. AI-категоризация убрана
-        # из создания задачи (тормозила ответ до ~25с при недоступности
-        # провайдеров). Незакатегоризированные задачи разбирает крон-категоризатор.
+        # Категория ставится только при явном выборе. Без выбора её подбирает
+        # Jev ПОСЛЕ ответа страницы (BackgroundTasks): синхронная категоризация
+        # раньше тормозила создание задачи до 25 секунд, а без неё задача висела
+        # в личной половине бэклога. Пока Jev не ответил, половину бэклога
+        # решает правило рабочего окна (deps.uncategorized_in_work_time).
         final_category_id = int(category_id) if (category_id and category_id.isdigit()) else None
 
         task = Task(
@@ -426,6 +430,10 @@ async def task_create_htmx(
         )
         db.add(task)
         await db.commit()
+        await db.refresh(task)
+
+        if final_category_id is None:
+            background_tasks.add_task(categorize_task_by_id, task.id)
 
         return HTMLResponse(content=await get_tasks_today(db, request))
 

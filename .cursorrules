@@ -95,7 +95,7 @@ pytest tests/ -q
 
 ## 8. Деплой
 
-- VPS: `root@91.186.217.66`, проект: `/opt/projects/planner`
+- VPS: `root@89.22.230.199`, проект: `/opt/projects/planner`
 - Docker Compose: `docker compose up -d --build`
-- Проверка: `curl http://91.186.217.66/login`
+- Проверка: `curl http://89.22.230.199/login`
 - Подробно: `docs/DEPLOY.md`

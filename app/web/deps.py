@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 from fastapi import Request
 from markupsafe import Markup, escape
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import select, func, or_, and_
+from sqlalchemy import select, func, or_, and_, cast, Integer
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -66,17 +66,53 @@ def work_category_id_subquery():
 
 def work_task_filter():
     """Условие «задача рабочая»."""
-    return Task.category_id.in_(work_category_id_subquery())
+    return or_(
+        Task.category_id.in_(work_category_id_subquery()),
+        and_(Task.category_id.is_(None), uncategorized_in_work_time()),
+    )
+
+
+# Рабочее окно Веры: будни 10:00–19:00. Задача БЕЗ категории, созданная в это
+# окно, попадает в рабочую половину бэклога (решение Веры 24.11.2026): быстрый
+# ввод обычно про работу, а пока категоризатор не ответил, задача иначе висела
+# бы в личной части. Признак считается по времени СОЗДАНИЯ, а не просмотра —
+# иначе задача прыгала бы между половинами в зависимости от времени суток.
+WORK_START_HOUR = 10
+WORK_END_HOUR = 19
+
+
+def uncategorized_in_work_time():
+    """Задача без категории, созданная в рабочее окно (пн–пт, 10:00–19:00 МСК).
+
+    Время считаем в МСК явно (+3 часа от UTC), а не через SQLite `localtime`:
+    тот берёт зону контейнера, и при `TZ=UTC` то же самое время создания
+    становилось личным вместо рабочего. `created_at` пишется серверным
+    `CURRENT_TIMESTAMP`, то есть наивным UTC.
+
+    Пустая дата создания — НЕ рабочая: без явного `IS NOT NULL` сравнение даёт
+    SQL NULL, и задача не попадала ни в одну половину бэклога.
+    """
+    ms_crated = func.datetime(Task.created_at, "+3 hours")
+    weekday = func.strftime("%w", ms_crated)  # 0 = воскресенье
+    hour = cast(func.strftime("%H", ms_crated), Integer)
+    return and_(
+        Task.created_at.isnot(None),
+        weekday.in_(["1", "2", "3", "4", "5"]),
+        hour >= WORK_START_HOUR,
+        hour < WORK_END_HOUR,
+    )
 
 
 def not_work_task_filter():
-    """Условие «задача не рабочая»: прячем только рабочие.
+    """Условие «задача не рабочая» — ровно дополнение к work_task_filter().
 
-    Задачи без категории остаются видимыми — они заведомо не про работу.
+    Задача без категории попадает в личную половину, только если она создана
+    вне рабочего окна. Пока фильтры не были дополнением друг друга, задача
+    без категории висела в обеих половинах сразу.
     """
     return or_(
-        Task.category_id.is_(None),
-        Task.category_id.notin_(work_category_id_subquery()),
+        and_(Task.category_id.isnot(None), Task.category_id.notin_(work_category_id_subquery())),
+        and_(Task.category_id.is_(None), ~uncategorized_in_work_time()),
     )
 
 
@@ -896,7 +932,6 @@ def _today_roots_filter(today: date, hide_work: bool = False) -> list:
 class DashboardDayStats:
     completed: int
     total: int
-    subtask_progress: dict
     ai_warning: Optional[str]
     recurring_today: list
     actionable_completed: int
@@ -981,32 +1016,6 @@ async def get_dashboard_day_stats(
     completed = standalone_completed + recurring_completed + day_subs_completed
     total = standalone_total + len(recurring_all) + len(day_subs)
 
-    parent_total = 0
-    parent_done = 0
-    subtask_total = 0
-    subtask_done = 0
-    for root in roots_with_sub:
-        subs = subs_by_parent.get(root.id, [])
-        if not subs:
-            continue
-        parent_total += 1
-        all_done = True
-        for sub in subs:
-            subtask_total += 1
-            if sub.status == "выполнена":
-                subtask_done += 1
-            else:
-                all_done = False
-        if all_done:
-            parent_done += 1
-
-    subtask_progress = {
-        "parent_total": parent_total,
-        "parent_done": parent_done,
-        "subtask_total": subtask_total,
-        "subtask_done": subtask_done,
-    }
-
     actionable_subs: list[Task] = []
     for root in roots_with_sub:
         for sub in subs_by_parent.get(root.id, []):
@@ -1029,7 +1038,6 @@ async def get_dashboard_day_stats(
     return DashboardDayStats(
         completed=completed,
         total=total,
-        subtask_progress=subtask_progress,
         ai_warning=ai_warning,
         recurring_today=recurring_today,
         actionable_completed=actionable_completed,
@@ -1042,12 +1050,6 @@ async def get_today_progress(db: AsyncSession) -> tuple[int, int]:
     день подзадачи и регулярные — ровно карточки, которые видны в дне."""
     bundle = await get_dashboard_day_stats(db)
     return bundle.completed, bundle.total
-
-
-async def get_subtask_today_progress(db: AsyncSession) -> dict:
-    """Прогресс задач С подзадачами: родители + подзадачи."""
-    bundle = await get_dashboard_day_stats(db)
-    return bundle.subtask_progress
 
 
 async def get_today_stats(db: AsyncSession):
@@ -1071,42 +1073,6 @@ def today_stats_oob_html(completed: int, total: int) -> str:
         f'<div id="today-progress-bar" hx-swap-oob="true" '
         f'class="bg-amber-600 h-full transition-all duration-500" '
         f'style="width: {pct}%"></div>'
-    )
-
-
-def today_subtask_stats_oob_html(sp: dict) -> str:
-    """HTMX OOB: полоска прогресса подзадач (сегментированная) + лейбл «Сделано X/Y»."""
-    if sp["parent_total"] == 0:
-        return (
-            f'<div id="today-subtask-stats-block" hx-swap-oob="true" class="hidden"></div>'
-        )
-
-    # Сегментированная полоска: каждый сегмент = одна подзадача
-    segments_html = ""
-    if sp["subtask_total"] > 0:
-        segs = []
-        for i in range(sp["subtask_total"]):
-            is_done = i < sp["subtask_done"]
-            segs.append(
-                f'<div class="flex-1 h-full rounded-sm transition-all duration-500 '
-                f'{"bg-amber-600" if is_done else "bg-dark-600"}'
-                f'{" mx-px first:ml-0 last:mr-0" if sp["subtask_total"] > 1 else ""}'
-                f'"></div>'
-            )
-        segments_html = "".join(segs)
-
-    return (
-        f'<div id="today-subtask-stats-block" hx-swap-oob="true" class="w-full lg:flex-1 lg:max-w-sm">'
-        f'<div class="flex justify-between items-center mb-1 px-1">'
-        f'<span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Подзадачи</span>'
-        f'<span id="today-subtask-counter" class="font-bold text-sm text-amber-600">'
-        f'{sp["parent_done"]}/{sp["parent_total"]}'
-        f'</span>'
-        f'</div>'
-        f'<div id="today-subtask-bar" class="w-full bg-dark-800 rounded-full h-1.5 lg:h-1 border border-dark-600 overflow-hidden flex">'
-        f'{segments_html}'
-        f'</div>'
-        f'</div>'
     )
 
 
@@ -1150,7 +1116,6 @@ async def append_today_stats_oob(content: str, db: AsyncSession, request=None) -
     return (
         content
         + today_stats_oob_html(bundle.completed, bundle.total)
-        + today_subtask_stats_oob_html(bundle.subtask_progress)
         + ai_warning_oob_from(bundle.ai_warning)
         + render_day_pool_block(pool, oob=True)
         + render_day_win_block(day_win, oob=True)
@@ -1769,7 +1734,7 @@ async def get_tasks_today(db: AsyncSession, request: Request):
     standalone_tasks = [t for t in tasks if not subtasks_map.get(t.id)]
 
     template = templates.get_template("partials/tasks_list_split.html")
-    taken_subs = await get_day_taken_subtasks(db, today)
+    taken_subs = await get_day_taken_subtasks(db, today, hide_work=weekend_hide_work(request))
     # Состояние дня уходит в шаблон: по нему список отличает «день был и всё
     # закрыто» от «дня ещё не было» (см. partials/tasks_list_split.html).
     # На выходном состояния нет: список показывает весь личный бэклог, и
@@ -1791,22 +1756,31 @@ async def get_tasks_today(db: AsyncSession, request: Request):
     return await append_today_stats_oob(content, db, request)
 
 
-async def get_day_taken_subtasks(db: AsyncSession, today: Optional[date] = None) -> list[dict]:
+async def get_day_taken_subtasks(
+    db: AsyncSession, today: Optional[date] = None, hide_work: bool = False
+) -> list[dict]:
     """Подзадачи, взятые на день, вместе с родителем — для подписи «из задачи».
 
     Родитель в день не попадает: Вера берёт куски, а большая задача ждёт в
     бэклоге и закрывается сама, когда закроются все её подзадачи.
+
+    ``hide_work`` — выходной и Вера не просила показать работу: карточки
+    прячем тем же фильтром, что и счётчик прогресса. Иначе взятая на день
+    подзадача без категории оставалась на экране, но не считалась в «X из Y».
     """
     today = today or date.today()
+    filters = [
+        Task.planned_for == today,
+        Task.parent_task_id.isnot(None),
+        Task.item_kind == "task",
+        task_is_open(),
+    ]
+    if hide_work:
+        filters.append(not_work_task_filter())
     result = await db.execute(
         select(Task)
         .options(selectinload(Task.category))
-        .where(
-            Task.planned_for == today,
-            Task.parent_task_id.isnot(None),
-            Task.item_kind == "task",
-            task_is_open(),
-        )
+        .where(*filters)
         .order_by(Task.id.asc())
     )
     subs = list(result.scalars().all())
@@ -1956,9 +1930,7 @@ __all__ = [
     "get_today_stats",
     "get_today_progress",
     "get_today_actionable_stats",
-    "get_subtask_today_progress",
     "today_stats_oob_html",
-    "today_subtask_stats_oob_html",
     "ai_warning_oob_from",
     "append_today_stats_oob",
     "load_subtasks_map",

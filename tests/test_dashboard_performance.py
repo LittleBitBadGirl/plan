@@ -160,8 +160,7 @@ async def test_dashboard_day_stats_loads_recurring_once(db):
     ) as mock_load:
         bundle = await get_dashboard_day_stats(db, today)
         assert mock_load.await_count == 1
-        assert bundle.subtask_progress["parent_total"] == 1
-        assert bundle.subtask_progress["subtask_total"] == 3
+        assert bundle.total == 0
 
 
 @pytest.mark.asyncio
@@ -175,7 +174,6 @@ async def test_append_today_stats_oob_uses_single_bundle(db):
         html = await append_today_stats_oob("", db)
         assert mock_bundle.await_count == 1
         assert 'id="today-stats-counter"' in html
-        assert 'id="today-subtask-stats-block"' in html
         assert 'id="ai-warning-block"' in html
 
 

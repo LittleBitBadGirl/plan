@@ -80,5 +80,5 @@ Senior AI-инженер: архитектура, код, `pytest tests/` пер
 ```
 Задача: задеплоить main на VPS по docs/DEPLOY.md.
 Не менять код — только deploy и проверки: health, /login, /finance.
-Путь: /opt/projects/planner, IP 91.186.217.66.
+Путь: /opt/projects/planner, IP 89.22.230.199.
 ```

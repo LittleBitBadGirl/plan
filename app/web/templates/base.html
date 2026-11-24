@@ -131,12 +131,13 @@
                                    class="pnav__child {% if on_backlog and v == 'categories' %}is-active{% endif %}">Категории задач</a>
                                 <a href="/career" @click="sidebarOpen = false"
                                    class="pnav__child {% if p == '/career' %}is-active{% endif %}">Карьерный капитал</a>
+                                <a href="/recurring" @click="sidebarOpen = false"
+                                   class="pnav__child {% if p == '/recurring' %}is-active{% endif %}">Периодические</a>
+                                <a href="/archive" @click="sidebarOpen = false"
+                                   class="pnav__child {% if p == '/archive' %}is-active{% endif %}">Архив</a>
                             </div>
                         </div>
-                        <a href="/recurring" @click="sidebarOpen = false"
-                           class="pnav__child {% if p == '/recurring' %}is-active{% endif %}">Периодические</a>
-                        <a href="/archive" @click="sidebarOpen = false"
-                           class="pnav__child {% if p == '/archive' %}is-active{% endif %}">Архив</a>
+                        {# «Читать» к задачам не относится — остаётся на уровне дашборда. #}
                         <a href="/reading" @click="sidebarOpen = false"
                            class="pnav__child {% if p == '/reading' %}is-active{% endif %}">Читать</a>
                     </div>

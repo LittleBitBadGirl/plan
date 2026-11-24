@@ -4,6 +4,16 @@
    «закрыть», «удалить» и «взять подзадачу» подменяют #backlog-list целиком.
    Вера: личные дела тянутся месяцами и должны быть перед глазами, а рабочие —
    не смешиваться с ними. #}
+{# Счётчик задач без категории. Живёт здесь, а не в шапке страницы: этот блок
+   перерисовывается после каждого действия в бэклоге, и число не отстаёт от
+   списка. В шапке он выглядел бы устаревшим сразу после добавления задачи
+   (нашёл критик 24.11.2026). #}
+{% set uncategorized = (work_tasks + personal_tasks) | selectattr('category_id', 'none') | list | length %}
+{% if uncategorized %}
+<div class="mb-3 rounded-lg border border-amber-700/50 bg-amber-900/20 px-3 py-2 text-[12px] text-amber-200">
+    Без категории: <span class="font-bold tabular-nums">{{ uncategorized }}</span> — помечены в списке, проставь руками
+</div>
+{% endif %}
 <div class="backlog-halves">
     <section>
         <div class="flex items-center gap-2 mb-2.5 px-1">

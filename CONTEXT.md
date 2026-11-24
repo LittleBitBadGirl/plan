@@ -35,11 +35,11 @@
 - **AI Stack:** Groq API (Llama 3.3 70B для текста, Llama 4 Scout для фото).
 - **Backend:** FastAPI + SQLAlchemy.
 - **Frontend:** HTML + Tailwind + HTMX.
-- **Server:** Docker Compose на Ubuntu (91.186.217.66).
+- **Server:** Docker Compose на Ubuntu (89.22.230.199).
 - **Reverse Proxy:** Nginx Proxy Manager уже развёрнут на сервере (сеть `npm_default` — external).
-  - NPM-панель: `http://91.186.217.66:81`
+  - NPM-панель: `http://89.22.230.199:81`
   - Для добавления SSL: Proxy Host → Forward `task_planner:8000` (порт 8000 **не** публикуется на IP). См. `docs/NPM_PROXY.md`.
-  - Нужен домен (A-запись → 91.186.217.66). Без домена — вариант DuckDNS (бесплатный субдомен).
+  - Нужен домен (A-запись → 89.22.230.199). Без домена — вариант DuckDNS (бесплатный субдомен).
 
 ---
 

@@ -139,22 +139,6 @@
 
         <div class="w-full lg:flex-1 lg:order-none dash-top-strip">
             {% include "partials/reading_shortcut.html" %}
-
-            {% if subtask_progress.parent_total > 0 %}
-            <div id="today-subtask-stats-block" class="flex-1">
-                <div class="flex justify-between items-center mb-1 px-1">
-                    <span class="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Подзадачи</span>
-                    <span id="today-subtask-counter" class="font-bold text-sm text-amber-600">{{ subtask_progress.parent_done }}/{{ subtask_progress.parent_total }}</span>
-                </div>
-                <div id="today-subtask-bar" class="w-full bg-dark-800 rounded-full h-1.5 border border-dark-600 overflow-hidden flex">
-                    {% if subtask_progress.subtask_total > 0 %}
-                    {% for i in range(subtask_progress.subtask_total) %}
-                    <div class="flex-1 h-full transition-all duration-500 {{ 'bg-amber-600' if i < subtask_progress.subtask_done else 'bg-dark-600' }}{{ ' mx-px first:ml-0 last:mr-0' if subtask_progress.subtask_total > 1 else '' }}"></div>
-                    {% endfor %}
-                    {% endif %}
-                </div>
-            </div>
-            {% endif %}
         </div>
 
         {# Достижение и новая задача — одним стилем: без плюсов, с теми же

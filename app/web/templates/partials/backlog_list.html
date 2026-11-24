@@ -33,13 +33,19 @@
                     {% endif %}
                 </div>
 
-                {% if task.category or (current_subtasks and current_subtasks|length > 0) %}
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                     {% if task.category %}
                     <span class="text-[11px] text-accent/80 font-medium break-words [overflow-wrap:anywhere]"
                           title="{% if task.category.parent %}{{ task.category.parent.name }} → {% endif %}{{ task.category.name }}">
                         {% if task.category.parent %}{{ task.category.parent.name }} → {% endif %}{{ task.category.name }}
                     </span>
+                    {% else %}
+                    {# Категоризатор (Jev) не смог определить тему или не был уверен.
+                       Метка нужна, чтобы такие задачи не растворялись в полотне:
+                       Вера проходит по ним руками (решение 24.11.2026). #}
+                    <a href="/tasks/{{ task.id }}/edit"
+                       class="uncategorized-badge inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-900/40 border border-amber-700/60 rounded px-1.5 py-0.5 hover:bg-amber-900/60 transition-colors"
+                       title="Категория не определена — открой карточку и выбери категорию">без категории</a>
                     {% endif %}
                     {% if current_subtasks and current_subtasks|length > 0 %}
                     {% set done = current_subtasks | selectattr("status", "equalto", "выполнена") | list | length %}
@@ -49,7 +55,6 @@
                     </span>
                     {% endif %}
                 </div>
-                {% endif %}
             </div>
 
             <div class="backlog-actions flex items-start gap-0.5 shrink-0 opacity-100 sm:opacity-90 sm:group-hover:opacity-100">

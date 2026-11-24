@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request, Form, HTTPException
+from fastapi import APIRouter, Request, Form, HTTPException, BackgroundTasks
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, Response
 from sqlalchemy import select, func, delete
 from sqlalchemy.orm import selectinload
@@ -40,7 +40,7 @@ from app.services.day_pool_service import (
     take_to_day,
 )
 from app.services.task_delete_service import delete_tasks_hard
-from app.services.ai_service import ai_service
+from app.services.jev_category_service import categorize_task_by_id
 
 router = APIRouter()
 
@@ -203,6 +203,7 @@ async def backlog_page(request: Request, view: str = "tasks"):
 @router.post("/backlog/create", response_class=HTMLResponse)
 async def backlog_create_htmx(
     request: Request,
+    background_tasks: BackgroundTasks,
     title: str = Form(...),
     category_id: str = Form(None),
 ):
@@ -215,15 +216,6 @@ async def backlog_create_htmx(
         final_category_id = None
         if category_id and category_id.isdigit():
             final_category_id = int(category_id)
-        else:
-            cat_stmt = select(Category).where(Category.type == "task").order_by(
-                Category.is_global.desc(), Category.name
-            )
-            cat_res = await db.execute(cat_stmt)
-            all_cats = [{"id": c.id, "name": c.name, "is_global": c.is_global} for c in cat_res.scalars().all()]
-            ai_result = await ai_service.categorize(title, all_cats)
-            if ai_result and ai_result.get("category_id"):
-                final_category_id = int(ai_result["category_id"])
 
         task = Task(
             title=title,
@@ -234,6 +226,12 @@ async def backlog_create_htmx(
         )
         db.add(task)
         await db.commit()
+        await db.refresh(task)
+
+        # Без явного выбора категорию подбирает Jev фоном: синхронный вызов
+        # держал ответ страницы до 25 секунд при недоступном провайдере.
+        if final_category_id is None:
+            background_tasks.add_task(categorize_task_by_id, task.id)
 
         return HTMLResponse(content=await _render_backlog_list(request, db))
 

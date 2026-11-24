@@ -7,7 +7,7 @@
 Рабочей считается и категория из списка, и её подкатегория — у Веры клиенты висят
 подкатегориями под «Работа», по имени подкатегории их не отловить.
 """
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy import select
@@ -15,6 +15,16 @@ from sqlalchemy import select
 from app.models.category import Category
 from app.models.task import Task
 from app.web.deps import _today_roots_filter
+
+# Время создания задачи без категории: суббота, полдень по локальному времени.
+# С 24.11.2026 задача без категории, созданная в рабочее окно (пн–пт 10:00–19:00),
+# считается рабочей — поэтому для «личной» задачи нужна суббота.
+LOCAL_TZ = datetime.now().astimezone().tzinfo
+
+
+def _weekend_created_at() -> datetime:
+    local = datetime(2026, 9, 19, 12, 0, tzinfo=LOCAL_TZ)  # суббота
+    return local.astimezone(timezone.utc).replace(tzinfo=None)
 
 
 async def _make_tasks(db, due_date=None):
@@ -38,10 +48,19 @@ async def _make_tasks(db, due_date=None):
         [
             Task(title="Рабочая", category_id=client_sub.id, planned_for=today, status="новая", source="web", item_kind="task"),
             Task(title="Личная", category_id=personal.id, planned_for=today, status="новая", source="web", item_kind="task"),
-            Task(title="Без категории", category_id=None, planned_for=today, status="новая", source="web", item_kind="task"),
+            Task(
+                title="Без категории",
+                category_id=None,
+                planned_for=today,
+                status="новая",
+                source="web",
+                item_kind="task",
+                created_at=_weekend_created_at(),
+            ),
         ]
     )
     await db.commit()
+    return {"personal_id": personal.id}
 
 
 async def _visible_titles(db, today, hide_work):
@@ -91,7 +110,8 @@ async def test_weekend_filter_holds_after_actions(client, db, monkeypatch):
     from app.web.routes import dashboard as dashboard_module
     import app.web.deps as deps_module
 
-    await _make_tasks(db, due_date=date(2026, 9, 19))
+    ids = await _make_tasks(db, due_date=date(2026, 9, 19))
+    personal_id = ids["personal_id"]
     monkeypatch.setattr(dashboard_module, "date", _Saturday)
     monkeypatch.setattr(deps_module, "date", _Saturday)
     # иначе создаваемая задача ляжет на настоящую пятницу и не попадёт в субботний список
@@ -104,7 +124,10 @@ async def test_weekend_filter_holds_after_actions(client, db, monkeypatch):
     # счётчик показывает «готово/всего» по задачам дня: на экране две, рабочая скрыта
     assert "0/2" in stats.text
 
-    created = await client.post("/tasks/create", data={"title": "Задача в субботу", "category_id": ""})
+    created = await client.post(
+        "/tasks/create",
+        data={"title": "Задача в субботу", "category_id": str(personal_id)},
+    )
     assert created.status_code == 200
     assert "Рабочая" not in created.text
     assert "Личная" in created.text

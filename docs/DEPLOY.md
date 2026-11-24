@@ -2,7 +2,7 @@
 
 Схема: `Браузер ──HTTPS──► NPM (443) ──► task_planner:8000`
 
-**VPS:** `91.186.217.66` · путь `/opt/projects/planner/`
+**VPS:** `89.22.230.199` · путь `/opt/projects/planner/`
 
 ---
 
@@ -97,7 +97,7 @@ Force SSL, HTTP/2, Let's Encrypt — вкл.
 
 | Тип | Имя | Значение |
 |-----|-----|----------|
-| A | `planner` | `91.186.217.66` |
+| A | `planner` | `89.22.230.199` |
 
 ### Не делать
 
@@ -114,7 +114,7 @@ Force SSL, HTTP/2, Let's Encrypt — вкл.
 | Let's Encrypt failed | DNS A → VPS; порты 80/443 открыты |
 | :8000 снаружи открыт | Убрать publish порта в compose |
 
-Проверка: `curl -m 3 http://91.186.217.66:8000` — timeout/refused (ожидаемо).
+Проверка: `curl -m 3 http://89.22.230.199:8000` — timeout/refused (ожидаемо).
 
 ---
 

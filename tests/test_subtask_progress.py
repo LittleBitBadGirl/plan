@@ -5,7 +5,7 @@ import pytest
 from app.models.recurring import RecurringTask
 from app.models.recurring_completion import RecurringCompletion
 from app.models.task import Task
-from app.web.deps import get_today_progress, get_today_actionable_stats, get_subtask_today_progress
+from app.web.deps import get_today_progress, get_today_actionable_stats
 
 
 @pytest.mark.asyncio
@@ -22,7 +22,7 @@ async def test_progress_leaf_task(db):
 
 @pytest.mark.asyncio
 async def test_progress_parent_with_subs_excluded_from_progress_bar(db):
-    """Родитель с подзадачами не входит в полоску ПРОГРЕСС — только в ПОДЗАДАЧИ."""
+    """Родитель с подзадачами не входит в полоску ПРОГРЕСС — идут только карточки дня."""
     today = date.today()
     parent = Task(title="Лендинг", planned_for=today, status="новая", source="web")
     db.add(parent)
@@ -35,10 +35,6 @@ async def test_progress_parent_with_subs_excluded_from_progress_bar(db):
     completed, total = await get_today_progress(db)
     assert total == 0
     assert completed == 0
-
-    sp = await get_subtask_today_progress(db)
-    assert sp["parent_total"] == 1
-    assert sp["subtask_total"] == 13
 
 
 @pytest.mark.asyncio

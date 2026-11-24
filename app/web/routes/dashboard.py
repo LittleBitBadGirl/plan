@@ -182,7 +182,6 @@ async def dashboard(request: Request):
         bundle = await get_dashboard_day_stats(db, today, hide_work=hide_work)
         recurring_today = bundle.recurring_today
         completed, total = bundle.completed, bundle.total
-        subtask_progress = bundle.subtask_progress
         ai_warning = bundle.ai_warning
 
         # Сводка дня и взятые подзадачи — блок считается сервером, чтобы числа
@@ -192,7 +191,7 @@ async def dashboard(request: Request):
         day_pool = await build_day_pool_context(
             db, request, today, progress=(completed, total)
         )
-        taken_subtasks = await get_day_taken_subtasks(db, today)
+        taken_subtasks = await get_day_taken_subtasks(db, today, hide_work=hide_work)
 
         shopping_items = await load_active_shopping(db)
         reading_items = await load_active_reading(db)
@@ -253,7 +252,6 @@ async def dashboard(request: Request):
         "categories": categories,
         "completed": completed,
         "total": total,
-        "subtask_progress": subtask_progress,
         "today": today,
         "ai_warning": ai_warning,
         "habits_data": habits_data,
