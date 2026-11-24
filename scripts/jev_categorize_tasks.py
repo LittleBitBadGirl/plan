@@ -9,17 +9,18 @@
 `-e APPLY=1` обязателен: переменная, выставленная перед `docker exec`,
 внутрь контейнера не попадает.
 
-Порядок: сначала ВСЕ решения показываются, потом (с APPLY=1) пишутся ровно те,
-что были показаны — модель при записи повторно не зовём. Перед APPLY=1 снять
-бэкап базы на хосте через sqlite backup API: скрипт пишет только задачи,
-которые сам же и напечатал.
+Порядок: первый прогон только печатает решения и складывает их в
+/tmp/jev_decisions.json; второй (`APPLY=1`) читает ЭТОТ файл и пишет ровно
+показанное — модель при записи не вызывается. Перед `APPLY=1` снять бэкап
+базы на хосте через sqlite backup API.
 """
 
 import asyncio
+import json
 import os
 import sys
 
-from sqlalchemy import select, update
+from sqlalchemy import exists, select, update
 
 from app.db.database import async_session
 from app.models.category import Category
@@ -37,6 +38,11 @@ async def load_categories(db):
 
 async def main() -> int:
     apply = os.environ.get("APPLY") == "1"
+    decisions_file = os.environ.get("DECISIONS_FILE", "/tmp/jev_decisions.json")
+
+    if apply:
+        return await apply_decisions(decisions_file)
+
     async with async_session() as db:
         categories = await load_categories(db)
         rows = (
@@ -51,19 +57,29 @@ async def main() -> int:
             )
         ).scalars().all()
 
-        print(f"задач без категории: {len(rows)}; режим: {'ЗАПИСЬ' if apply else 'только показ'}")
+        print(f"задач без категории: {len(rows)}; режим: показ (запись — APPLY=1)")
         if not rows:
             return 0
 
+        labels_allowed = set(
+            jcs._labels(jcs._leaf_categories(categories), {c["id"]: c for c in categories}).values()
+        )
+        try:
+            labelled = await jcs.load_labelled_tasks(db)
+        except Exception as error:  # noqa: BLE001
+            print(f"  примеры не собрались ({error}), категоризуем без них")
+            labelled = []
+
         skipped = 0
-        decisions = []  # (task_id, category_id) — то, что показали и что запишем
-        labelled = await jcs.load_labelled_tasks(db)
+        decisions = []
         for task in rows:
             title = (task.title or "").strip()
             created = task.created_at.strftime("%d.%m %H:%M") if task.created_at else "?"
             try:
                 guess = await jcs.classify_title(
-                    title, categories, examples=jcs.pick_examples(title, labelled)
+                    title,
+                    categories,
+                    examples=jcs.pick_examples(title, labelled, allowed_labels=labels_allowed),
                 )
             except Exception as error:  # noqa: BLE001
                 print(f"  {task.id:>5} | {created} | ОШИБКА: {error} | {title[:60]}")
@@ -79,19 +95,50 @@ async def main() -> int:
                 f"  {task.id:>5} | {created} | {guess['label']} ({guess['confidence']:.2f})"
                 f" | {title[:60]}"
             )
-            decisions.append((task.id, guess["category_id"]))
+            decisions.append(
+                {"id": task.id, "category_id": guess["category_id"], "title": task.title}
+            )
 
-        if apply:
-            for task_id, category_id in decisions:
-                await db.execute(
-                    update(Task)
-                    .where(Task.id == task_id, Task.category_id.is_(None))
-                    .values(category_id=category_id)
+    with open(decisions_file, "w", encoding="utf-8") as handle:
+        json.dump(decisions, handle, ensure_ascii=False, indent=1)
+
+    print(
+        f"\nбез записи: определено {len(decisions)}, не определено {skipped};"
+        f" решения сохранены в {decisions_file}"
+    )
+    print("применить ровно этот список: docker exec -e APPLY=1 -i task_planner …")
+    return 0
+
+
+async def apply_decisions(decisions_file: str) -> int:
+    """Записать решения, которые человек уже видел. Модель здесь не вызывается."""
+    if not os.path.exists(decisions_file):
+        print(f"нет файла решений {decisions_file}: сначала прогон без APPLY")
+        return 2
+
+    with open(decisions_file, encoding="utf-8") as handle:
+        decisions = json.load(handle)
+    if not decisions:
+        print("решений нет — писать нечего")
+        return 0
+
+    written = 0
+    async with async_session() as db:
+        for item in decisions:
+            changed = await db.execute(
+                update(Task)
+                .where(
+                    Task.id == item["id"],
+                    Task.category_id.is_(None),
+                    Task.title == item["title"],
+                    exists().where(Category.id == item["category_id"]),
                 )
-            await db.commit()
-            print(f"\nзаписано категорий: {len(decisions)}, оставлено как есть: {skipped}")
-        else:
-            print(f"\nбез записи: определено {len(decisions)}, не определено {skipped}")
+                .values(category_id=item["category_id"])
+            )
+            written += changed.rowcount or 0
+        await db.commit()
+
+    print(f"записано категорий: {written} из {len(decisions)} (остальные уже размечены или изменились)")
     return 0
 
 

@@ -5,6 +5,7 @@
 вероятностью. Ответ Jev — типизированный: choice + confidence.
 """
 import pytest
+from sqlalchemy import select
 
 from app.services import jev_client
 from app.services.jev_category_service import (
@@ -161,7 +162,31 @@ async def test_pick_examples_prefers_overlapping_words():
     assert "смета салини финальная → Работа → Тендеры" in examples
     # пример без совпадений не подмешиваем — иначе модель тянет в чужую тему
     assert "купить лампы" not in examples
+    # одного общего слова мало: личная «смета на ремонт» к рабочей не идёт
+    assert "смета на ремонт" not in examples
     assert examples.splitlines()[0].startswith("- смета салини")
+
+
+def test_pick_examples_dedupes_and_cuts_length():
+    long_title = "смета салини " + "очень длинное продолжение " * 10
+    labelled = [
+        ("смета салини финальная", "Работа → Тендеры"),
+        ("смета салини финальная", "Работа → Тендеры"),
+        (long_title, "Работа → Тендеры"),
+    ]
+
+    examples = pick_examples("смета салини новая", labelled)
+
+    lines = examples.splitlines()
+    assert len(lines) == 2  # дубль схлопнут
+    assert all(len(line) <= 130 for line in lines)
+
+
+def test_pick_examples_skips_unknown_labels():
+    """Категория вне словаря (контейнер, удалённая) в примеры не идёт."""
+    labelled = [("смета салини финальная", "Работа")]
+
+    assert pick_examples("смета салини новая", labelled, allowed_labels={"Работа → Тендеры"}) == ""
 
 
 @pytest.mark.asyncio
@@ -178,6 +203,37 @@ async def test_examples_go_into_state(monkeypatch):
 
     assert "как_вера_раскладывала_похожие" in seen
     assert "смета салини" in seen["как_вера_раскладывала_похожие"]
+
+
+@pytest.mark.asyncio
+async def test_deleted_category_is_not_written(db, monkeypatch):
+    """Категорию удалили, пока Jev думал: битую ссылку не пишем."""
+    from app.models.category import Category
+    from app.models.task import Task
+    from app.services import jev_category_service as service
+
+    doomed = Category(name="Временная", type="task", is_global=0)
+    db.add(doomed)
+    await db.flush()
+    doomed_id = doomed.id
+
+    task = Task(title="Позвонить", status="новая", source="web", item_kind="task")
+    db.add(task)
+    await db.commit()
+
+    async def guess_for_deleted(title, categories, examples=""):
+        await db.execute(Category.__table__.delete().where(Category.id == doomed_id))
+        await db.commit()
+        return {"category_id": doomed_id, "label": "Временная", "confidence": 0.95}
+
+    monkeypatch.setattr(service, "classify_title", guess_for_deleted)
+
+    assert await service.categorize_task(db, task) is None
+
+    fresh = (
+        await db.execute(select(Task.category_id).where(Task.id == task.id))
+    ).scalar_one()
+    assert fresh is None
 
 
 @pytest.mark.asyncio

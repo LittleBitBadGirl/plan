@@ -17,7 +17,7 @@ import asyncio
 import re
 from typing import Dict, List, Optional
 
-from sqlalchemy import select, update
+from sqlalchemy import exists, select, update
 from sqlalchemy.orm import aliased
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -45,6 +45,13 @@ REFUSE = "не определить"
 EXAMPLE_LIMIT = 8
 # Слова короче не считаем совпадением: «на», «для», «план» есть везде.
 EXAMPLE_MIN_WORD = 4
+# Один общий общий глагол или предлог — ещё не «похожая задача». Пример
+# подходит, если совпало минимум два слова или одно длинное (≥7 букв).
+EXAMPLE_STRONG_WORD = 7
+# Бюджет подсказки: длинные заголовки в state не тащим, иначе примеры съедают
+# контекст и цену без пользы.
+EXAMPLE_TITLE_CHARS = 90
+EXAMPLE_BLOCK_CHARS = 900
 
 # Описания для модели. Короткие и на языке Веры: по ним модель и выбирает.
 CATEGORY_HINTS: Dict[str, str] = {
@@ -173,23 +180,45 @@ async def load_labelled_tasks(db: AsyncSession, limit: int = 400) -> List[tuple]
     return labelled
 
 
-def pick_examples(title: str, labelled: List[tuple], limit: int = EXAMPLE_LIMIT) -> str:
+def pick_examples(
+    title: str,
+    labelled: List[tuple],
+    limit: int = EXAMPLE_LIMIT,
+    allowed_labels: Optional[set] = None,
+) -> str:
     """Примеры «заголовок → категория», похожие на новую задачу по словам.
 
-    Без эмбеддингов и векторной базы: пересечение слов от четырёх букв.
-    Для коротких заголовков Веры («смета салини», «кинчаров 1535244») этого
-    хватает, а стоит ноль.
+    Без эмбеддингов и векторной базы: пересечение слов от четырёх букв, но
+    совпадения одного короткого слова мало — иначе «смета на ремонт» из личного
+    подмешивалась бы к рабочей смете и уводила модель в чужую тему.
+    Примеры с категорией вне допустимых вариантов (контейнеры, удалённые,
+    битые ссылки) не показываем: модель не должна учиться на том, чего нет в
+    словаре. Заголовки режем по длине и держим общий бюджет блока.
     """
     target = _words(title)
     if not target:
         return ""
-    scored = []
+
+    picked = []
+    seen = set()
     for position, (example_title, label) in enumerate(labelled):
-        overlap = len(target & _words(example_title))
-        if overlap:
-            scored.append((-overlap, position, example_title, label))
-    scored.sort()
-    return "\n".join(f"- {t} → {label}" for _, _, t, label in scored[:limit])
+        if allowed_labels is not None and label not in allowed_labels:
+            continue
+        key = (example_title or "").strip().lower()
+        if not key or key in seen:
+            continue
+        shared = target & _words(example_title)
+        if len(shared) < 2 and not any(len(word) >= EXAMPLE_STRONG_WORD for word in shared):
+            continue
+        seen.add(key)
+        picked.append((-len(shared), position, example_title, label))
+
+    picked.sort()
+    lines = [
+        f"- {example_title[:EXAMPLE_TITLE_CHARS]} → {label}"
+        for _, _, example_title, label in picked[:limit]
+    ]
+    return "\n".join(lines)[:EXAMPLE_BLOCK_CHARS]
 
 
 def _words(text: str) -> set:
@@ -249,14 +278,14 @@ async def classify_title(
     return None
 
 
-async def _examples_for(db: AsyncSession, title: str) -> str:
+async def _examples_for(db: AsyncSession, title: str, allowed_labels: set) -> str:
     """Готовый блок примеров для state — или пустая строка, если похожих нет."""
     try:
         labelled = await load_labelled_tasks(db)
     except Exception as error:  # noqa: BLE001 — примеры не должны ронять категоризацию
         app_logger.warning(f"примеры для категоризации не собрались: {error}")
         return ""
-    return pick_examples(title, labelled)
+    return pick_examples(title, labelled, allowed_labels=allowed_labels)
 
 
 async def categorize_task(db: AsyncSession, task: Task) -> Optional[int]:
@@ -283,31 +312,53 @@ async def categorize_task(db: AsyncSession, task: Task) -> Optional[int]:
         for c in result.scalars().all()
     ]
 
-    guess = await classify_title(title, categories, examples=await _examples_for(db, title))
+    leaves = _leaf_categories(categories)
+    by_id = {c["id"]: c for c in categories}
+    allowed_labels = set(_labels(leaves, by_id).values())
+    guess = await classify_title(
+        title, categories, examples=await _examples_for(db, title, allowed_labels)
+    )
     if not guess:
         return None
 
-    updated = await db.execute(
-        update(Task)
-        .where(
-            Task.id == task.id,
-            Task.category_id.is_(None),
-            Task.title == task.title,
-        )
-        .values(category_id=guess["category_id"])
-    )
-    await db.commit()
-    if updated.rowcount != 1:
-        app_logger.info(
-            "категоризация: задачу %s уже разметили или переписали, ответ Jev не применён",
-            task.id,
-        )
+    if not await _write_category_atomic(db, task, guess["category_id"]):
         return None
     app_logger.info(
         "категоризация: задача %s «%s» → %s (%.2f)",
         task.id, title[:60], guess["label"], guess["confidence"],
     )
     return guess["category_id"]
+
+
+async def _write_category_atomic(db: AsyncSession, task: Task, category_id: int) -> bool:
+    """Записать категорию, только если она всё ещё уместна и существует.
+
+    Три условия одним UPDATE:
+    - `category_id IS NULL` — Вера не успела выбрать сама и второй фон не пишет;
+    - `title` не изменился — ответ модели относится к тому же тексту;
+    - категория ещё существует — иначе задача получила бы битую ссылку
+      (внешние ключи в SQLite приложением не включены), выглядела бы
+      размеченной и выпала бы из разбора навсегда.
+    """
+    changed = await db.execute(
+        update(Task)
+        .where(
+            Task.id == task.id,
+            Task.category_id.is_(None),
+            Task.title == task.title,
+            exists().where(Category.id == category_id),
+        )
+        .values(category_id=category_id)
+    )
+    await db.commit()
+    if changed.rowcount != 1:
+        app_logger.info(
+            "категоризация: задачу %s уже разметили, переписали или категория удалена — "
+            "ответ Jev не применён",
+            task.id,
+        )
+        return False
+    return True
 
 
 async def categorize_task_by_id(task_id: int) -> None:

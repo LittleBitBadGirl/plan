@@ -146,6 +146,7 @@ async def delete_subtask(request: Request, task_id: int, ctx: str = Query("day")
 @router.post("/tasks/web/create", response_class=HTMLResponse)
 async def task_web_create(
     request: Request,
+    background_tasks: BackgroundTasks,
     title: str = Form(...),
     description: str = Form(""),
     category_id: str = Form(""),
@@ -195,6 +196,11 @@ async def task_web_create(
         )
         db.add(task)
         await db.commit()
+        await db.refresh(task)
+        # Полная форма тоже умеет создавать задачу без категории — фон ставим
+        # и здесь, иначе «новые задачи» категоризуются только из быстрых форм.
+        if final_cat_id is None:
+            background_tasks.add_task(categorize_task_by_id, task.id)
 
     # Редирект на дашборд
     from fastapi.responses import RedirectResponse

@@ -19,12 +19,15 @@ from app.models.task import Task
 from app.web.deps import not_work_task_filter, work_task_filter
 
 LOCAL_TZ = datetime.now().astimezone().tzinfo
+# Окно в коде считается в МСК жёстко (+3 часа от UTC), поэтому и тесты строят
+# время от МСК, а не от зоны машины: иначе при TZ=UTC «08:00 до работы» тихо
+# превращалось в 11:00 МСК и проверка врала.
+MSK_OFFSET = timedelta(hours=3)
 
 
 def _utc_naive_for_local(year: int, month: int, day: int, hour: int) -> datetime:
-    """Локальное время → наивный UTC, как его хранит база."""
-    local = datetime(year, month, day, hour, 0, tzinfo=LOCAL_TZ)
-    return local.astimezone(timezone.utc).replace(tzinfo=None)
+    """МСК-время → наивный UTC, как его хранит база."""
+    return datetime(year, month, day, hour, 0) - MSK_OFFSET
 
 
 async def _seed(db, title: str, created_at: datetime, category_id=None):
@@ -103,6 +106,23 @@ async def test_category_beats_work_window(db):
 
     assert "Отчёт СБТ" in work_titles and "Отчёт СБТ" not in personal_titles
     assert "Купить лампы" in personal_titles and "Купить лампы" not in work_titles
+
+
+@pytest.mark.asyncio
+async def test_work_hours_boundaries(db):
+    """Границы окна: 10:00 — работа, 09:59 и 19:00 — уже личное."""
+    created = _utc_naive_for_local(2026, 11, 23, 10)
+    await _seed(db, "Ровно десять", created)
+    nine_fifty_nine = _utc_naive_for_local(2026, 11, 23, 9) + timedelta(minutes=59)
+    await _seed(db, "Без минуты десять", nine_fifty_nine)
+    await _seed(db, "Ровно девятнадцать", _utc_naive_for_local(2026, 11, 23, 19))
+
+    work = await _titles(db, work_task_filter())
+    personal = await _titles(db, not_work_task_filter())
+
+    assert "Ровно десять" in work and "Ровно десять" not in personal
+    assert "Без минуты десять" in personal and "Без минуты десять" not in work
+    assert "Ровно девятнадцать" in personal and "Ровно девятнадцать" not in work
 
 
 @pytest.mark.asyncio
