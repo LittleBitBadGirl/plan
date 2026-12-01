@@ -274,24 +274,37 @@ h3,
    Слева широкий столбец (задачи, затем трекеры и месячные), справа узкий
    (календарь, регулярные, покупки, читать). На телефоне всё остаётся
    одноколоночным с прежним порядком блоков. */
+
+/* На телефоне обёртка левой колонки не должна мешать порядку блоков:
+   display: contents делает её прозрачной для разметки. */
+.dash-left {
+  display: contents;
+}
+
 @media (min-width: 1024px) {
+  /* Две колонки на флексе, а не на гриде: правая колонка высокая, и в гриде
+     она растягивала первую строку — между задачами и месячным трекером
+     появлялась пустая полоса на пол-экрана. */
   .dash-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
-    gap: 28px 24px;
-    align-items: start;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0 24px;
   }
-  .dash-main {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .dash-under {
-    grid-column: 1;
-    grid-row: 2;
+  .dash-left {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    flex: 1 1 auto;
+    min-width: 0;
   }
   .dash-side {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    flex: 0 0 34%;
+    max-width: 34%;
+    min-width: 0;
   }
 }
 

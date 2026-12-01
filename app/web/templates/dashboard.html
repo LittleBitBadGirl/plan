@@ -137,7 +137,9 @@
             </div>
         </div>
 
-        <div class="w-full lg:flex-1 lg:order-none dash-top-strip">
+        {# На десктопе плашка не нужна: блок «Читаю сейчас» и так на первом
+           экране в правой колонке. На телефоне остаётся — там его нет. #}
+        <div class="w-full dash-top-strip lg:hidden">
             {% include "partials/reading_shortcut.html" %}
         </div>
 
@@ -206,7 +208,14 @@
        сработали бы). На телефоне порядок блоков прежний — он держится на
        order-* и на обёртках contents. #}
     <div class="flex flex-col gap-6 dash-grid">
-        
+
+        {# Левая колонка — обёртка для десктопа: задачи и всё, что под ними,
+           идут одной стопкой. Раньше это были две строки грида, и высокая
+           правая колонка растягивала первую строку — под задачами появлялась
+           пустая полоса перед месячным трекером. На телефоне обёртка
+           «растворяется» (display: contents), порядок блоков прежний. #}
+        <div class="dash-left">
+
         <!-- СТОЛБЕЦ 1: РЕГУЛЯРНЫЕ И ЗАДАЧИ (широкий) -->
         <div class="contents lg:block dash-main">
         <div class="order-1 lg:order-none space-y-6 dash-m-1">
@@ -274,7 +283,6 @@
             </div>
         </div>
         </div>
-
         <!-- СТОЛБЕЦ 2: МЕНЕДЖЕРЫ И МЕСЯЧНЫЕ (широкий, под задачами) -->
         <div class="contents lg:block lg:space-y-8 dash-under">
             <!-- Менеджеры: сбор обратной связи (клик по имени → попап) -->
@@ -294,6 +302,7 @@
                 <div id="habit-history-content" class="w-full max-w-md" onclick="event.stopPropagation()"></div>
             </div>
         </div>
+        </div><!-- /dash-left -->
 
         <!-- СТОЛБЕЦ 3: КАЛЕНДАРЬ, ТРЕКЕРЫ, ПОКУПКИ, ЧИТАТЬ (узкий, справа) -->
         <div class="contents lg:block lg:space-y-6 dash-side">
@@ -490,6 +499,8 @@
         </div>
 
     </div>
+
+    </div><!-- /max-w-6xl -->
 
     <!-- Попап: обратная связь по менеджеру -->
     <div id="manager-feedback-modal" class="mf-backdrop" style="display:none" onclick="closeManagerFeedback()">
@@ -944,5 +955,33 @@ function mfVoiceToggle(btn) {
     mfRecognition = recognition;
     if (btn) { btn.classList.add('mf-rec'); btn.textContent = 'Стоп'; }
 }
+
+/* Отметил подзадачу — список дня перерисовался, и страница уезжала вниз,
+   к месячному трекеру: контент над местом клика становился короче, а прокрутка
+   оставалась числом пикселей. Держим список на месте: запоминаем, где он был
+   на экране, и после подмены возвращаем ровно туда же. */
+(function () {
+    if (window.__plannerScrollGuard) { return; }
+    window.__plannerScrollGuard = true;
+    let listTopBefore = null;
+
+    document.body.addEventListener('htmx:beforeSwap', function (event) {
+        const target = event.detail && event.detail.target;
+        if (target && target.id === 'tasks-list') {
+            listTopBefore = target.getBoundingClientRect().top;
+        }
+    });
+
+    document.body.addEventListener('htmx:afterSettle', function (event) {
+        const target = event.detail && event.detail.target;
+        if (target && target.id === 'tasks-list' && listTopBefore !== null) {
+            const shift = target.getBoundingClientRect().top - listTopBefore;
+            if (Math.abs(shift) > 1) {
+                window.scrollBy(0, shift);
+            }
+            listTopBefore = null;
+        }
+    });
+})();
 </script>
 {% endblock %}

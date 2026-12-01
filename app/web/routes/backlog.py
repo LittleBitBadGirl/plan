@@ -169,18 +169,30 @@ BACKLOG_VIEWS = ("tasks", "calendar", "categories")
 
 
 @router.get("/backlog", response_class=HTMLResponse)
-async def backlog_page(request: Request, view: str = "tasks"):
+async def backlog_page(request: Request, view: str = "tasks", filter: str = ""):
     """Бэклог: задачи без даты, месячный календарь и категории задач — вкладками.
 
     Календарь раньше был отдельной страницей, категории задач — отдельной
     страницей «Категории». Обе живут здесь, рядом с самими задачами.
+
+    ``filter=uncat`` — только задачи без категории: тот список, который Вера
+    проходит руками после Джефа (решение 24.11.2026).
     """
     view = view if view in BACKLOG_VIEWS else "tasks"
+    filter = filter if filter in ("uncat",) else ""
 
     async with async_session() as db:
         work_tasks, work_subtasks = await _load_backlog(db, "work")
         personal_tasks, personal_subtasks = await _load_backlog(db, "personal")
         subtasks_map = {**work_subtasks, **personal_subtasks}
+        if filter == "uncat":
+            work_tasks = [t for t in work_tasks if t.category_id is None]
+            personal_tasks = [t for t in personal_tasks if t.category_id is None]
+            subtasks_map = {
+                task_id: rows
+                for task_id, rows in subtasks_map.items()
+                if task_id in {t.id for t in work_tasks} | {t.id for t in personal_tasks}
+            }
         tasks = work_tasks + personal_tasks
         categories_ctx = await _load_task_categories(db) if view == "categories" else {}
         day_pool = await build_day_pool_context(db, request)
@@ -194,6 +206,7 @@ async def backlog_page(request: Request, view: str = "tasks"):
         "day_pool": day_pool,
         "categories": await get_categories_list(),
         "view": view,
+        "filter": filter,
     }
     context.update(categories_ctx)
 

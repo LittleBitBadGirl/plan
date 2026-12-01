@@ -9,10 +9,19 @@
    списка. В шапке он выглядел бы устаревшим сразу после добавления задачи
    (нашёл критик 24.11.2026). #}
 {% set uncategorized = (work_tasks + personal_tasks) | selectattr('category_id', 'none') | list | length %}
-{% if uncategorized %}
-<div class="mb-3 rounded-lg border border-amber-700/50 bg-amber-900/20 px-3 py-2 text-[12px] text-amber-200">
-    Без категории: <span class="font-bold tabular-nums">{{ uncategorized }}</span> — помечены в списке, проставь руками
+{% set uncat_filter = filter|default('') == 'uncat' %}
+{% if uncat_filter %}
+<div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-700/60 bg-amber-900/25 px-3 py-2 text-[12px] text-amber-100">
+    <span>Показаны только задачи без категории — Джеф не смог определить тему. Проставь категорию кликом по метке.</span>
+    <a href="/backlog" class="shrink-0 underline hover:no-underline">показать все</a>
 </div>
+{% elif uncategorized %}
+<a href="/backlog?filter=uncat"
+   class="mb-3 flex items-center justify-between gap-2 rounded-lg border border-amber-700/50 bg-amber-900/20 px-3 py-2 text-[12px] text-amber-200 hover:bg-amber-900/35 transition-colors"
+   title="Открыть список задач без категории">
+    <span>Без категории: <span class="font-bold tabular-nums">{{ uncategorized }}</span> — помечены в списке, проставь руками</span>
+    <span class="shrink-0 font-bold">разобрать &rarr;</span>
+</a>
 {% endif %}
 <div class="backlog-halves">
     <section>
