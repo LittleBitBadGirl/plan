@@ -6,9 +6,10 @@ import re
 from statistics import mean
 from datetime import date, datetime, time, timedelta, timezone
 from typing import List, Optional
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 from fastapi import Request
+from jinja2 import pass_context
 from markupsafe import Markup, escape
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select, func, or_, and_, cast, Integer
@@ -619,6 +620,36 @@ def _today_date() -> date:
 
 
 templates.env.globals["today_date"] = _today_date
+
+
+@pass_context
+def _page_path(ctx) -> str:
+    """Адрес страницы, с которой человек начал сценарий: путь + query.
+
+    Нужен, чтобы после сохранения карточки вернуть туда же, откуда пришли
+    (из бэклога в бэклог, с фильтром — с тем же фильтром), а не на дашборд.
+
+    Для htmx-ответа ``request.url`` — это адрес ЧАСТИЧНОГО запроса
+    (`/backlog/12/plan-today`), а не страницы в браузере: настоящий адрес
+    браузер присылает в заголовке ``HX-Current-URL``. Берём его, когда он есть.
+    Без заголовка доверяем только GET-адресу: у POST-ответа request.url — это
+    адрес действия, и возврат туда дал бы 405.
+    """
+    request = ctx.get("request")
+    if request is None:
+        return "/"
+    current = request.headers.get("HX-Current-URL")
+    if current:
+        parts = urlsplit(current)
+        if parts.path:
+            return parts.path + (f"?{parts.query}" if parts.query else "")
+    if request.method != "GET":
+        return "/"
+    query = request.url.query
+    return request.url.path + (f"?{query}" if query else "")
+
+
+templates.env.globals["page_path"] = _page_path
 
 _URL_IN_TEXT = re.compile(r"((?:https?://|www\.)[^\s<>\"']+)", re.IGNORECASE)
 _URL_TRAILING_PUNCT = re.compile(r"[.,;:!?)\]}>»«„“”\"]+$")

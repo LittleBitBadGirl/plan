@@ -39,6 +39,20 @@ from app.web.deps import (
 router = APIRouter()
 
 
+def _safe_next(value: Optional[str], fallback: str = "/") -> str:
+    """Куда вернуть человека после сохранения формы.
+
+    ``next`` приходит из адреса страницы, поэтому пропускаем только локальный
+    путь: иначе параметром можно увести на чужой сайт (`//evil.com`) или в
+    `javascript:`-ссылку. Пустое или подозрительное значение — дашборд, как
+    было раньше.
+    """
+    raw = (value or "").strip()
+    if not raw.startswith("/") or raw.startswith("//") or "\\" in raw or "://" in raw:
+        return fallback
+    return raw
+
+
 def _parse_ddmm(value: str) -> tuple[int, int]:
     """Парсит ДД.ММ или DDMM (например 06.06 или 0606)."""
     raw = (value or "").strip()
@@ -225,6 +239,7 @@ async def task_web_edit(
     impact_notes: str = Form(None),
     size: str = Form(None),
     where: str = Form(None),
+    next: str = Form(None),
 ):
     """Web: редактировать задачу из формы (form-data)"""
     async with async_session() as db:
@@ -283,8 +298,9 @@ async def task_web_edit(
                     task.is_archived = False
         await db.commit()
 
-    from fastapi.responses import RedirectResponse
-    return RedirectResponse(url="/", status_code=303)
+    # Возвращаем туда, откуда пришли: из бэклога (с его фильтром) — в бэклог,
+    # а не на дашборд. Без `next` — прежнее поведение, дашборд.
+    return RedirectResponse(url=_safe_next(next), status_code=303)
 
 
 # ---- Подзадачи (Subtasks) ----
@@ -361,8 +377,13 @@ async def task_form_page(request: Request):
 
 
 @router.get("/tasks/{task_id}/edit", response_class=HTMLResponse)
-async def task_edit_page(request: Request, task_id: int):
-    """Форма редактирования задачи"""
+async def task_edit_page(request: Request, task_id: int, next: str = ""):
+    """Форма редактирования задачи.
+
+    ``next`` — адрес страницы, с которой открыли форму. Он уезжает в скрытое
+    поле и возвращает человека туда же после сохранения: правка карточки из
+    бэклога не должна выбрасывать на дашборд.
+    """
     async with async_session() as db:
         result = await db.execute(select(Task).where(Task.id == task_id))
         task = result.scalar_one_or_none()
@@ -376,6 +397,7 @@ async def task_edit_page(request: Request, task_id: int):
         "categories": categories,
         "task": task,
         "today": date.today(),
+        "next_url": _safe_next(next),
     })
 
 

@@ -43,7 +43,7 @@
                     {# Категоризатор (Jev) не смог определить тему или не был уверен.
                        Метка нужна, чтобы такие задачи не растворялись в полотне:
                        Вера проходит по ним руками (решение 24.11.2026). #}
-                    <a href="/tasks/{{ task.id }}/edit"
+                    <a href="/tasks/{{ task.id }}/edit?next={{ page_path()|urlencode }}"
                        class="uncategorized-badge inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-900/40 border border-amber-700/60 rounded px-1.5 py-0.5 hover:bg-amber-900/60 transition-colors"
                        title="Категория не определена — открой карточку и выбери категорию">без категории</a>
                     {% endif %}
@@ -109,7 +109,7 @@
                             Снять дату
                         </button>
                         {% endif %}
-                        <a href="/tasks/{{ task.id }}/edit"
+                        <a href="/tasks/{{ task.id }}/edit?next={{ page_path()|urlencode }}"
                            class="block px-3 py-2 text-sm text-gray-200 hover:bg-dark-700 transition-colors">
                             Редактировать
                         </a>
