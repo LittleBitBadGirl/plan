@@ -1443,19 +1443,6 @@ async def render_reading_now_block(request: Request, db: AsyncSession) -> str:
     return tpl.render({"request": request, "reading_now": now})
 
 
-async def render_reading_shortcut(request: Request, db: AsyncSession, oob: bool = True) -> str:
-    """Плашка «Читать» в шапке дашборда.
-
-    Её возвращают ответы на правку страниц и на паузу: без этого процент в шапке
-    оставался от прошлой загрузки, пока блок «Читаю сейчас» уже обновился.
-    """
-    from app.services.shopping_service import load_active_reading
-
-    items = await load_active_reading(db)
-    tpl = templates.get_template("partials/reading_shortcut.html")
-    return tpl.render({"request": request, "reading_items": reading_items_view(items), "oob": oob})
-
-
 async def render_reading_top_block(request: Request, db: AsyncSession, oob: bool = False) -> str:
     """Большой блок «Я читаю сейчас» вверху страницы «Читать».
 

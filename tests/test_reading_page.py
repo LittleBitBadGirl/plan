@@ -56,15 +56,17 @@ async def test_reading_page_lead_counts(client, db):
 
 
 @pytest.mark.asyncio
-async def test_dashboard_has_reading_shortcut_not_list(client, db):
+async def test_dashboard_has_reading_now_not_list(client, db):
     db.add(ShoppingItem(title="Книга на дашборде", item_kind="reading", reading_status="reading"))
     await db.commit()
 
     html = (await client.get("/")).text
-    # компактная кнопка ведёт на страницу
-    assert 'href="/reading"' in html
-    assert "reading-shortcut" in html
-    # тесного списка внизу дашборда больше нет
+    # книги, которые читаю сейчас, остаются блоком в правой колонке
+    assert 'id="reading-now"' in html
+    assert "Книга на дашборде" in html
+    # плашки «Читать» в шапке больше нет (Вера, 02.12.2026)
+    assert "reading-shortcut" not in html
+    # тесного списка внизу дашборда тоже нет
     assert 'id="reading-list"' not in html
     assert 'hx-post="/api/reading/create"' not in html
 
@@ -87,7 +89,7 @@ async def test_reading_pages_editable_from_dashboard(client, db):
 
     html = (await client.get("/")).text
     assert 'name="pages_read"' in html          # поле есть прямо на дашборде
-    assert 'id="reading-shortcut"' in html      # плашка «Читать» на месте
+    assert 'id="reading-now"' in html           # блок «Читаю сейчас» на месте
 
     resp = await client.post(
         f"/api/reading/{item.id}/pages",
@@ -97,4 +99,4 @@ async def test_reading_pages_editable_from_dashboard(client, db):
     body = resp.text
     assert 'id="reading-now"' in body           # вернулся блок дашборда
     assert "42/100" in body
-    assert 'hx-swap-oob="outerHTML"' in body    # и свежая плашка «Читать» вместе с ним
+    assert "reading-shortcut" not in body       # плашки «Читать» больше нет

@@ -60,10 +60,11 @@ async def test_dashboard_has_left_column_wrapper(client):
 
 
 @pytest.mark.asyncio
-async def test_reading_shortcut_hidden_on_desktop(client):
+async def test_no_reading_shortcut_on_dashboard(client):
+    """Вера 02.12.2026: плашка «Читать» с дашборда убрана совсем."""
     page = (await client.get("/")).text
-    assert "reading-shortcut" in page, "плашка должна остаться для телефона"
-    assert "dash-top-strip lg:hidden" in page
+    assert "reading-shortcut" not in page
+    assert "dash-top-strip" not in page
 
 
 async def _seed_two_tasks(db):

@@ -36,7 +36,6 @@ from app.web.deps import (
     _render_shopping_list,
     _shopping_stats_oob,
     _shopping_list_response,
-    reading_items_view,
     books_in_progress,
     is_weekend,
     not_work_task_filter,
@@ -177,7 +176,7 @@ async def dashboard(request: Request):
         tasks_with_subtasks = [t for t in tasks if subtasks_map.get(t.id)]
         standalone_tasks = [t for t in tasks if not subtasks_map.get(t.id)]
 
-        from app.services.shopping_service import load_active_shopping, load_active_reading
+        from app.services.shopping_service import load_active_shopping
 
         bundle = await get_dashboard_day_stats(db, today, hide_work=hide_work)
         recurring_today = bundle.recurring_today
@@ -195,7 +194,6 @@ async def dashboard(request: Request):
         taken_subtasks = await get_day_taken_subtasks(db, today, hide_work=hide_work)
 
         shopping_items = await load_active_shopping(db)
-        reading_items = await load_active_reading(db)
         # Книги, которые читаю сейчас: в блоке видно прогресс по страницам и
         # пересказы по каждой. Отложенные («не читаю») на дашборде не показываем —
         # они живут большим блоком вверху страницы «Читать».
@@ -259,7 +257,6 @@ async def dashboard(request: Request):
         "habits_data": habits_data,
         "period_data": period_data,
         "shopping_items": shopping_items,
-        "reading_items": reading_items_view(reading_items),
         "reading_now": reading_now,
         "shop_stats": {
             "total": len(shopping_items),
