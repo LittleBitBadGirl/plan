@@ -290,6 +290,28 @@ async def test_legacy_daily_occurrence_not_taken_by_weekly(db):
 
 
 @pytest.mark.asyncio
+async def test_legacy_history_before_rule_is_not_resurrected(db):
+    """Архивные строки до 02.12.2026 не воскресаем, даже без записи журнала."""
+    weekly = await _add(db, _template(start_date=date(2026, 5, 1)))
+    legacy = date(2026, 11, 30)  # понедельник до включения правила
+    db.add(
+        Task(
+            title=weekly.title,
+            category_id=weekly.category_id,
+            due_date=legacy,
+            source="recurring",
+            item_kind="task",
+            status="новая",
+            is_archived=True,
+        )
+    )
+    await db.commit()
+
+    view = await load_carryover_view(db, TODAY)
+    assert view.pending == []
+
+
+@pytest.mark.asyncio
 async def test_pending_has_no_age_limit(db):
     weekly = await _add(db, _template(start_date=date(2024, 9, 1)))
     old = date(2026, 12, 10) - timedelta(days=801)

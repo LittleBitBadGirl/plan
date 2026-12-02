@@ -39,6 +39,13 @@ from app.services.recurring_schedule import recurring_applies_on_date
 
 MOSCOW = ZoneInfo("Europe/Moscow")
 
+# Перенос включается с этого дня. Старые вхождения (до правила) не воскрешаем:
+# в базе лежат архивные recurring-строки с мая 2026 без записей журнала, и без
+# этой границы дашборд встретил бы Веру полугодовалыми карточками. Ограничение
+# касается только строк без стабильной ссылки; новые вхождения (recurring_task_id
+# заполнен) висят без срока, как и просили.
+CARRYOVER_FROM = date(2026, 12, 2)
+
 WEEKDAY_SHORT = ("пн", "вт", "ср", "чт", "пт", "сб", "вс")
 
 
@@ -218,6 +225,7 @@ async def load_carryover_view(
             scope.append(
                 and_(
                     Task.recurring_task_id.is_(None),
+                    Task.due_date >= CARRYOVER_FROM,
                     Task.title.in_(legacy_titles),
                 )
             )
