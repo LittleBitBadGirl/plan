@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Optional
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -6,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.database import async_session
 from app.models.recurring import RecurringTask
 from app.models.task import Task, task_is_active
+from app.services.recurring_carryover import is_carry_over
 from app.services.recurring_completion_service import (
     find_template_for_task,
     record_missed,
@@ -13,9 +15,15 @@ from app.services.recurring_completion_service import (
 from app.services.recurring_schedule import get_recurring_templates_for_date
 
 
-async def _generate_impl(db: AsyncSession):
-    """Создать задачи из периодических шаблонов на сегодня."""
-    today = date.today()
+async def _generate_impl(db: AsyncSession, today: Optional[date] = None):
+    """Создать задачи из периодических шаблонов на сегодня.
+
+    Пропуск пишем в журнал только дневным шаблонам. У недельных и месячных
+    вхождение не сгорает: оно остаётся висящим на дашборде, пока его не
+    закроют (см. ``recurring_carryover``). Помечать его missed значило бы
+    закрыть ему глаза навсегда.
+    """
+    today = today or date.today()
 
     # Просроченные recurring-вхождения → архив + журнал пропусков
     overdue_result = await db.execute(
@@ -29,7 +37,7 @@ async def _generate_impl(db: AsyncSession):
         template = await find_template_for_task(
             db, overdue_task.title, overdue_task.category_id
         )
-        if template and overdue_task.due_date:
+        if template and overdue_task.due_date and not is_carry_over(template):
             await record_missed(db, template, overdue_task.due_date)
 
     await db.execute(
@@ -64,6 +72,7 @@ async def _generate_impl(db: AsyncSession):
             due_date=today,
             source="recurring",
             item_kind="task",
+            recurring_task_id=template.id,
         )
         db.add(task)
         created_count += 1

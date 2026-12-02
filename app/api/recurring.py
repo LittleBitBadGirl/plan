@@ -199,14 +199,21 @@ async def toggle_recurring(
 async def complete_recurring(
     request: Request,
     recurring_id: int,
+    occurrence_date: Optional[date] = None,
     db: AsyncSession = Depends(get_db_session),
 ):
-    """Отметить регулярную задачу выполненной — журнал, без новых Task."""
+    """Отметить регулярную задачу выполненной — журнал, без новых Task.
+
+    ``occurrence_date`` — какое именно вхождение закрыли. Без него закрывается
+    сегодняшнее. Длинные регулярные висят на дашборде с прошлых дней, и их
+    галочка обязана закрыть старую дату, а не сегодняшнюю (02.12.2026).
+    """
     from datetime import datetime
     from app.web.deps import append_today_stats_oob
     from fastapi.responses import HTMLResponse
+    from sqlalchemy import and_, or_
+
     from app.models.task import Task, task_is_active
-    from sqlalchemy import update
 
     result = await db.execute(select(RecurringTask).where(RecurringTask.id == recurring_id))
     task = result.scalar_one_or_none()
@@ -214,35 +221,91 @@ async def complete_recurring(
         raise HTTPException(status_code=404, detail="Recurring task not found")
 
     today = date.today()
-    await record_completion(db, task, today)
+    target = occurrence_date or today
+    # Вхождение из будущего закрывать нечем: это ещё не наступило.
+    if target > today:
+        raise HTTPException(status_code=400, detail="Нельзя закрыть будущее вхождение")
 
-    # Закрыть открытую задачу-вхождение, если генератор её создал
-    open_result = await db.execute(
-        select(Task).where(
-            Task.title == task.title,
-            Task.category_id == task.category_id,
-            Task.due_date == today,
-            Task.status.in_(["новая", "в_работе"]),
-            task_is_active(),
+    open_task = None
+    if target == today:
+        # Сегодняшнюю карточку закрываем как раньше — Task может быть ещё не
+        # создана генератором, и это нормально.
+        open_result = await db.execute(
+            select(Task)
+            .where(
+                Task.title == task.title,
+                Task.category_id == task.category_id,
+                Task.due_date == target,
+                Task.status.in_(["новая", "в_работе"]),
+                task_is_active(),
+            )
+            .order_by(Task.id)
+            .limit(1)
         )
-    )
-    open_task = open_result.scalar_one_or_none()
+        open_task = open_result.scalar_one_or_none()
+    else:
+        # Историческое вхождение закрываем только если оно действительно было.
+        # Владельца берём по стабильной ссылке; для строк до миграции 032 —
+        # по названию и категории, но только среди recurring-вхождений, чтобы
+        # не переписать обычную задачу с тем же названием.
+        owner_filter = or_(
+            Task.recurring_task_id == task.id,
+            and_(
+                Task.recurring_task_id.is_(None),
+                Task.title == task.title,
+                Task.category_id == task.category_id,
+            ),
+        )
+        rows = (
+            await db.execute(
+                select(Task)
+                .where(
+                    Task.source == "recurring",
+                    Task.due_date == target,
+                    Task.status != "выполнена",
+                    owner_filter,
+                )
+                .order_by(Task.id)
+            )
+        ).scalars().all()
+        open_task = next((row for row in rows if row.recurring_task_id == task.id), None)
+        if open_task is None and rows:
+            open_task = rows[0]
+        if open_task is None:
+            # Повторный клик по уже закрытой карточке: журнал помнит выполнение,
+            # значит это не ошибка — просто убираем карточку.
+            from app.services.recurring_completion_service import get_completion
+
+            existing = await get_completion(db, task.id, target)
+            if not (existing and existing.status == "completed"):
+                raise HTTPException(
+                    status_code=400, detail="Вхождение на эту дату не найдено"
+                )
+
+    await record_completion(db, task, target)
     if open_task:
         open_task.status = "выполнена"
         open_task.completed_at = datetime.utcnow()
         open_task.is_archived = True
         open_task.item_kind = "task"
         open_task.source = "recurring"
+        open_task.recurring_task_id = task.id
 
     await db.commit()
 
     # Отметила последнюю регулярную — день мог стать «закрыт вообще всё».
-    from app.services.day_win_service import sync_day_win
+    # Для исторического вхождения сегодняшний день не пересчитываем: его состав
+    # не изменился, а лишняя запись day_win могла бы его переписать.
+    if target == today:
+        from app.services.day_win_service import sync_day_win
 
-    await sync_day_win(db, today)
-    await db.commit()
+        await sync_day_win(db, today)
+        await db.commit()
 
-    hide_card = f'<div id="recurring-{recurring_id}" hx-swap-oob="true"></div>'
+    card_id = f"recurring-{recurring_id}"
+    if occurrence_date:
+        card_id = f"{card_id}-{occurrence_date.isoformat()}"
+    hide_card = f'<div id="{card_id}" hx-swap-oob="true"></div>'
     return HTMLResponse(
         content=await append_today_stats_oob(hide_card, db, request)
     )

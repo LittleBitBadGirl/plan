@@ -233,6 +233,46 @@
             {% endwith %}
 
 
+            {# Длинные регулярные (недельные/месячные), которые не закрыли в свой
+               день. Не сгорают: висят, пока не сделаны, и чем дольше, тем
+               громче подпись. Решение Веры 02.12.2026. #}
+            {% if recurring_pending %}
+            <div class="space-y-3">
+                <h2 class="text-xl font-bold text-amber-400 px-1">
+                    Висит с прошлых дней
+                    <span class="text-sm font-normal text-stone-500">{{ recurring_pending|length }}</span>
+                </h2>
+                <div class="dash-recurring">
+                    {% for item in recurring_pending %}
+                    <div class="dash-carried bg-dark-800 rounded-xl p-3 border border-dark-600 group"
+                         id="{{ item.card_id }}">
+                        <div class="flex justify-between items-start gap-3">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-stone-200 text-sm">{{ item.template.title }}</h3>
+                                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                                    <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">
+                                        висит {{ item.days_text }}
+                                    </span>
+                                    <span class="text-[11px] text-gray-500">
+                                        вхождение {{ item.label }}, {{ item.weekday }}
+                                    </span>
+                                </div>
+                            </div>
+                            <form hx-post="/api/recurring/{{ item.template.id }}/complete?occurrence_date={{ item.occurrence_date.isoformat() }}"
+                                  hx-target="#{{ item.card_id }}"
+                                  hx-swap="outerHTML"
+                                  class="inline">
+                                <button type="submit" class="icon-action icon-action--success" title="Выполнить">
+                                    {{ icon_check() }}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
             <!-- Регулярные: это задачи по расписанию, поэтому место — в основной колонке, выше разового на сегодня. -->
             {% if recurring_tasks %}
             <div class="space-y-4">

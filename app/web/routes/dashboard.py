@@ -181,6 +181,7 @@ async def dashboard(request: Request):
 
         bundle = await get_dashboard_day_stats(db, today, hide_work=hide_work)
         recurring_today = bundle.recurring_today
+        recurring_pending = bundle.recurring_pending
         completed, total = bundle.completed, bundle.total
         ai_warning = bundle.ai_warning
 
@@ -249,6 +250,7 @@ async def dashboard(request: Request):
         "day_pool": day_pool,
         "taken_subtasks": taken_subtasks,
         "recurring_tasks": recurring_today,
+        "recurring_pending": recurring_pending,
         "categories": categories,
         "completed": completed,
         "total": total,

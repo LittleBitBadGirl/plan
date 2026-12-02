@@ -65,6 +65,17 @@
     </div>
     {% endif %}
 
+    {# Переносы: недельные и месячные не сгорают за день. Висящие копятся на
+       дашборде, а здесь видно, сколько раз и на сколько дней они оставались. #}
+    {% if carryover and (carryover.pending_count or carryover.delayed_total) %}
+    <div class="mb-6 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200">
+        <span class="font-bold">Недельные и месячные не сгорают.</span>
+        Висит сейчас: <b>{{ carryover.pending_count }}</b>.
+        Закрыто с опозданием: <b>{{ carryover.delayed_total }}</b> раз,
+        всего <b>{{ carryover.delayed_days_total }} дн.</b>
+    </div>
+    {% endif %}
+
     <!-- Create Form (Modern) -->
     <div x-show="showCreate" x-cloak
          x-transition:enter="transition ease-out duration-300"
@@ -187,8 +198,17 @@
             </div>
 
             <!-- Footer Stats -->
-            <div class="px-5 py-3 bg-dark-900/30 border-t border-dark-700/50 flex justify-between items-center text-xs">
-                <span class="text-gray-500">Выполнено: <b class="text-gray-300">{{ rt.completed_count }}</b></span>
+            <div class="px-5 py-3 bg-dark-900/30 border-t border-dark-700/50 flex justify-between items-center gap-3 text-xs">
+                <div class="flex flex-col gap-0.5">
+                    <span class="text-gray-500">Выполнено: <b class="text-gray-300">{{ rt.completed_count }}</b></span>
+                    {% set st = carryover.stats.get(rt.id) if carryover else None %}
+                    {% if st and (st.delayed_count or st.pending_count) %}
+                    <span class="text-amber-400">
+                        {% if st.pending_count %}висит сейчас: {{ st.pending_count }}{% endif %}
+                        {% if st.delayed_count %}{% if st.pending_count %} · {% endif %}оставалось: {{ st.delayed_count }} раз, {{ st.delayed_days }} дн.{% if st.max_delay %} (макс. {{ st.max_delay }}){% endif %}{% endif %}
+                    </span>
+                    {% endif %}
+                </div>
                 <button hx-delete="/api/recurring/{{ rt.id }}" 
                         hx-confirm="Удалить этот шаблон?"
                         hx-on::after-request="window.location.reload()"

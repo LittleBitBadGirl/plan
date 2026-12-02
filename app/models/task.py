@@ -105,6 +105,12 @@ class Task(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     completed_at = Column(DateTime(timezone=True), nullable=True)
     source = Column(String(20), default="web")  # telegram/web/screenshot
+    # Стабильная связь вхождения с периодическим шаблоном: название и категорию
+    # шаблона можно поменять, а перенос не должен потеряться или достаться
+    # чужому шаблону с теми же полями.
+    recurring_task_id = Column(
+        Integer, ForeignKey("recurring_tasks.id"), nullable=True, index=True
+    )
     parent_task_id = Column(Integer, ForeignKey("tasks.id"), nullable=True, index=True)
     is_archived = Column(Boolean, default=False, server_default=text("0"), index=True)
     item_kind = Column(String(20), default="task", nullable=False, index=True)  # task

@@ -1,6 +1,6 @@
 """Shared web dependencies: templates, filters, helpers."""
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import re
 from statistics import mean
@@ -967,10 +967,14 @@ class DashboardDayStats:
     recurring_today: list
     actionable_completed: int
     actionable_total: int
+    recurring_pending: list = field(default_factory=list)
 
 
 async def get_dashboard_day_stats(
-    db: AsyncSession, today: Optional[date] = None, hide_work: bool = False
+    db: AsyncSession,
+    today: Optional[date] = None,
+    hide_work: bool = False,
+    with_pending: bool = True,
 ) -> DashboardDayStats:
     """Единый проход: standalone + subtask + recurring + banner."""
     if today is None:
@@ -1003,10 +1007,28 @@ async def get_dashboard_day_stats(
     )
 
     # Выходной: рабочие периодические задачи тоже не показываем и не считаем.
+    work_ids = await work_category_ids(db) if hide_work else None
     if hide_work:
-        work_ids = await work_category_ids(db)
         recurring_all = [rt for rt in recurring_all if rt.category_id not in work_ids]
         recurring_today = [rt for rt in recurring_today if rt.category_id not in work_ids]
+
+    # Длинные регулярные (недельные/месячные), не закрытые в свой день: висят,
+    # пока их не сделают. В счётчики дня не входят — они не «на сегодня», но
+    # отдельным блоком на дашборде мозолят глаза. В путях, которым список не
+    # нужен (прогресс, OOB-подмена), запрос не делаем.
+    if with_pending:
+        from app.services.recurring_carryover import load_carryover_view
+
+        carryover = await load_carryover_view(
+            db,
+            today,
+            templates=templates,
+            work_category_ids=work_ids,
+            only_pending=True,
+        )
+        recurring_pending = carryover.pending
+    else:
+        recurring_pending = []
 
     standalone_total = 0
     standalone_completed = 0
@@ -1073,25 +1095,26 @@ async def get_dashboard_day_stats(
         recurring_today=recurring_today,
         actionable_completed=actionable_completed,
         actionable_total=actionable_total,
+        recurring_pending=recurring_pending,
     )
 
 
 async def get_today_progress(db: AsyncSession) -> tuple[int, int]:
     """Прогресс дня: корневые задачи (без родителей с подзадачами), взятые на
     день подзадачи и регулярные — ровно карточки, которые видны в дне."""
-    bundle = await get_dashboard_day_stats(db)
+    bundle = await get_dashboard_day_stats(db, with_pending=False)
     return bundle.completed, bundle.total
 
 
 async def get_today_stats(db: AsyncSession):
     """Статистика сегодняшнего дня: обычные задачи + регулярные шаблоны на сегодня."""
-    bundle = await get_dashboard_day_stats(db)
+    bundle = await get_dashboard_day_stats(db, with_pending=False)
     return bundle.completed, bundle.total
 
 
 async def get_today_actionable_stats(db: AsyncSession) -> tuple[int, int]:
     """Реальная дневная нагрузка для баннера: standalone + подзадачи родителей на сегодня."""
-    bundle = await get_dashboard_day_stats(db)
+    bundle = await get_dashboard_day_stats(db, with_pending=False)
     return bundle.actionable_completed, bundle.actionable_total
 
 
@@ -1129,7 +1152,7 @@ async def append_today_stats_oob(content: str, db: AsyncSession, request=None) -
     и список на экране (без рабочих задач).
     """
     hide_work = weekend_hide_work(request)
-    bundle = await get_dashboard_day_stats(db, hide_work=hide_work)
+    bundle = await get_dashboard_day_stats(db, hide_work=hide_work, with_pending=False)
     # Числа прогресса — из того же bundle: один проход и один и тот же прогресс
     # и в подмене полосы, и в блоке сводки.
     pool = await build_day_pool_context(

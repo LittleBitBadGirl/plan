@@ -58,12 +58,19 @@ async def recurring_page(request: Request):
         )
         categories = cats_result.scalars().all()
 
+        # Статистика переносов: сколько раз длинные регулярные не закрыли в свой
+        # день и сколько дней они висели (журнал + расписание, без записи).
+        from app.services.recurring_carryover import load_carryover_view
+
+        carryover = await load_carryover_view(db, date.today(), templates=recurring_tasks)
+
     flash = request.query_params.get("flash")
     flash_title = request.query_params.get("title", "")
 
     return templates.TemplateResponse(request, "recurring.html", {
         "request": request,
         "recurring_tasks": recurring_tasks,
+        "carryover": carryover,
         "categories": categories,
         "today": date.today().isoformat(),
         "flash": flash,
