@@ -40,14 +40,13 @@ def upgrade() -> None:
     if not table_exists("tasks"):
         return
     if not column_exists("tasks", "recurring_task_id"):
+        # Без ForeignKey: SQLite не умеет добавлять FK к существующей таблице
+        # через ALTER (Alembic бросает NotImplementedError). На чистой базе
+        # ограничение создаёт сам create_all из модели, на живой связь держит
+        # приложение — SQLite внешние ключи всё равно не проверяет.
         op.add_column(
             "tasks",
-            sa.Column(
-                "recurring_task_id",
-                sa.Integer(),
-                sa.ForeignKey("recurring_tasks.id"),
-                nullable=True,
-            ),
+            sa.Column("recurring_task_id", sa.Integer(), nullable=True),
         )
     if not _index_exists(INDEX_NAME):
         op.create_index(INDEX_NAME, "tasks", ["recurring_task_id"])

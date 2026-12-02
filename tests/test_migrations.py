@@ -839,3 +839,48 @@ async def test_retelling_books_migration_creates_tables_and_adds_pause_column():
         assert duplicate == "rejected", "две мысли на одной позиции записались"
 
         await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_recurring_link_migration_adds_column_to_existing_db():
+    """Миграция 032 на боевой базе 031: колонка появляется на живой SQLite.
+
+    create_all существующую таблицу не меняет, поэтому путь «ALTER TABLE ... ADD
+    COLUMN ... REFERENCES» обязан работать сам — иначе на VPS колонки бы не было
+    и перенос регулярных падал бы на пустом месте. Здесь воспроизводится ровно
+    состояние боевой базы: таблицы есть, колонки нет, ревизия 031.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        db_path = os.path.join(tmp, "recurring_link_migrate.db")
+        url = f"sqlite+aiosqlite:///{db_path}"
+
+        sync = sqlite3.connect(db_path)
+        sync.execute("CREATE TABLE recurring_tasks (id INTEGER PRIMARY KEY)")
+        sync.execute(
+            "CREATE TABLE tasks (id INTEGER PRIMARY KEY, title VARCHAR(500) NOT NULL)"
+        )
+        sync.execute(
+            "CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL PRIMARY KEY)"
+        )
+        sync.execute("INSERT INTO alembic_version VALUES ('031_period_new_era')")
+        sync.commit()
+        sync.close()
+
+        from app.config import settings
+
+        prev_url = settings.database_url
+        settings.database_url = url
+        try:
+            run_migrations()
+        finally:
+            settings.database_url = prev_url
+
+        sync = sqlite3.connect(db_path)
+        cols = {row[1] for row in sync.execute("PRAGMA table_info(tasks)")}
+        indexes = {row[1] for row in sync.execute("PRAGMA index_list(tasks)")}
+        version = sync.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+        sync.close()
+
+        assert "recurring_task_id" in cols, "колонка не появилась на существующей базе"
+        assert "ix_tasks_recurring_task_id" in indexes
+        assert version == HEAD_REVISION

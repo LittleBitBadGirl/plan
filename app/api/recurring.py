@@ -174,6 +174,17 @@ async def delete_recurring(
     if not task:
         raise HTTPException(status_code=404, detail="Recurring task not found")
 
+    # Вхождения остаются в истории, но без хозяина: иначе ссылка на удалённый
+    # шаблон либо блокирует DELETE (при включённых FK), либо висит мусором.
+    from sqlalchemy import update
+
+    from app.models.task import Task
+
+    await db.execute(
+        update(Task)
+        .where(Task.recurring_task_id == recurring_id)
+        .values(recurring_task_id=None)
+    )
     await db.delete(task)
     await db.flush()
     return {"message": "Recurring task deleted"}
@@ -211,9 +222,6 @@ async def complete_recurring(
     from datetime import datetime
     from app.web.deps import append_today_stats_oob
     from fastapi.responses import HTMLResponse
-    from sqlalchemy import and_, or_
-
-    from app.models.task import Task, task_is_active
 
     result = await db.execute(select(RecurringTask).where(RecurringTask.id == recurring_id))
     task = result.scalar_one_or_none()
@@ -226,52 +234,20 @@ async def complete_recurring(
     if target > today:
         raise HTTPException(status_code=400, detail="Нельзя закрыть будущее вхождение")
 
-    open_task = None
-    if target == today:
-        # Сегодняшнюю карточку закрываем как раньше — Task может быть ещё не
-        # создана генератором, и это нормально.
-        open_result = await db.execute(
-            select(Task)
-            .where(
-                Task.title == task.title,
-                Task.category_id == task.category_id,
-                Task.due_date == target,
-                Task.status.in_(["новая", "в_работе"]),
-                task_is_active(),
-            )
-            .order_by(Task.id)
-            .limit(1)
-        )
-        open_task = open_result.scalar_one_or_none()
-    else:
-        # Историческое вхождение закрываем только если оно действительно было.
-        # Владельца берём по стабильной ссылке; для строк до миграции 032 —
-        # по названию и категории, но только среди recurring-вхождений, чтобы
-        # не переписать обычную задачу с тем же названием.
-        owner_filter = or_(
-            Task.recurring_task_id == task.id,
-            and_(
-                Task.recurring_task_id.is_(None),
-                Task.title == task.title,
-                Task.category_id == task.category_id,
-            ),
-        )
-        rows = (
-            await db.execute(
-                select(Task)
-                .where(
-                    Task.source == "recurring",
-                    Task.due_date == target,
-                    Task.status != "выполнена",
-                    owner_filter,
+    from app.services.recurring_carryover import find_occurrence_task
+    from app.services.recurring_schedule import recurring_applies_on_date
+
+    open_task = await find_occurrence_task(db, task, target)
+    if open_task is None:
+        if target == today:
+            # Сегодняшняя карточка может существовать до создания Task
+            # генератором. Журнал пишем, только если шаблон реально положен на
+            # сегодня, — иначе POST на чужую дату переписал бы статистику.
+            if not recurring_applies_on_date(task, target):
+                raise HTTPException(
+                    status_code=400, detail="Этот шаблон сегодня не положен"
                 )
-                .order_by(Task.id)
-            )
-        ).scalars().all()
-        open_task = next((row for row in rows if row.recurring_task_id == task.id), None)
-        if open_task is None and rows:
-            open_task = rows[0]
-        if open_task is None:
+        else:
             # Повторный клик по уже закрытой карточке: журнал помнит выполнение,
             # значит это не ошибка — просто убираем карточку.
             from app.services.recurring_completion_service import get_completion

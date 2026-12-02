@@ -255,12 +255,17 @@ async def test_complete_endpoint_closes_old_occurrence(client, db, monkeypatch):
 @pytest.mark.asyncio
 async def test_pending_survives_template_rename(client, db):
     """Название и категорию шаблона можно поменять — перенос остаётся его."""
+    from app.models.category import Category
+
     weekly = await _add(db, _template())
     db.add(_occurred_task(weekly, date(2026, 12, 7)))
+    cat = Category(name="Новая категория", type="task")
+    db.add(cat)
+    await db.flush()
     await db.commit()
 
     weekly.title = "Отчёт Алене (новое)"
-    weekly.category_id = None
+    weekly.category_id = cat.id
     await db.commit()
 
     view = await load_carryover_view(db, TODAY)
@@ -270,13 +275,18 @@ async def test_pending_survives_template_rename(client, db):
 
 @pytest.mark.asyncio
 async def test_legacy_daily_occurrence_not_taken_by_weekly(db):
-    """Строка без ссылки не должна уехать к длинному шаблону, если дата не его."""
+    """Строка без ссылки не достаётся длинному шаблону, если на дату есть и daily."""
     weekly = await _add(db, _template())  # понедельники
+    # Тот же текст, но ежедневный шаблон: в понедельник претендуют оба.
+    await _add(
+        db,
+        _template(title=weekly.title, recurrence_type="daily", recurrence_days=None),
+    )
     db.add(
         Task(
             title=weekly.title,
             category_id=weekly.category_id,
-            due_date=date(2026, 12, 8),  # вторник
+            due_date=date(2026, 12, 7),
             source="recurring",
             item_kind="task",
             status="новая",
@@ -287,6 +297,27 @@ async def test_legacy_daily_occurrence_not_taken_by_weekly(db):
 
     view = await load_carryover_view(db, TODAY)
     assert view.pending == []
+
+
+@pytest.mark.asyncio
+async def test_legacy_occurrence_unique_owner_is_pending(db):
+    """Если кандидат один и дата его расписания — старую строку показываем."""
+    weekly = await _add(db, _template())
+    db.add(
+        Task(
+            title=weekly.title,
+            category_id=weekly.category_id,
+            due_date=date(2026, 12, 7),
+            source="recurring",
+            item_kind="task",
+            status="новая",
+            is_archived=True,
+        )
+    )
+    await db.commit()
+
+    view = await load_carryover_view(db, TODAY)
+    assert [p.occurrence_date for p in view.pending] == [date(2026, 12, 7)]
 
 
 @pytest.mark.asyncio
@@ -374,3 +405,86 @@ async def test_repeat_completion_is_idempotent(client, db, monkeypatch):
     assert rows[0].completed_at == first_at
     await db.refresh(weekly)
     assert weekly.completed_count == completed_count == 1
+
+
+@pytest.mark.asyncio
+async def test_today_card_does_not_close_ordinary_task(client, db, monkeypatch):
+    """Сегодняшняя галочка не трогает обычную задачу с тем же названием."""
+    import app.api.recurring as recurring_api
+
+    monkeypatch.setattr(recurring_api, "date", _FixedToday)  # четверг
+    weekly = await _add(db, _template(recurrence_days=["thu"]))
+    ordinary = Task(
+        title=weekly.title,
+        category_id=weekly.category_id,
+        due_date=TODAY,
+        source="web",
+        item_kind="task",
+        status="новая",
+    )
+    db.add(ordinary)
+    await db.commit()
+
+    response = await client.post(f"/api/recurring/{weekly.id}/complete")
+
+    assert response.status_code == 200
+    await db.refresh(ordinary)
+    assert ordinary.status == "новая"
+    rows = (await db.execute(select(RecurringCompletion))).scalars().all()
+    assert [(r.occurrence_date, r.status) for r in rows] == [(TODAY, "completed")]
+
+
+@pytest.mark.asyncio
+async def test_deferred_occurrence_can_be_closed(client, db, monkeypatch):
+    """«Отложена» — ещё не сделана: галочка закрывает её, а не теряет."""
+    import app.api.recurring as recurring_api
+
+    monkeypatch.setattr(recurring_api, "date", _FixedToday)
+    weekly = await _add(db, _template())
+    occurrence = _occurred_task(weekly, date(2026, 12, 7))
+    occurrence.status = "отложена"
+    db.add(occurrence)
+    await db.commit()
+
+    response = await client.post(
+        f"/api/recurring/{weekly.id}/complete?occurrence_date=2026-12-07"
+    )
+
+    assert response.status_code == 200
+    await db.refresh(occurrence)
+    assert occurrence.status == "выполнена"
+
+
+@pytest.mark.asyncio
+async def test_deleting_template_leaves_occurrences_without_owner(client, db):
+    weekly = await _add(db, _template())
+    occurrence = _occurred_task(weekly, date(2026, 12, 7))
+    db.add(occurrence)
+    await db.commit()
+
+    response = await client.delete(f"/api/recurring/{weekly.id}")
+
+    assert response.status_code == 200
+    await db.refresh(occurrence)
+    assert occurrence.recurring_task_id is None
+    assert (await db.execute(select(RecurringCompletion))).scalars().all() == []
+
+
+@pytest.mark.asyncio
+async def test_paused_template_keeps_stats(db):
+    weekly = await _add(db, _template(is_active=False))
+    db.add(
+        RecurringCompletion(
+            recurring_task_id=weekly.id,
+            occurrence_date=date(2026, 12, 7),
+            status="completed",
+            completed_at=datetime(2026, 12, 9, 9, 0),
+        )
+    )
+    await db.commit()
+
+    view = await load_carryover_view(db, TODAY)
+
+    assert view.pending == []
+    assert view.stats[weekly.id].delayed_count == 1
+    assert view.stats[weekly.id].delayed_days == 2

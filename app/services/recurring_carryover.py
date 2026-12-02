@@ -144,7 +144,12 @@ def _resolve_template(
     by_id: dict[int, RecurringTask],
     by_key: dict[tuple[str, Optional[int]], list[RecurringTask]],
 ) -> Optional[RecurringTask]:
-    """Чей это перенос. Стабильная ссылка важнее названия и категории."""
+    """Чей это перенос. Стабильная ссылка важнее названия и категории.
+
+    ``by_key`` — ВСЕ активные шаблоны, не только длинные: если в понедельник с
+    weekly совпадает ещё и daily с тем же названием, владелец неоднозначен, и
+    строку без ссылки лучше не показывать вовсе.
+    """
     if task.recurring_task_id:
         return by_id.get(task.recurring_task_id)
     if task.due_date is None:
@@ -154,9 +159,56 @@ def _resolve_template(
         for t in by_key.get((task.title, task.category_id), [])
         if recurring_applies_on_date(t, task.due_date)
     ]
+    long_candidates = [t for t in candidates if is_carry_over(t)]
+    if len(candidates) == 1 and len(long_candidates) == 1:
+        return long_candidates[0]
     # Двусмысленность не разрешаем угадыванием: показать чужую задачу хуже,
     # чем не показать никакую.
-    return candidates[0] if len(candidates) == 1 else None
+    return None
+
+
+async def find_occurrence_task(
+    db: AsyncSession,
+    template: RecurringTask,
+    day: date,
+) -> Optional[Task]:
+    """Вхождение шаблона на дату — то же правило, что у списка висящих.
+
+    Используется закрытием карточки: показ и запись обязаны смотреть на одну и
+    ту же строку, иначе POST закроет то, чего на экране не было.
+    """
+    owner_filter = or_(
+        Task.recurring_task_id == template.id,
+        and_(
+            Task.recurring_task_id.is_(None),
+            Task.title == template.title,
+            Task.category_id == template.category_id,
+        ),
+    )
+    rows = (
+        await db.execute(
+            select(Task)
+            .where(
+                Task.source == "recurring",
+                Task.due_date == day,
+                Task.status != "выполнена",
+                owner_filter,
+            )
+            .order_by(Task.id)
+        )
+    ).scalars().all()
+
+    exact = [row for row in rows if row.recurring_task_id == template.id]
+    if exact:
+        return exact[0]
+    legacy = [
+        row
+        for row in rows
+        if row.recurring_task_id is None and recurring_applies_on_date(template, day)
+    ]
+    # Legacy-строку закрываем только если она одна: два одинаковых вхождения
+    # на одну дату — это неоднозначность, а не повод выбрать первое.
+    return legacy[0] if len(legacy) == 1 else None
 
 
 async def load_carryover_view(
@@ -179,15 +231,17 @@ async def load_carryover_view(
         today = date.today()
 
     if templates is None:
-        from app.services.recurring_schedule import load_active_recurring_templates
+        # Статистику показываем и по приостановленным, поэтому грузим все.
+        result = await db.execute(select(RecurringTask))
+        templates = list(result.scalars().all())
 
-        templates = await load_active_recurring_templates(db)
-
-    all_long = [t for t in templates if t.id is not None and is_carry_over(t)]
+    all_templates = list(templates)
+    all_long = [t for t in all_templates if t.id is not None and is_carry_over(t)]
     if not all_long:
         return CarryoverView()
 
-    pending_templates = [t for t in all_long if t.is_active is not False]
+    active_templates = [t for t in all_templates if t.is_active is not False]
+    pending_templates = [t for t in active_templates if t.id is not None and is_carry_over(t)]
     if work_category_ids:
         work = set(work_category_ids)
         pending_templates = [t for t in pending_templates if t.category_id not in work]
@@ -213,7 +267,11 @@ async def load_carryover_view(
     if include_pending and pending_templates:
         by_id = {t.id: t for t in pending_templates}
         by_key: dict[tuple[str, Optional[int]], list[RecurringTask]] = {}
-        for template in pending_templates:
+        # Все активные шаблоны, включая дневные: они тоже претендуют на строку
+        # с тем же названием и датой, и это надо видеть при разрешении.
+        for template in active_templates:
+            if template.id is None:
+                continue
             by_key.setdefault((template.title, template.category_id), []).append(template)
 
         # Свежие строки находит ссылка, старые (до миграции 032) — название.
