@@ -182,7 +182,6 @@ async def dashboard(request: Request):
         recurring_today = bundle.recurring_today
         recurring_pending = bundle.recurring_pending
         completed, total = bundle.completed, bundle.total
-        ai_warning = bundle.ai_warning
 
         # Сводка дня и взятые подзадачи — блок считается сервером, чтобы числа
         # не разъезжались с тем, что на экране.
@@ -253,7 +252,6 @@ async def dashboard(request: Request):
         "completed": completed,
         "total": total,
         "today": today,
-        "ai_warning": ai_warning,
         "habits_data": habits_data,
         "period_data": period_data,
         "shopping_items": shopping_items,

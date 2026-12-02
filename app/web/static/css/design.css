@@ -648,6 +648,51 @@ h3,
     border-left-color: #fbbf24;
 }
 
+/* Календарь на дашборде: «Встречи» на всю ширину сеткой (рабочий календарь
+   плотный), «Личное» — свёрнутая строка (личный почти всегда пуст). */
+.cal-events {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+}
+.cal-fold {
+    background: #1c1917;
+    border: 1px solid #44403c;
+    border-radius: 12px;
+    padding: 8px 14px;
+}
+.cal-fold__summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    cursor: pointer;
+    list-style: none;
+}
+.cal-fold__summary::-webkit-details-marker { display: none; }
+.cal-fold__title { font-size: 1.15rem; font-weight: 700; color: #d6d3d1; }
+.cal-fold__count {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: #b45309;
+    border-radius: 999px;
+    padding: 1px 7px;
+}
+.cal-fold__hint { font-size: 11px; color: #78716c; }
+.cal-fold__chev {
+    margin-left: auto;
+    color: #78716c;
+    font-size: 20px;
+    line-height: 1;
+    transition: transform 0.15s ease;
+}
+.cal-fold[open] .cal-fold__chev { transform: rotate(90deg); }
+.cal-fold__sync { display: inline-flex; }
+.cal-fold__body,
+.cal-fold__empty { margin-top: 10px; }
+.cal-fold__empty { font-size: 11px; color: #78716c; }
+
 /* Порядок блоков дашборда на телефоне. Классы order-* из Tailwind есть в
    собранном CSS не все (order-20/30/40/50 отсутствуют), поэтому блоки
    вставали в порядке разметки: регулярные и задачи уезжали вниз. Задаём

@@ -174,7 +174,7 @@ async def test_append_today_stats_oob_uses_single_bundle(db):
         html = await append_today_stats_oob("", db)
         assert mock_bundle.await_count == 1
         assert 'id="today-stats-counter"' in html
-        assert 'id="ai-warning-block"' in html
+        assert "ai-warning-block" not in html
 
 
 @pytest.mark.asyncio

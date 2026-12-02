@@ -1,14 +1,22 @@
 {% from 'partials/icons_macros.html' import icon_repeat %}
-
 {% from 'partials/calendar_sync_button.html' import calendar_sync_button %}
+{% set personal_count = calendar_personal_events|length %}
+{# «Личное» — сворачиваемая строка: в личном календаре событий мало и они редки,
+   и раскрытый пустой блок растягивал дашборд. Открыт, когда события есть;
+   кнопка синка не переключает свёртку. Вера, 02.12.2026. #}
+<details id="calendar-personal-block" class="cal-fold" {% if personal_count %}open{% endif %}>
+    <summary class="cal-fold__summary">
+        <span class="cal-fold__title">Личное</span>
+        <span class="cal-fold__count">{{ personal_count }}</span>
+        <span class="cal-fold__hint">{% if personal_count %}сегодня{% else %}нет событий{% endif %}</span>
+        <span class="cal-fold__chev" aria-hidden="true">&rsaquo;</span>
+        <span class="cal-fold__sync" onclick="event.stopPropagation()">
+            {{ calendar_sync_button('personal', calendar_sync_active) }}
+        </span>
+    </summary>
 
-{% if calendar_personal_events %}
-<div id="calendar-personal-block" class="space-y-4">
-    <div class="flex items-center justify-between gap-2 px-1">
-        <h2 class="text-xl font-bold text-stone-300">Личное</h2>
-        {{ calendar_sync_button('personal', calendar_sync_active) }}
-    </div>
-    <div class="space-y-2">
+    {% if personal_count %}
+    <div class="cal-events cal-fold__body">
         {% for ev in calendar_personal_events %}
         <div class="bg-dark-800 rounded-xl p-3 border border-dark-600 group" id="calendar-personal-{{ ev.id }}">
             <div class="flex justify-between items-start gap-2">
@@ -41,15 +49,7 @@
         </div>
         {% endfor %}
     </div>
-</div>
-{% else %}
-<div id="calendar-personal-block" class="space-y-2">
-    {% if calendar_sync_active %}
-    <div class="flex items-center justify-between gap-2 px-1">
-        <h2 class="text-xl font-bold text-stone-300">Личное</h2>
-        {{ calendar_sync_button('personal', calendar_sync_active) }}
-    </div>
-    <p class="text-[11px] text-gray-500 px-1 leading-snug">На сегодня нет событий в календаре «Личный».</p>
+    {% else %}
+    <p class="cal-fold__empty">На сегодня нет событий в календаре «Личный».</p>
     {% endif %}
-</div>
-{% endif %}
+</details>

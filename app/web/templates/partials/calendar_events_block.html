@@ -7,7 +7,7 @@
         <h2 class="text-xl font-bold text-stone-300">Встречи</h2>
         {{ calendar_sync_button('work', calendar_sync_active) }}
     </div>
-    <div class="space-y-2">
+    <div class="cal-events">
         {% for ev in calendar_events %}
         <div class="bg-dark-800 rounded-xl p-3 border border-dark-600 group" id="calendar-event-{{ ev.id }}">
             <div class="flex justify-between items-start gap-2">

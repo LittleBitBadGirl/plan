@@ -213,15 +213,12 @@
         <!-- СТОЛБЕЦ 1: РЕГУЛЯРНЫЕ И ЗАДАЧИ (широкий) -->
         <div class="contents lg:block dash-main">
         <div class="order-1 lg:order-none space-y-6 dash-m-1">
-            {# Быстрый ввод — первым в колонке: это главное действие на дашборде,
-               под «Регулярными» и списком он уезжал ниже и был не под рукой. #}
-            {# Класс .dash-quick-42 держит высоту блока ввода 42px — как у сводки. #}
-            <div id="dashboard-quick-add-desktop" class="hidden lg:block dash-quick-42 bg-dark-800 rounded-xl border border-dark-600 p-4 shadow-lg">
-                {% include "partials/dashboard_quick_add_form.html" %}
-            </div>
+            {# Календарь первым: с него начинается день. Вера 02.12.2026:
+               «Встречи» на всю ширину, «Личное» — сворачиваемой строкой. #}
+            {% include "partials/calendar_column_blocks.html" %}
 
             {# Сводка дня и утренний ритуал: сколько в бэклоге, сколько взято.
-               Стоит сразу под строкой ввода — с этого начинается день. #}
+               Стоит сразу под календарём — с этого начинается день. #}
             {% with pool = day_pool %}
                 {% include "partials/day_pool_block.html" %}
             {% endwith %}
@@ -340,19 +337,17 @@
 
         <!-- СТОЛБЕЦ 3: КАЛЕНДАРЬ, ТРЕКЕРЫ, ПОКУПКИ, ЧИТАТЬ (узкий, справа) -->
         <div class="contents lg:block lg:space-y-6 dash-side">
+            {# Быстрый ввод на десктопе: его место занял календарь, ввод переехал
+               в правую колонку и остаётся на первом экране. #}
+            <div id="dashboard-quick-add-desktop" class="hidden lg:block dash-quick-42 bg-dark-800 rounded-xl border border-dark-600 p-4 shadow-lg">
+                {% include "partials/dashboard_quick_add_form.html" %}
+            </div>
+
             {# Книги, которые читаю сейчас: прогресс по страницам и пересказы по
                каждой. Вера просила вынести их на дашборд и связать с её
                голосовыми «5 мыслей на диктофон». #}
             {% include "partials/reading_now_block.html" %}
             <div class="order-20 lg:order-none dash-m-3">
-                {# Сводка по нагрузке («Сегодня 85 задач: …») — рядом с календарём:
-                   слева она спорила за место с формой ввода, а тут она к месту,
-                   и на телефоне остаётся прямо над календарём (dash-m-3). #}
-
-                <div id="ai-warning-block" class="{% if not ai_warning %}hidden{% endif %} dash-quick-42__card mb-4 p-4 rounded-lg bg-yellow-900/30 border border-yellow-700 animate-pulse">
-                    <p class="text-yellow-300">{% if ai_warning %}{{ ai_warning }}{% endif %}</p>
-                </div>
-                {% include "partials/calendar_column_blocks.html" %}
                 {# Мероприятия: заметный переход в календарь мероприятий и то, что
                    попадает в ближайшую неделю (длящаяся выставка видна с датой
                    окончания). Блок сам себя подменяет после смены статуса. #}

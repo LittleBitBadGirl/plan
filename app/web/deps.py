@@ -963,7 +963,6 @@ def _today_roots_filter(today: date, hide_work: bool = False) -> list:
 class DashboardDayStats:
     completed: int
     total: int
-    ai_warning: Optional[str]
     recurring_today: list
     actionable_completed: int
     actionable_total: int
@@ -1084,14 +1083,9 @@ async def get_dashboard_day_stats(
     actionable_completed = completed + sub_completed
     actionable_total = total + len(actionable_subs)
 
-    ai_warning = await _build_daily_load_warning(
-        db, actionable_completed, actionable_total
-    )
-
     return DashboardDayStats(
         completed=completed,
         total=total,
-        ai_warning=ai_warning,
         recurring_today=recurring_today,
         actionable_completed=actionable_completed,
         actionable_total=actionable_total,
@@ -1130,21 +1124,6 @@ def today_stats_oob_html(completed: int, total: int) -> str:
     )
 
 
-def ai_warning_oob_from(warning: Optional[str]) -> str:
-    """HTMX OOB: жёлтый баннер нагрузки на дашборде.
-
-    Текст берётся из _build_daily_load_warning — там уже нет хвоста про «обычно
-    вы закрываете», Вера его убрала.
-    """
-    if warning:
-        return (
-            f'<div id="ai-warning-block" hx-swap-oob="true" '
-            f'class="dash-quick-42__card mb-4 p-4 rounded-lg bg-yellow-900/30 border border-yellow-700 animate-pulse">'
-            f'<p class="text-yellow-300">{warning}</p></div>'
-        )
-    return '<div id="ai-warning-block" hx-swap-oob="true" class="hidden"></div>'
-
-
 async def append_today_stats_oob(content: str, db: AsyncSession, request=None) -> str:
     """Дописать к ответу прежние блоки аналитики: прогресс задач и подзадачи.
 
@@ -1170,7 +1149,6 @@ async def append_today_stats_oob(content: str, db: AsyncSession, request=None) -
     return (
         content
         + today_stats_oob_html(bundle.completed, bundle.total)
-        + ai_warning_oob_from(bundle.ai_warning)
         + render_day_pool_block(pool, oob=True)
         + render_day_win_block(day_win, oob=True)
     )
@@ -1288,29 +1266,6 @@ async def get_productivity_insights(db: AsyncSession) -> dict:
         "week_prev_period": _period(prev_start, prev_end),
         "month_period": _period(start_30, end_30),
     }
-
-
-async def _build_daily_load_warning(
-    db: AsyncSession, completed: int, total: int
-) -> Optional[str]:
-    """Текст предупреждения о перегрузке по уже посчитанной нагрузке.
-
-    Только факт: сколько задач, сколько готово и сколько осталось. Хвост
-    «Обычно вы закрываете ~N в день» убран — Вера сказала, что он считается
-    криво и раздражает, так что и запрос средней за две недели здесь больше
-    не нужен.
-    """
-    remaining = max(total - completed, 0)
-    if remaining <= 8:
-        return None
-
-    return f"Сегодня {total} задач: {completed} готово, {remaining} осталось."
-
-
-async def build_daily_load_warning(db: AsyncSession) -> Optional[str]:
-    """Предупреждение о перегрузке — только реальные задачи на сегодня."""
-    bundle = await get_dashboard_day_stats(db)
-    return bundle.ai_warning
 
 
 def _shopping_stats_oob(total: int, archived_count: int) -> str:
@@ -1972,11 +1927,9 @@ __all__ = [
     "get_today_progress",
     "get_today_actionable_stats",
     "today_stats_oob_html",
-    "ai_warning_oob_from",
     "append_today_stats_oob",
     "load_subtasks_map",
     "repair_archived_subtasks",
-    "build_daily_load_warning",
     "get_avg_completed_per_day",
     "get_productivity_insights",
     "get_tasks_today",

@@ -22,17 +22,15 @@ class TestPages:
         assert "text/html" in response.headers["content-type"]
         assert "Task Planner" in response.text or "Дашборд" in response.text
 
-    async def test_dashboard_quick_add_mobile_first_desktop_in_column(self, client):
-        """Мобильный quick-add — первый в контенте, десктопный — первым в основной колонке.
-
-        Быстрый ввод — главное действие на дашборде: под «Регулярными» и списком он
-        уезжал ниже и был не под рукой.
+    async def test_dashboard_quick_add_and_calendar_placement(self, client):
+        """Ввод: мобильный — сверху, десктопный — в правой колонке.
+        Календарь — первым в основной, «Личное» — свёрнутой строкой.
+        Решение Веры 02.12.2026: место строки ввода занял календарь.
         """
         html = (await client.get("/")).text
         mobile_mark = 'id="dashboard-quick-add-mobile"'
         desktop_mark = 'id="dashboard-quick-add-desktop"'
         h1_mark = 'text-2xl sm:text-3xl font-bold text-white">Дашборд</h1>'
-        heading_mark = 'text-xl font-bold text-white px-1">Задачи на сегодня</h2>'
         placeholder = 'placeholder="Что нужно сделать?"'
 
         assert html.count(placeholder) == 2
@@ -43,29 +41,22 @@ class TestPages:
         assert 'href="/web/static/css/design.css' in html
         assert "dash-grid" in html
         assert "dash-main" in html and "dash-side" in html
-        css = (project_root / "app/web/static/css/design.css").read_text(encoding="utf-8")
-        assert ".dash-grid" in css and "grid-template-columns" in css
-        assert ".dash-side" in css
-        column_mark = 'class="order-1 lg:order-none space-y-6 dash-m-1"'
 
         assert html.index(mobile_mark) < html.index(h1_mark)
-        # десктопная форма — первым блоком основной колонки, выше списка задач
-        assert html.index(column_mark) < html.index(desktop_mark)
-        assert html.index(desktop_mark) < html.index(heading_mark)
 
-        # …и выше «Регулярных». Блок регулярных рендерится только когда они есть,
-        # поэтому порядок сверяется по шаблону, а не по готовой странице.
-        template = (project_root / "app/web/templates/dashboard.html").read_text(encoding="utf-8")
-        assert template.index(desktop_mark) < template.index("{% if recurring_tasks %}")
-
-        # Сводка по нагрузке живёт в правой колонке, над календарём: у формы ввода
-        # она спорила за место.
-        side_mark = 'class="order-20 lg:order-none dash-m-3"'
+        main_mark = 'class="order-1 lg:order-none space-y-6 dash-m-1"'
+        side_mark = 'class="contents lg:block lg:space-y-6 dash-side"'
         cal_mark = 'id="calendar-column-blocks"'
-        warn_mark = 'id="ai-warning-block"'
-        assert html.index(side_mark) < html.index(warn_mark) < html.index(cal_mark)
+        # Календарь — первым блоком основной колонки, выше списка задач
+        assert html.index(main_mark) < html.index(cal_mark) < html.index('id="tasks-list"')
+        # Десктопный ввод переехал в правую колонку, на первый экран
+        assert html.index(side_mark) < html.index(desktop_mark)
+
+        # «Личное» — сворачиваемая строка, а не раскрытый пустой блок
+        assert 'id="calendar-personal-block"' in html
+        assert "cal-fold" in html
+        assert "ai-warning-block" not in html
         assert "dash-top-row" not in html
-        assert html.index(desktop_mark) < html.index('id="tasks-list"')
 
     async def test_dashboard_task_url_is_linkified(self, client, db):
         """Длинный URL в названии — кликабельная ссылка, не сырой текст."""
