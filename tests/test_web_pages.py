@@ -47,10 +47,11 @@ class TestPages:
         main_mark = 'class="order-1 lg:order-none space-y-6 dash-m-1"'
         side_mark = 'class="contents lg:block lg:space-y-6 dash-side"'
         cal_mark = 'id="calendar-column-blocks"'
+        # Ввод — в шапке, между заголовком и «Достижение»
+        assert html.index(h1_mark) < html.index(desktop_mark) < html.index(cal_mark)
         # Календарь — первым блоком основной колонки, выше списка задач
         assert html.index(main_mark) < html.index(cal_mark) < html.index('id="tasks-list"')
-        # Десктопный ввод переехал в правую колонку, на первый экран
-        assert html.index(side_mark) < html.index(desktop_mark)
+        assert html.index(desktop_mark) < html.index(side_mark)
 
         # «Личное» — сворачиваемая строка, а не раскрытый пустой блок
         assert 'id="calendar-personal-block"' in html

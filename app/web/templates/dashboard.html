@@ -137,6 +137,13 @@
             </div>
         </div>
 
+        {# Быстрый ввод — в шапке, на всю свободную ширину между заголовком и
+           «Достижение»: это главное действие дня, и оно всегда на виду.
+           Вера, 03.12.2026. #}
+        <div id="dashboard-quick-add-desktop" class="hidden lg:block flex-1 min-w-0 max-w-2xl dash-quick-42 bg-dark-800 rounded-xl border border-dark-600 px-3 py-2 shadow-lg">
+            {% include "partials/dashboard_quick_add_form.html" %}
+        </div>
+
         {# Достижение и новая задача — одним стилем: без плюсов, с теми же
            боковыми отступами, что у «Добавить» (px-5). shrink-0 обязателен:
            без него кнопки сжимались и текст вылезал за границы. #}
@@ -337,15 +344,9 @@
 
         <!-- СТОЛБЕЦ 3: КАЛЕНДАРЬ, ТРЕКЕРЫ, ПОКУПКИ, ЧИТАТЬ (узкий, справа) -->
         <div class="contents lg:block lg:space-y-6 dash-side">
-            {# Быстрый ввод на десктопе: его место занял календарь, ввод переехал
-               в правую колонку и остаётся на первом экране. #}
-            <div id="dashboard-quick-add-desktop" class="hidden lg:block dash-quick-42 bg-dark-800 rounded-xl border border-dark-600 p-4 shadow-lg">
-                {% include "partials/dashboard_quick_add_form.html" %}
-            </div>
-
             {# Книги, которые читаю сейчас: прогресс по страницам и пересказы по
-               каждой. Вера просила вынести их на дашборд и связать с её
-               голосовыми «5 мыслей на диктофон». #}
+                каждой. Вера просила вынести их на дашборд и связать с её
+                голосовыми «5 мыслей на диктофон». #}
             {% include "partials/reading_now_block.html" %}
             <div class="order-20 lg:order-none dash-m-3">
                 {# Мероприятия: заметный переход в календарь мероприятий и то, что
