@@ -1,0 +1,23 @@
+{# Описание задачи в списках и карточках.
+   Короткое — как есть, со ссылками. Длинное — две строки и «показать
+   полностью»: по клику раскрывается целиком, ссылки внутри кликабельны.
+   Стили — в static/css/design.css (классы .tdesc*): Tailwind-бандл собран
+   заранее, новых утилит в нём нет. #}
+{% macro task_description(text) -%}
+{%- set _text = (text or '')|trim -%}
+{%- if _text -%}
+{%- if _text|length > 110 -%}
+<details class="tdesc">
+    <summary class="tdesc__summary" title="Развернуть описание">
+        <span class="tdesc__preview">{{ _text }}</span>
+        <span class="tdesc__more">весь текст</span>
+    </summary>
+    <div class="tdesc__full">{{ _text | linkify }}</div>
+    <button type="button" class="tdesc__less"
+            onclick="this.closest('details').open = false">свернуть</button>
+</details>
+{%- else -%}
+<p class="tdesc__full">{{ _text | linkify }}</p>
+{%- endif -%}
+{%- endif -%}
+{%- endmacro %}

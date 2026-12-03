@@ -1,4 +1,5 @@
 {% from 'partials/icons_macros.html' import icon_check, icon_backlog, icon_edit, icon_trash, icon_subtasks, icon_clock %}
+{% from 'partials/task_description.html' import task_description %}
 
 {% set _today = today if today is defined else today_date() %}
 
@@ -17,6 +18,8 @@
             <span class="bg-orange-900/60 text-orange-300 px-2 py-0.5 rounded text-xs font-bold border border-orange-700/50" title="Крупная задача">L</span>
         {% endif %}
     </div>
+
+    {{ task_description(task.description) }}
 
     <div class="flex flex-wrap items-center justify-between mt-auto pt-2 border-t border-dark-700/30 gap-2">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
