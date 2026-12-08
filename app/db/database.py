@@ -17,6 +17,7 @@ from app.models import investment as _investment_import  # noqa: F401
 from app.models import manager as _manager_import  # noqa: F401
 from app.models import offline as _offline_import  # noqa: F401
 from app.models import event as _event_import  # noqa: F401
+from app.models import weight as _weight_import  # noqa: F401
 
 engine = create_async_engine(
     settings.database_url,

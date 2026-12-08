@@ -1,0 +1,132 @@
+<section id="weight-block" class="wgt">
+    {# Вес: последний замер, дельта к предыдущему и спарклайн. Вера просила
+       «место для веса» на дашборде — компактный блок, без отдельной страницы. #}
+    <style>
+        .wgt {
+            background: #1e1e27;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px 16px 12px;
+        }
+        .wgt__head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .wgt__label {
+            font-size: 10px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--fg-3);
+        }
+        .wgt__date {
+            font-size: 10px;
+            color: var(--fg-3);
+            font-variant-numeric: tabular-nums;
+        }
+        .wgt__row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .wgt__value {
+            font-family: var(--font-display), var(--font-body), sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1;
+            color: #fff;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -.02em;
+        }
+        .wgt__unit {
+            font-size: 12px;
+            color: var(--fg-3);
+        }
+        .wgt__delta {
+            margin-left: auto;
+            font-size: 11px;
+            color: var(--fg-2);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .wgt__spark {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 42px;
+            margin: 12px 0 10px;
+        }
+        .wgt__spark i {
+            flex: 1;
+            min-width: 3px;
+            background: rgba(255, 255, 255, .13);
+            border-radius: 2px 2px 0 0;
+        }
+        .wgt__spark i.is-last {
+            background: var(--accent);
+        }
+        .wgt__form {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .wgt__input {
+            flex: 1;
+            min-width: 0;
+            background: #16161d;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 6px 9px;
+            font-size: 13px;
+            color: #fff;
+            font-variant-numeric: tabular-nums;
+        }
+        .wgt__input::placeholder { color: var(--fg-3); }
+        .wgt__input:focus { outline: none; border-color: var(--accent); }
+        .wgt__btn {
+            background: transparent;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11px;
+            color: var(--fg-2);
+        }
+        .wgt__btn:hover { color: #fff; border-color: var(--accent); }
+        .wgt__none {
+            font-size: 12px;
+            color: var(--fg-3);
+            margin: 0 0 10px;
+        }
+    </style>
+
+    <div class="wgt__head">
+        <span class="wgt__label">Вес</span>
+        {% if weight.last_label %}<span class="wgt__date">{{ weight.last_label }}</span>{% endif %}
+    </div>
+
+    {% if weight.current %}
+    <div class="wgt__row">
+        <span class="wgt__value">{{ weight.current }}</span>
+        <span class="wgt__unit">кг</span>
+        {% if weight.delta_label %}
+        <span class="wgt__delta">{{ weight.delta_label }}</span>
+        {% endif %}
+    </div>
+    <div class="wgt__spark" title="последние замеры: {{ weight.entries | length }}">
+        {% for bar in weight.bars %}
+        <i class="{% if loop.last %}is-last{% endif %}" style="height: {{ bar.h }}%" title="{{ bar.label }} — {{ bar.value }} кг"></i>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="wgt__none">записей пока нет</p>
+    {% endif %}
+
+    <form class="wgt__form" hx-post="/weight" hx-target="#weight-block" hx-swap="outerHTML">
+        <input class="wgt__input" type="text" name="weight" inputmode="decimal"
+               placeholder="{% if weight.current %}{{ weight.current }}{% else %}55,1{% endif %}"
+               aria-label="Вес в килограммах">
+        <button class="wgt__btn" type="submit">записать</button>
+    </form>
+</section>

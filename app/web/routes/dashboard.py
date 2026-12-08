@@ -15,6 +15,8 @@ from app.models.recurring import RecurringTask
 from app.models.shopping import ShoppingItem
 from app.models.report import AIReport
 from app.models.finance import Transaction
+from app.models.weight import WeightLog
+from app.services.weight_service import load_weight_context, save_weight
 from app.config import settings
 
 from app.web.deps import (
@@ -210,6 +212,10 @@ async def dashboard(request: Request):
 
         managers_widget = await build_widget_context(db)
 
+        # Вес: последний замер, дельта к предыдущему и спарклайн —
+        # компактный блок в правой колонке дашборда.
+        weight_ctx = await load_weight_context(db)
+
         # Категории для формы — только задачные, финансовые не смешиваем
         cats_result = await db.execute(
             select(Category)
@@ -264,6 +270,7 @@ async def dashboard(request: Request):
         "calendar_personal_events": calendar_personal_events,
         "calendar_sync_active": calendar_sync_active(),
         "managers_widget": managers_widget,
+        "weight": weight_ctx,
         "day_win": None if is_weekend(today) else day_win_view(day_state),
         **events_week,
     })
@@ -274,3 +281,34 @@ async def dashboard_today_stats(request: Request):
     """HTMX OOB-фрагмент: счётчики «активно / закрыто сегодня»."""
     async with async_session() as db:
         return HTMLResponse(content=await append_today_stats_oob("", db, request))
+
+
+@router.post("/weight", response_class=HTMLResponse)
+async def add_weight(request: Request, weight: str = Form(...), day: str = Form("")):
+    """Записать вес за день (по умолчанию — сегодня).
+
+    Повторная запись за тот же день перезаписывает точку: два замера в один
+    день ломают дельту и график.
+    """
+    from datetime import date as _date
+
+    raw = (weight or "").replace(",", ".").replace(" ", "").strip()
+    try:
+        value = round(float(raw), 1)
+        if not (20 <= value <= 300):
+            raise ValueError
+    except ValueError:
+        async with async_session() as db:
+            ctx = await load_weight_context(db)
+        return templates.TemplateResponse(
+            request, "partials/weight_block.html", {"request": request, "weight": ctx}
+        )
+
+    target = _date.fromisoformat(day) if day else date.today()
+    async with async_session() as db:
+        await save_weight(db, target, value)
+        await db.commit()
+        ctx = await load_weight_context(db)
+    return templates.TemplateResponse(
+        request, "partials/weight_block.html", {"request": request, "weight": ctx}
+    )
