@@ -67,7 +67,7 @@
                 {% endif %}
 
                 {% if item.content %}
-                <p class="reading-card__note">{{ item.content }}</p>
+                <p class="reading-card__note">{{ item.content | linkify }}</p>
                 {% endif %}
 
                 {# --- Прогресс: полоса с правкой страниц, или подсказка --- #}
