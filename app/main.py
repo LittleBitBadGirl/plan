@@ -220,6 +220,10 @@ app.include_router(offline_router)
 app.include_router(auth_router)
 app.include_router(web_router)
 
+# Личная библиотека файлов (книги для «Читать»): вне /uploads, под токеном.
+from app.web.routes.library import router as library_router
+app.include_router(library_router)
+
 
 @app.get("/api/health")
 async def health():
