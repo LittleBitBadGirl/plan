@@ -1340,6 +1340,13 @@ def reading_items_view(items: list) -> list:
             "category": it.category.name if it.category else "",
             "reading_format": it.reading_format or "",
             "tags": [tag.name for tag in (it.tags or [])],
+            # Файлы личной библиотеки: имена в external_id через запятую
+            # (книга лежит не в публичном /uploads, а за /library/<имя>).
+            "files": [
+                name.strip()
+                for name in (it.external_id or "").split(",")
+                if name.strip().lower().endswith((".epub", ".fb2", ".pdf", ".mobi", ".djvu"))
+            ],
         })
     return view
 

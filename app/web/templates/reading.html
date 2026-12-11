@@ -3,6 +3,16 @@
 {% block title %}Читать — Планировщик{% endblock %}
 
 {% block content %}
+<style>
+    .reading-card__files { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+    .reading-card__file {
+        font-size: 11px; line-height: 1; padding: 5px 10px; border-radius: 999px;
+        border: 1px solid rgba(217,119,6,.45); color: var(--accent, #d97706);
+        background: rgba(217,119,6,.08);
+        text-decoration: none; letter-spacing: .04em; text-transform: lowercase;
+    }
+    .reading-card__file:hover { border-color: var(--accent, #d97706); background: rgba(217,119,6,.16); }
+</style>
 <div class="reading-page">
     <header class="reading-page__head">
         <div>

@@ -70,6 +70,18 @@
                 <p class="reading-card__note">{{ item.content | linkify }}</p>
                 {% endif %}
 
+                {# Файлы из личной библиотеки: имена лежат в external_id через запятую,
+                   кнопки ведут на /library/<имя> (маршрут закрыт токеном). #}
+                {% if item.files %}
+                <div class="reading-card__files">
+                    {% for fname in item.files %}
+                    <a class="reading-card__file" href="/library/{{ fname }}" download title="Скачать {{ fname }}">
+                        ↓ {{ "epub" if fname.endswith(".epub") else ("fb2" if fname.endswith(".fb2") else ("pdf" if fname.endswith(".pdf") else "файл")) }}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
                 {# --- Прогресс: полоса с правкой страниц, или подсказка --- #}
                 {% if item.pages_total and item.pages_total > 0 %}
                 <div class="reading-progress" id="pg-row-{{ item.id }}">
