@@ -15,9 +15,16 @@ from sqlalchemy import delete
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-# Тестовая БД и API-токен ДО импорта app
+# Тестовая БД и API-токен ДО импорта app.
+# ВАЖНО: перезаписываем DATABASE_URL безусловно, а не setdefault. Если запустить
+# pytest внутри боевого контейнера, там DATABASE_URL уже указывает на
+# /app/planner.db, и setdefault оставил бы его как есть: тесты пошли бы в прод, а
+# teardown (drop_all) снёс бы боевые таблицы. Так уже случилось 13.12.2026.
 TEST_DB_PATH = tempfile.mktemp(suffix=".db")
-os.environ.setdefault("DATABASE_URL", f"sqlite+aiosqlite:///{TEST_DB_PATH}")
+TEST_DATABASE_URL = f"sqlite+aiosqlite:///{TEST_DB_PATH}"
+if "planner.db" in os.environ.get("DATABASE_URL", ""):
+    raise RuntimeError("тесты не должны смотреть на боевую базу (/app/planner.db)")
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ.setdefault("API_TOKEN", "test-api-token")
 # Билеты мероприятий пишутся на диск: держим их во временной папке, иначе тесты
 # оставляли бы PDF-и в tickets/ рабочей копии.
