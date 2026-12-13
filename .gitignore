@@ -46,6 +46,8 @@ CONTEXT.md
 .env.bak
 uploads/
 tickets/
+# книги личной библиотеки /library — данные, не код
+library/
 __pycache__/
 
 # Local virtualenv (named .venv312) and test artifacts
