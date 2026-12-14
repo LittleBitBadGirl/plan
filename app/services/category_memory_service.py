@@ -44,9 +44,14 @@ async def remember_category(
     if new_category_id is None:
         return None
 
+    owner_filter = (
+        RecurringTask.id == task.recurring_task_id
+        if task.recurring_task_id is not None
+        else RecurringTask.title == task.title
+    )
     result = await db.execute(
         select(RecurringTask).where(
-            RecurringTask.title == task.title,
+            owner_filter,
             RecurringTask.is_active == True,  # noqa: E712 — как в остальных выборках проекта
         )
     )

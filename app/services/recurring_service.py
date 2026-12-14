@@ -61,7 +61,8 @@ async def _generate_impl(db: AsyncSession, today: Optional[date] = None):
     existing_ids = {row.recurring_task_id for row in rows if row.recurring_task_id is not None}
     legacy = Counter((row.title, row.category_id) for row in rows if row.recurring_task_id is None)
 
-    for template in templates:
+    # Сначала отдаём карточки без ссылки тем, кому не нужен перенос.
+    for template in sorted(templates, key=lambda t: (is_carry_over(t), t.id)):
         if template.id in existing_ids:
             continue
         key = (template.title, template.category_id)

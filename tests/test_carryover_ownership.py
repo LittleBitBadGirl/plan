@@ -60,6 +60,23 @@ async def test_generation_counts_each_legacy_card_once(db, legacy, owners, creat
     assert await _generate_impl(db, TODAY) == {"created": 0}
 
 
+@pytest.mark.parametrize("order", [("daily", "weekly"), ("weekly", "daily")])
+async def test_generation_reserves_id_for_weekly_namesake(db, order):
+    owners = {kind: await template(db, kind=kind) for kind in order}
+    daily, weekly = owners["daily"], owners["weekly"]
+    weekly.recurrence_days = '["thu"]'
+    legacy = Task(title=daily.title, source="recurring", due_date=TODAY)
+    db.add(legacy)
+    await db.flush()
+
+    assert await _generate_impl(db, TODAY) == {"created": 1}
+    cards = (await db.scalars(select(Task).where(Task.due_date == TODAY))).all()
+    assert len(cards) == 2
+    assert legacy in cards and legacy.recurring_task_id is None
+    assert {card.recurring_task_id for card in cards} == {None, weekly.id}
+    assert await _generate_impl(db, TODAY) == {"created": 0}
+
+
 async def test_missed_keeps_owner_after_rename_and_skips_ambiguous_legacy(db):
     owner = await template(db, "Новое имя")
     other = await template(db)

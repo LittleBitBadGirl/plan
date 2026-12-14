@@ -54,6 +54,21 @@ async def _task(db, title: str = "английский!!", source: str = "recurr
 
 # ─── запоминание категории в шаблоне ────────────────────────────────────────
 
+async def test_remember_category_follows_renamed_owner_by_id(db):
+    old = await _category(db, "Старая")
+    new = await _category(db, "Новая")
+    owner = await _template(db, "Старое", old.id)
+    task = await _task(db, owner.title, category_id=old.id)
+    task.recurring_task_id = owner.id
+    owner.title = "Новое"
+    other = await _template(db, task.title, old.id)
+
+    task.category_id = new.id
+    assert await remember_category(db, task, old.id) is owner
+    assert owner.category_id == new.id
+    assert other.category_id == old.id
+
+
 async def test_category_of_recurring_task_lands_in_template(db):
     cat = await _category(db, "Курсы-тест")
     tpl = await _template(db)
