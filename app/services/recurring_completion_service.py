@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import date, datetime
 from typing import Optional
 
@@ -8,6 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.recurring import RecurringTask
 from app.models.recurring_completion import RecurringCompletion
+from app.services.recurring_schedule import recurring_applies_on_date
+
+logger = logging.getLogger(__name__)
 
 
 async def get_completion(
@@ -25,16 +29,14 @@ async def get_completion(
 
 
 async def get_completed_today_keys(db: AsyncSession, today: date):
-    """Пары (title, category_id) регулярных задач, выполненных сегодня."""
+    """ID шаблонов с выполненным вхождением за день."""
     result = await db.execute(
-        select(RecurringTask.title, RecurringTask.category_id)
-        .join(RecurringCompletion, RecurringCompletion.recurring_task_id == RecurringTask.id)
-        .where(
+        select(RecurringCompletion.recurring_task_id).where(
             RecurringCompletion.occurrence_date == today,
             RecurringCompletion.status == "completed",
         )
     )
-    return set((row[0], row[1]) for row in result.all())
+    return set(result.scalars())
 
 
 async def record_completion(
@@ -94,7 +96,14 @@ async def find_template_for_task(
     db: AsyncSession,
     title: str,
     category_id: Optional[int],
+    *,
+    recurring_task_id: Optional[int] = None,
+    day: Optional[date] = None,
 ) -> Optional[RecurringTask]:
+    if recurring_task_id is not None:
+        owner = await db.get(RecurringTask, recurring_task_id)
+        return owner if owner and owner.is_active else None
+
     result = await db.execute(
         select(RecurringTask).where(
             RecurringTask.title == title,
@@ -102,7 +111,10 @@ async def find_template_for_task(
             RecurringTask.is_active == True,
         )
     )
-    return result.scalar_one_or_none()
+    candidates = [t for t in result.scalars() if day is None or recurring_applies_on_date(t, day)]
+    if len(candidates) > 1:
+        logger.warning("Ambiguous recurring owner for %r on %s", title, day)
+    return candidates[0] if len(candidates) == 1 else None
 
 
 async def sync_template_counters(db: AsyncSession, template: RecurringTask) -> None:

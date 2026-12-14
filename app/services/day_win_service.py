@@ -149,7 +149,10 @@ def recurring_counts_for_day(templates, day: date, completed_keys, work_category
     if work_category_ids:
         ids = set(work_category_ids)
         day_templates = [t for t in day_templates if t.category_id not in ids]
-    done = sum(1 for t in day_templates if (t.title, t.category_id) in (completed_keys or set()))
+    done = sum(
+        1 for t in day_templates
+        if completed_keys and (t.id in completed_keys or (t.title, t.category_id) in completed_keys)
+    )
     return len(day_templates), done
 
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 from datetime import date
-from typing import Iterable, Optional, Set, Tuple
+from typing import AbstractSet, Iterable, Optional, Tuple
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.recurring import RecurringTask
 
 WEEKDAY_NAMES = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
-CompletionKey = Tuple[str, Optional[int]]
+CompletionKey = int | Tuple[str, Optional[int]]
 
 
 def weekday_name(day: date) -> str:
@@ -63,12 +63,14 @@ def filter_recurring_templates(
     templates: Iterable[RecurringTask],
     day: date,
     *,
-    exclude_completed_keys: Optional[Set[CompletionKey]] = None,
+    exclude_completed_keys: Optional[AbstractSet[CompletionKey]] = None,
 ) -> list[RecurringTask]:
     """Отфильтровать уже загруженные шаблоны (без запроса в БД)."""
     out: list[RecurringTask] = []
     for rt in templates:
-        if exclude_completed_keys and (rt.title, rt.category_id) in exclude_completed_keys:
+        if exclude_completed_keys and (
+            rt.id in exclude_completed_keys or (rt.title, rt.category_id) in exclude_completed_keys
+        ):
             continue
         if recurring_applies_on_date(rt, day):
             out.append(rt)
@@ -93,7 +95,7 @@ async def get_recurring_templates_for_date(
     exclude_completed=True — убрать уже отмеченные сегодня (дашборд, утренний план).
     """
     templates = await load_active_recurring_templates(db)
-    completed_keys: Optional[Set[CompletionKey]] = None
+    completed_keys: Optional[AbstractSet[CompletionKey]] = None
     if exclude_completed:
         from app.services.recurring_completion_service import get_completed_today_keys
 

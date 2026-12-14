@@ -34,7 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.recurring import RecurringTask
 from app.models.recurring_completion import RecurringCompletion
-from app.models.task import Task
+from app.models.task import Task, task_is_open
 from app.services.recurring_schedule import recurring_applies_on_date
 
 MOSCOW = ZoneInfo("Europe/Moscow")
@@ -167,6 +167,8 @@ def _resolve_template(
     return None
 
 
+# Для повторов «отложена» остаётся доступной для закрытия галочкой.
+# Список и поиск при закрытии должны учитывать и такие строки, и NULL.
 async def find_occurrence_task(
     db: AsyncSession,
     template: RecurringTask,
@@ -191,7 +193,7 @@ async def find_occurrence_task(
             .where(
                 Task.source == "recurring",
                 Task.due_date == day,
-                Task.status != "выполнена",
+                or_(task_is_open(), Task.status == "отложена"),
                 owner_filter,
             )
             .order_by(Task.id)
@@ -294,7 +296,7 @@ async def load_carryover_view(
                     Task.source == "recurring",
                     Task.due_date.is_not(None),
                     Task.due_date < today,
-                    Task.status != "выполнена",
+                    or_(task_is_open(), Task.status == "отложена"),
                     or_(*scope),
                 )
             )

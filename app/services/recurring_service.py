@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import date
 from typing import Optional
 
@@ -5,7 +6,6 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import async_session
-from app.models.recurring import RecurringTask
 from app.models.task import Task, task_is_active
 from app.services.recurring_carryover import is_carry_over
 from app.services.recurring_completion_service import (
@@ -35,7 +35,8 @@ async def _generate_impl(db: AsyncSession, today: Optional[date] = None):
     )
     for overdue_task in overdue_result.scalars().all():
         template = await find_template_for_task(
-            db, overdue_task.title, overdue_task.category_id
+            db, overdue_task.title, overdue_task.category_id,
+            recurring_task_id=overdue_task.recurring_task_id, day=overdue_task.due_date,
         )
         if template and overdue_task.due_date and not is_carry_over(template):
             await record_missed(db, template, overdue_task.due_date)
@@ -52,16 +53,21 @@ async def _generate_impl(db: AsyncSession, today: Optional[date] = None):
 
     templates = await get_recurring_templates_for_date(db, today, exclude_completed=False)
     created_count = 0
+    rows = (await db.execute(
+        select(Task).where(
+            Task.source == "recurring", Task.due_date == today, task_is_active(),
+        )
+    )).scalars().all()
+    existing_ids = {row.recurring_task_id for row in rows if row.recurring_task_id is not None}
+    legacy = Counter((row.title, row.category_id) for row in rows if row.recurring_task_id is None)
+    owners = Counter((t.title, t.category_id) for t in templates)
 
     for template in templates:
-        existing = await db.execute(
-            select(Task).where(
-                Task.title == template.title,
-                Task.due_date == today,
-                task_is_active(),
-            )
-        )
-        if existing.scalar_one_or_none():
+        if template.id in existing_ids:
+            continue
+        key = (template.title, template.category_id)
+        # Без ссылки нужно ровно одно вхождение и один претендент на эту дату.
+        if legacy[key] == owners[key] == 1:
             continue
 
         task = Task(

@@ -1062,9 +1062,7 @@ async def get_dashboard_day_stats(
     day_subs_ids = {sub_id for sub_id, _status in day_subs}
     day_subs_completed = sum(1 for _id, status in day_subs if status == "выполнена")
 
-    recurring_completed = sum(
-        1 for rt in recurring_all if (rt.title, rt.category_id) in completed_keys
-    )
+    recurring_completed = len(recurring_all) - len(recurring_today)
     completed = standalone_completed + recurring_completed + day_subs_completed
     total = standalone_total + len(recurring_all) + len(day_subs)
 
