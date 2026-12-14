@@ -60,14 +60,14 @@ async def _generate_impl(db: AsyncSession, today: Optional[date] = None):
     )).scalars().all()
     existing_ids = {row.recurring_task_id for row in rows if row.recurring_task_id is not None}
     legacy = Counter((row.title, row.category_id) for row in rows if row.recurring_task_id is None)
-    owners = Counter((t.title, t.category_id) for t in templates)
 
     for template in templates:
         if template.id in existing_ids:
             continue
         key = (template.title, template.category_id)
-        # Без ссылки нужно ровно одно вхождение и один претендент на эту дату.
-        if legacy[key] == owners[key] == 1:
+        # Каждая карточка без ссылки заменяет одно вхождение на эту дату.
+        if legacy[key] > 0:
+            legacy[key] -= 1
             continue
 
         task = Task(

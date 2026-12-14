@@ -38,6 +38,28 @@ async def test_generation_ignores_namesakes_and_survives_duplicates(db):
     assert await _generate_impl(db, TODAY) == {"created": 0}
 
 
+@pytest.mark.parametrize(
+    "legacy, owners, created, total",
+    [(1, 1, 0, 1), (1, 2, 1, 2), (2, 1, 0, 2), (0, 2, 2, 2)],
+)
+async def test_generation_counts_each_legacy_card_once(db, legacy, owners, created, total):
+    templates = [await template(db) for _ in range(owners)]
+    db.add_all([
+        Task(title=templates[0].title, source="recurring", due_date=TODAY)
+        for _ in range(legacy)
+    ])
+    await db.flush()
+
+    assert await _generate_impl(db, TODAY) == {"created": created}
+    ids = (await db.scalars(select(Task.recurring_task_id).where(
+        Task.source == "recurring", Task.due_date == TODAY,
+    ))).all()
+    assert len(ids) == total
+    assert ids.count(None) == legacy
+    assert len(set(ids) & {t.id for t in templates}) == created
+    assert await _generate_impl(db, TODAY) == {"created": 0}
+
+
 async def test_missed_keeps_owner_after_rename_and_skips_ambiguous_legacy(db):
     owner = await template(db, "Новое имя")
     other = await template(db)

@@ -224,20 +224,6 @@ async def test_complete_twice_is_duplicate_not_error(client, db):
 
 
 @pytest.mark.asyncio
-async def test_to_backlog_preserves_default_due_date(client, db):
-    task_id = await _create(client, uuid="bl-1", title="В бэклог")
-    task = await db.get(Task, task_id)
-    due = task.due_date
-
-    data = await _sync(client, [{"client_uuid": "bl-2", "kind": "to_backlog", "task_id": task_id}])
-
-    assert data["results"][0]["status"] == "applied"
-    await db.refresh(task)
-    assert task.due_date == due
-    assert task.postpones == 0
-
-
-@pytest.mark.asyncio
 async def test_to_backlog_clears_planned_for_but_keeps_due_date_and_postpones(client, db):
     today = date.today()
     due = today + timedelta(days=5)
