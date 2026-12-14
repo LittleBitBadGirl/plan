@@ -32,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.offline import OfflineAction, OfflineConflict
 from app.models.task import Task, task_is_active
 from app.models.category import Category
+from app.services.day_pool_service import return_to_backlog
 from app.services.task_delete_service import delete_tasks_hard
 
 # Поля задачи, которые разрешено менять из офлайн-очереди.
@@ -506,9 +507,7 @@ async def _apply_one(
         }
 
     if kind == "to_backlog":
-        task.due_date = None
-        task.postpones = 0
-        task.status = "новая"
+        await return_to_backlog(db, task)
         await _remember(db, client_uuid, kind, task.id, payload, "applied")
         return {
             "client_uuid": client_uuid,
