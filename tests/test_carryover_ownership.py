@@ -71,7 +71,16 @@ async def test_missed_keeps_owner_after_rename_and_skips_ambiguous_legacy(db):
         Task(title=owner.title, source="recurring", due_date=TODAY),
     ])
     await db.flush()
-    assert await _generate_impl(db, TODAY) == {"created": 2}
+    # Три шаблона (два тёзки «Отчёт» и переименованный) и две легаси-карточки на
+    # сегодня: легаси-карточка закрывает одного претендента, поэтому создаётся
+    # ровно одна новая — иначе в дне оказалось бы 4 карточки на 3 шаблона.
+    assert await _generate_impl(db, TODAY) == {"created": 1}
+    today_cards = (
+        await db.scalars(
+            select(Task).where(Task.source == "recurring", Task.due_date == TODAY)
+        )
+    ).all()
+    assert len(today_cards) == 3
     missed = (await db.scalars(select(RecurringCompletion))).one()
     assert (missed.recurring_task_id, missed.occurrence_date, missed.status) == (
         owner.id, YESTERDAY, "missed",
