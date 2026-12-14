@@ -5,6 +5,8 @@
 import os
 import sys
 import tempfile
+from datetime import date, timedelta
+from importlib import import_module
 import pytest
 import pytest_asyncio
 from pathlib import Path
@@ -106,3 +108,47 @@ async def db():
     async with async_session() as session:
         yield session
         await session.rollback()
+
+
+def _freeze_today(monkeypatch, day: date) -> date:
+    """Подменяем только импорты приложения, не часы pytest и SQLAlchemy."""
+    class FrozenDate(date):
+        @classmethod
+        def today(cls):
+            return day
+
+    for module in (
+        "app.web.deps",
+        "app.web.routes.dashboard",
+        "app.web.routes.tasks",
+        "app.web.routes.backlog",
+        "app.web.routes.stats",
+        "app.web.routes.recurring",
+        "app.api.recurring",
+        "app.services.day_pool_service",
+        "app.services.day_win_service",
+        "app.services.recurring_service",
+        "app.services.recurring_carryover",
+    ):
+        monkeypatch.setattr(import_module(module), "date", FrozenDate)
+    return day
+
+
+@pytest.fixture
+def planner_date(request) -> date:
+    """Дата для приложения и данных теста. Явный параметр важнее окружения."""
+    day = getattr(request, "param", os.getenv("PLANNER_TEST_TODAY", "2026-12-16"))
+    return date.fromisoformat(day)
+
+
+@pytest.fixture
+def planner_today(monkeypatch, planner_date) -> date:
+    return _freeze_today(monkeypatch, planner_date)
+
+
+@pytest.fixture
+def weekday_today(monkeypatch, planner_date) -> date:
+    """Ритуал дня: если выбраны выходные, берём среду той же недели."""
+    if planner_date.weekday() >= 5:
+        planner_date -= timedelta(days=planner_date.weekday() - 2)
+    return _freeze_today(monkeypatch, planner_date)

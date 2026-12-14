@@ -215,7 +215,7 @@ async def test_flow_year_bucket_gets_the_arrival_of_its_month():
 
 
 @pytest.mark.asyncio
-async def test_flow_counts_arrivals_by_local_day_without_recurring_or_subtasks():
+async def test_flow_counts_arrivals_by_local_day_without_recurring_or_subtasks(weekday_today):
     """«Прилетело» — новые корневые задачи без регулярных, по местным суткам.
 
     Вера: «5 я утром выбираю, а ещё 6 прилетает, и не из бэклога». Поэтому взятая из
@@ -224,7 +224,7 @@ async def test_flow_counts_arrivals_by_local_day_without_recurring_or_subtasks()
     """
     from app.web.deps import get_flow_data
 
-    today = date.today()
+    today = weekday_today
     yesterday = today - timedelta(days=1)
 
     async with async_session() as db:

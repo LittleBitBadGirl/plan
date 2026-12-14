@@ -137,25 +137,26 @@ class TestPages:
         assert "Обычная задача" in response.text
         assert "Регулярная вхождение" not in response.text
 
-    async def test_dashboard_tasks_old_first(self, client, db):
+    async def test_dashboard_tasks_old_first(self, client, db, weekday_today):
         """Старые/перенесённые задачи выше новых на дашборде"""
         from datetime import datetime, timedelta, timezone
         from app.models.task import Task
 
-        today = date.today()
+        today = weekday_today
+        now = datetime.combine(today, datetime.min.time(), timezone.utc)
         old = Task(
             title="Старая просроченная",
             planned_for=today,
             status="новая",
             postpones=3,
-            created_at=datetime.now(timezone.utc) - timedelta(days=10),
+            created_at=now - timedelta(days=10),
         )
         new = Task(
             title="Свежая сегодня",
             planned_for=today,
             status="новая",
             postpones=0,
-            created_at=datetime.now(timezone.utc),
+            created_at=now,
         )
         db.add_all([new, old])  # порядок вставки не должен влиять
         await db.commit()

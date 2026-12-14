@@ -55,9 +55,9 @@ async def test_empty_day_still_says_the_day_is_empty(client):
 
 
 @pytest.mark.asyncio
-async def test_last_task_closed_shows_congrats_and_remembers_day(client, db):
+async def test_last_task_closed_shows_congrats_and_remembers_day(client, db, weekday_today):
     """Последняя задача дня закрыта — поздравление сразу и запись в базе."""
-    today = date.today()
+    today = weekday_today
     first = Task(title="Первая", planned_for=today, status="новая", source="web")
     second = Task(title="Вторая", planned_for=today, status="новая", source="web")
     db.add_all([first, second])
@@ -90,9 +90,9 @@ async def test_last_task_closed_shows_congrats_and_remembers_day(client, db):
 
 
 @pytest.mark.asyncio
-async def test_regular_done_makes_it_full_win(client, db):
+async def test_regular_done_makes_it_full_win(client, db, weekday_today):
     """Задачи закрыты, но осталось регулярное — уровень «tasks», не «full»."""
-    today = date.today()
+    today = weekday_today
     task = Task(title="Единственная", planned_for=today, status="новая", source="web")
     template = RecurringTask(
         title="Зарядка", recurrence_type="daily", start_date=today, is_active=True
@@ -117,9 +117,9 @@ async def test_regular_done_makes_it_full_win(client, db):
 
 
 @pytest.mark.asyncio
-async def test_recurring_all_done_line_on_dashboard(client, db):
+async def test_recurring_all_done_line_on_dashboard(client, db, weekday_today):
     """Когда отмечены все регулярные, блок не пропадает: видно, что всё закрыто."""
-    today = date.today()
+    today = weekday_today
     template = RecurringTask(
         title="Зарядка", recurrence_type="daily", start_date=today, is_active=True
     )
@@ -137,9 +137,9 @@ async def test_recurring_all_done_line_on_dashboard(client, db):
 
 
 @pytest.mark.asyncio
-async def test_new_task_removes_the_win(client, db):
+async def test_new_task_removes_the_win(client, db, weekday_today):
     """Добавила задачу после победы — день снова с хвостом, записи быть не должно."""
-    today = date.today()
+    today = weekday_today
     task = Task(title="Одна", planned_for=today, status="новая", source="web")
     db.add(task)
     await db.commit()
@@ -247,9 +247,9 @@ async def test_day_wins_summary_and_stats_block(client, db):
 
 
 @pytest.mark.asyncio
-async def test_flow_marks_days_without_tail(db):
+async def test_flow_marks_days_without_tail(db, planner_today):
     """На графике потока день без хвоста помечен — не только в отдельном блоке."""
-    win_day = date.today() - timedelta(days=3)
+    win_day = planner_today - timedelta(days=3)
     db.add(DayWin(day=win_day, level="tasks", tasks_done=2, recurring_done=0))
     await db.commit()
 
@@ -258,3 +258,32 @@ async def test_flow_marks_days_without_tail(db):
 
     assert marks.get(win_day.isoformat()) is True
     assert any(not value for value in marks.values()), "остальные дни помечены не должны"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "planner_date, visible",
+    [("2026-12-19", False), ("2026-12-16", True)],
+    indirect=["planner_date"],
+    ids=["saturday", "wednesday"],
+)
+async def test_day_win_visibility(client, db, planner_today, visible):
+    """Одна закрытая задача: проверяем и HTMX-ответ, и полную страницу."""
+    task = Task(
+        title="Единственная", planned_for=planner_today, status="новая", source="web",
+        created_at=datetime(2026, 12, 12, 12),  # суббота: задача не считается рабочей
+    )
+    db.add(task)
+    await db.commit()
+    await db.refresh(task)
+
+    response = await client.post(
+        f"/tasks/{task.id}/complete", headers={"HX-Target": f"task-{task.id}"}
+    )
+    page = await client.get("/")
+    assert response.status_code == page.status_code == 200
+    assert len(await _wins(planner_today)) == 1
+    for html in (response.text, page.text):
+        assert 'id="day-win"' in html  # даже скрытый блок остаётся в DOM для HTMX
+        assert ('class="day-win hidden"' in html) is not visible
+        assert ("Ты закрыла все задачи на сегодня" in html) is visible

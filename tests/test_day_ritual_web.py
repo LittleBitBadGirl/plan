@@ -53,7 +53,7 @@ async def test_create_form_today_puts_task_in_day(client):
 
 
 @pytest.mark.asyncio
-async def test_create_form_default_is_backlog(client):
+async def test_create_form_default_is_backlog(client, weekday_today):
     """Без выбора (или выбор «В бэклог») задача ждёт в бэклоге, а не влазит в день."""
     await client.post(
         "/tasks/web/create", data={"title": "Задача по умолчанию", "where": "backlog"}
