@@ -49,7 +49,7 @@
                 <button type="button" class="rtop__btn"
                         hx-post="/api/reading/{{ book.id }}/pause" hx-target="#reading-top" hx-swap="none"
                         title="Отложить книгу: страницы останутся">не читаю</button>
-                <a href="#reading-{{ book.id }}" class="rtop__btn rtop__btn--ghost">к карточке</a>
+                <a href="/reading?focus={{ book.id }}#reading-{{ book.id }}" class="rtop__btn rtop__btn--ghost">к карточке</a>
             </div>
         </article>
         {% endfor %}

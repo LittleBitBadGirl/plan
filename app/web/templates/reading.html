@@ -4,6 +4,8 @@
 
 {% block content %}
 <style>
+    .reading-card { scroll-margin-top: calc(var(--bar-h) + 1.5rem); }
+    .reading-card:target { outline: 3px solid var(--accent); outline-offset: 3px; }
     .reading-card__files { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
     .reading-card__file {
         font-size: 11px; line-height: 1; padding: 5px 10px; border-radius: 999px;

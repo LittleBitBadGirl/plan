@@ -45,6 +45,19 @@ async def test_reading_page_shows_pdf_viewer_for_pdf_links(client, db):
 
 
 @pytest.mark.asyncio
+async def test_reading_jump_outside_filter_and_first_page(client, db):
+    book = ShoppingItem(title="Якорь", item_kind="reading", reading_status="reading")
+    db.add_all([book, ShoppingItem(title="Атлас", item_kind="reading")])
+    await db.commit()
+    url = f"/reading?focus={book.id}#reading-{book.id}"
+    hidden = (await client.get('/reading?status=arch')).text
+    assert f'href="{url}"' in hidden
+    assert f'id="reading-{book.id}"' not in hidden
+    page = await client.get(f'/reading?sort=title&limit=1&focus={book.id}')
+    assert page.text.count(f'id="reading-{book.id}"') == 1
+
+
+@pytest.mark.asyncio
 async def test_reading_page_lead_counts(client, db):
     db.add(ShoppingItem(title="Читаю сейчас", item_kind="reading", reading_status="reading"))
     db.add(ShoppingItem(title="В очереди", item_kind="reading"))

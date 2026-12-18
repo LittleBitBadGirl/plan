@@ -36,13 +36,15 @@ async def _reading_item(db, item_id: int) -> ShoppingItem:
 
 
 @router.get("/reading", response_class=HTMLResponse)
-async def reading_page(request: Request):
+async def reading_page(request: Request, focus: int | None = None):
     """Страница «Читать»: полки категорий, теги и фильтры.
 
     Фильтры живут в строке запроса, поэтому срез можно сохранить в закладки:
     /reading?cat=ИИ+и+агенты&tag=агенты
     """
     filters = await reading_filters_from_request(request)
+    if focus and 0 < focus < 2**63:
+        filters.focus = focus
     async with async_session() as db:
         context = await build_reading_context(db, filters)
         # Подсказки для поля тегов: уже использованные теги.

@@ -86,6 +86,7 @@ class ReadingFilters:
     all_tags: bool = False        # показать все теги, а не первые 12
     sort: str = ""                # "" — сначала «читаю», "title" — по названию
     limit: int = PAGE_SIZE        # сколько карточек рисуем за раз
+    focus: int | None = None
 
     @property
     def is_plain(self) -> bool:
@@ -187,6 +188,9 @@ async def load_reading(db: AsyncSession, filters: ReadingFilters) -> list[Shoppi
     from sqlalchemy import case
 
     query = _base_query(filters)
+    # Якорь должен попасть на первую страницу даже при длинной очереди.
+    if filters.focus:
+        query = query.order_by((ShoppingItem.id == filters.focus).desc())
     if filters.sort == "title":
         query = query.order_by(func.lower(ShoppingItem.title))
     else:
