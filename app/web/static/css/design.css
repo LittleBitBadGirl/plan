@@ -162,9 +162,6 @@ h3,
 }
 
 /* --- меню: два уровня --------------------------------------------------- */
-/* Верхний уровень — раздел-хаб: название ведёт на страницу, шеврон справа
-   раскрывает его части. Так «Дашборд» открывается одним кликом, а список
-   разделов не мешает, пока он не нужен. */
 .pnav__group {
   margin-bottom: 2px;
 }
@@ -199,43 +196,18 @@ h3,
   border-top: 1px solid var(--line);
   border-radius: 0 0 10px 10px;
 }
-.pnav__chev {
-  flex: 0 0 auto;
-  width: 38px;
-  height: 38px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--fg-3);
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-.pnav__chev:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
-}
-.pnav__chev-icon {
-  transition: transform 0.18s ease;
-}
-.pnav__chev.is-open .pnav__chev-icon {
-  transform: rotate(90deg);
-}
 .pnav__children {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  margin: 2px 0 6px 16px;
-  padding-left: 10px;
-  border-left: 1px solid var(--line);
 }
 .pnav__child {
-  display: block;
-  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px 8px 46px;
   border-radius: 8px;
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--fg-2);
   text-decoration: none;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -754,31 +726,6 @@ h3,
    растягиваться на всю ширину окна. */
 .cat-form {
     max-width: 46rem;
-}
-
-/* Вкладки одной страницы («Задачи» → бэклог, календарь, категории) свёрнуты
-   в одну строку: иначе три пункта одного раздела раздувают меню. */
-.pnav__group--sub {
-  margin: 0;
-}
-.pnav__group--sub .pnav__row {
-  gap: 2px;
-}
-.pnav__toggle {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-  font: inherit;
-}
-.pnav__children--sub {
-  margin: 2px 0 4px 12px;
-  padding-left: 8px;
 }
 
 /* Окно быстрой записи достижения с дашборда: внутри — готовый виджет

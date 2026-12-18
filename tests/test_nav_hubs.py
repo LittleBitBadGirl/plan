@@ -1,9 +1,4 @@
-"""Двухуровневое меню: «Дашборд» и «Финансы» — разделы-хабы со своими частями.
-
-Название раздела — ссылка на страницу (клик по «Дашборду» сразу открывает
-дашборд), раскрытие частей — отдельная кнопка-шеврон справа. Категории
-разделены: задачи живут в Бэклоге, финансовые — в Финансах.
-"""
+"""Меню: прямые ссылки на страницы и всегда видимые разделы."""
 
 import re
 
@@ -12,6 +7,8 @@ import pytest
 pytestmark = pytest.mark.asyncio
 
 DASH_PARTS = [
+    "/tasks",
+    "/reading",
     "/backlog",
     "/backlog?view=calendar",
     "/backlog?view=categories",
@@ -41,15 +38,14 @@ async def test_menu_shows_hubs_and_their_parts(client):
     assert 'href="/portfolio"' not in html
 
 
-async def test_hub_name_is_link_and_toggle_is_separate_button(client):
+async def test_hub_names_are_links_without_toggles(client):
     html = (await client.get("/")).text
 
     assert re.search(r'<a href="/"[^>]*class="pnav__link', html), "«Дашборд» должен быть ссылкой"
     assert re.search(r'<a href="/finance"[^>]*class="pnav__link', html), "«Финансы» должны быть ссылкой"
-    for controls in ("nav-dash-children", "nav-fin-children"):
-        assert re.search(
-            r'<button[^>]*class="pnav__chev"[^>]*aria-controls="' + controls + '"', html
-        ), f"нет отдельной кнопки раскрытия для {controls}"
+    nav = html.split('<nav ', 1)[1].split('</nav>', 1)[0]
+    assert 'pnav__chev' not in nav
+    assert 'x-show' not in nav and 'x-cloak' not in nav
 
     # части раздела лежат внутри своей группы, а не плоским списком меню
     dash_block = html.split('id="nav-dash-children"', 1)[1].split('id="nav-fin-children"', 1)[0]
@@ -60,15 +56,14 @@ async def test_hub_name_is_link_and_toggle_is_separate_button(client):
         assert href in fin_block, f"{href} не внутри группы финансов"
 
 
-async def test_group_with_current_page_is_expanded(client):
-    home = (await client.get("/")).text
-    assert home.count('x-data="{ open: true }"') == 1, "на дашборде раскрыт только его раздел"
-
-    finance = (await client.get("/finance")).text
-    assert finance.count('x-data="{ open: true }"') == 1, "на финансах раскрыт только их раздел"
-
-    backlog = (await client.get("/backlog")).text
-    assert backlog.count('x-data="{ open: true }"') == 1
+@pytest.mark.parametrize('url', ['/', '/finance', '/backlog', '/tasks', '/reading'])
+async def test_menu_always_shows_all_sections(client, url):
+    html = (await client.get(url)).text
+    nav = html.split('<nav ', 1)[1].split('</nav>', 1)[0]
+    assert nav.count('is-active') == 1
+    assert re.search(r'<a href="' + url + r'"[^>]*is-active', nav)
+    for href in DASH_PARTS + FIN_PARTS:
+        assert f'href="{href}"' in nav
 
 
 async def test_task_categories_live_inside_backlog(client):
@@ -128,25 +123,10 @@ async def test_backlog_tabs_highlight_current_one(client):
 
     assert "Категории" in await _active_tab_label(page.text)
 
-async def test_task_tabs_collapse_into_one_entry(client):
-    """Бэклог, календарь и категории задач — вкладки одной страницы.
-
-    В меню это одна свёрнутая строка «Задачи»; три отдельных пункта раздували меню.
-    """
+async def test_tasks_link_and_sections(client):
     html = (await client.get("/backlog")).text
-
-    group = re.search(
-        r'<div class="pnav__group pnav__group--sub" x-data="\{ open: false \}">'
-        r'.*?<span>Задачи</span>',
-        html,
-        re.S,
-    )
-    assert group, "группа «Задачи» должна быть свёрнута по умолчанию"
-
+    assert re.search(r'<a href="/tasks"[^>]*>Задачи</a>', html)
     block = re.search(r'id="nav-tasks-children"(.*?)</div>', html, re.S)
-    assert block, "в меню нет сворачиваемой группы вкладок задач"
+    assert block
     for href in ("/backlog", "/backlog?view=calendar", "/backlog?view=categories"):
         assert f'href="{href}"' in block.group(1), f"{href} не внутри группы «Задачи»"
-
-    assert 'class="pnav__child pnav__toggle is-active"' in html, \
-        "на странице бэклога строка «Задачи» должна быть подсвечена"

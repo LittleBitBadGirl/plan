@@ -39,15 +39,11 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-dark-950 text-stone-300 min-h-screen" x-data="{ sidebarOpen: false }">
-{% from 'partials/icons_macros.html' import icon_nav_dashboard, icon_calendar, icon_folder, icon_repeat, icon_nav_stats, icon_nav_inbox, icon_nav_archive, icon_nav_finance, icon_nav_logout %}
-{# Навигация. Верхний уровень — раздел-хаб, внутри — его части. Название ведёт
-   на страницу, раскрытие списка — отдельной кнопкой справа, поэтому «Дашборд»
-   открывается одним кликом, а его разделы не мешают. Подсветку считаем от
-   адреса и query-параметра, чтобы не зависеть от контекста роута. #}
+{% from 'partials/icons_macros.html' import icon_nav_dashboard, icon_calendar, icon_repeat, icon_nav_stats, icon_nav_inbox, icon_nav_archive, icon_nav_finance, icon_nav_logout %}
+{# Все ссылки видны при открытии меню. Подсветка зависит от адреса и вкладки. #}
 {% set p = request.url.path %}
 {% set v = request.query_params.get('view') or '' %}
 {% set on_backlog = p == '/backlog' %}
-{% set dash_group = p == '/' or on_backlog or p == '/recurring' or p == '/archive' or p == '/career' %}
 {% set fin_group = p == '/finance' %}
     <!-- Верхняя полоса с защёлкой меню. Меню спрятано по умолчанию: Вера им
          пользуется редко, но открыть должно быть легко. Esc и клик по фону
@@ -82,83 +78,47 @@
                 </button>
             </div>
 
-            <!-- Nav Links: раздел-хаб + его части. Дашборд и Финансы — точки входа
-                 (название = ссылка), шеврон справа раскрывает разделы. -->
             <nav class="flex-1 p-4 space-y-1 overflow-y-auto pt-4">
-                <div class="pnav__group" x-data="{ open: {{ 'true' if dash_group else 'false' }} }">
+                <div class="pnav__group">
                     <div class="pnav__row">
                         <a href="/" @click="sidebarOpen = false"
                            class="pnav__link {% if p == '/' %}is-active{% endif %}">
                             {{ icon_nav_dashboard('w-5 h-5 shrink-0') }}
                             <span>Дашборд</span>
                         </a>
-                        <button type="button" class="pnav__chev" @click="open = !open"
-                                :class="open ? 'is-open' : ''" :aria-expanded="open.toString()"
-                                aria-controls="nav-dash-children" aria-label="Разделы дашборда">
-                            <svg class="pnav__chev-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                            </svg>
-                        </button>
                     </div>
-                    <div class="pnav__children" id="nav-dash-children" x-show="open" x-cloak>
-                        {# Бэклог, календарь и категории задач — вкладки одной страницы,
-                           поэтому в меню это одна сворачиваемая строка «Задачи», а не
-                           три отдельных пункта. #}
-                        <div class="pnav__group pnav__group--sub" x-data="{ open: false }">
-                            <div class="pnav__row">
-                                <button type="button"
-                                        class="pnav__child pnav__toggle {% if on_backlog %}is-active{% endif %}"
-                                        @click="open = !open"
-                                        :aria-expanded="open.toString()"
-                                        aria-controls="nav-tasks-children">
-                                    {{ icon_folder('w-4 h-4 shrink-0') }}
-                                    <span>Задачи</span>
-                                </button>
-                                <button type="button" class="pnav__chev" @click="open = !open"
-                                        :class="open ? 'is-open' : ''" :aria-expanded="open.toString()"
-                                        aria-controls="nav-tasks-children" aria-label="Вкладки раздела задач">
-                                    <svg class="pnav__chev-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                </svg>
-                                </button>
-                            </div>
-                            <div class="pnav__children pnav__children--sub" id="nav-tasks-children" x-show="open" x-cloak>
-                                <a href="/backlog" @click="sidebarOpen = false"
-                                   class="pnav__child {% if on_backlog and v not in ('calendar', 'categories') %}is-active{% endif %}">Бэклог</a>
-                                <a href="/backlog?view=calendar" @click="sidebarOpen = false"
-                                   class="pnav__child {% if on_backlog and v == 'calendar' %}is-active{% endif %}">Календарь</a>
-                                <a href="/backlog?view=categories" @click="sidebarOpen = false"
-                                   class="pnav__child {% if on_backlog and v == 'categories' %}is-active{% endif %}">Категории задач</a>
-                                <a href="/career" @click="sidebarOpen = false"
-                                   class="pnav__child {% if p == '/career' %}is-active{% endif %}">Карьерный капитал</a>
-                                <a href="/recurring" @click="sidebarOpen = false"
-                                   class="pnav__child {% if p == '/recurring' %}is-active{% endif %}">Периодические</a>
-                                <a href="/archive" @click="sidebarOpen = false"
-                                   class="pnav__child {% if p == '/archive' %}is-active{% endif %}">Архив</a>
-                            </div>
+                    <div class="pnav__children" id="nav-dash-children" role="group" aria-label="Разделы дашборда">
+                        <a href="/tasks" @click="sidebarOpen = false"
+                           class="pnav__child {% if p == '/tasks' or p.startswith('/tasks/') %}is-active{% endif %}">Задачи</a>
+                        <div class="pnav__children" id="nav-tasks-children" role="group" aria-label="Вкладки раздела задач">
+                            <a href="/backlog" @click="sidebarOpen = false"
+                               class="pnav__child {% if on_backlog and v not in ('calendar', 'categories') %}is-active{% endif %}">Бэклог</a>
+                            <a href="/backlog?view=calendar" @click="sidebarOpen = false"
+                               class="pnav__child {% if on_backlog and v == 'calendar' %}is-active{% endif %}">Календарь</a>
+                            <a href="/backlog?view=categories" @click="sidebarOpen = false"
+                               class="pnav__child {% if on_backlog and v == 'categories' %}is-active{% endif %}">Категории задач</a>
+                            <a href="/career" @click="sidebarOpen = false"
+                               class="pnav__child {% if p == '/career' %}is-active{% endif %}">Карьерный капитал</a>
+                            <a href="/recurring" @click="sidebarOpen = false"
+                               class="pnav__child {% if p == '/recurring' %}is-active{% endif %}">Периодические</a>
+                            <a href="/archive" @click="sidebarOpen = false"
+                               class="pnav__child {% if p == '/archive' %}is-active{% endif %}">Архив</a>
                         </div>
                         {# «Читать» к задачам не относится — остаётся на уровне дашборда. #}
                         <a href="/reading" @click="sidebarOpen = false"
-                           class="pnav__child {% if p == '/reading' %}is-active{% endif %}">Читать</a>
+                           class="pnav__child {% if p == '/reading' or p.startswith('/reading/') %}is-active{% endif %}">Читать</a>
                     </div>
                 </div>
 
-                <div class="pnav__group" x-data="{ open: {{ 'true' if fin_group else 'false' }} }">
+                <div class="pnav__group">
                     <div class="pnav__row">
                         <a href="/finance" @click="sidebarOpen = false"
                            class="pnav__link {% if fin_group and v in ('', 'overview') %}is-active{% endif %}">
                             {{ icon_nav_finance('w-5 h-5 shrink-0') }}
                             <span>Финансы</span>
                         </a>
-                        <button type="button" class="pnav__chev" @click="open = !open"
-                                :class="open ? 'is-open' : ''" :aria-expanded="open.toString()"
-                                aria-controls="nav-fin-children" aria-label="Разделы финансов">
-                            <svg class="pnav__chev-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                            </svg>
-                        </button>
                     </div>
-                    <div class="pnav__children" id="nav-fin-children" x-show="open" x-cloak>
+                    <div class="pnav__children" id="nav-fin-children" role="group" aria-label="Разделы финансов">
                         <a href="/finance?view=categories" @click="sidebarOpen = false"
                            class="pnav__child {% if fin_group and v == 'categories' %}is-active{% endif %}">Фин. категории</a>
                         <a href="/finance?view=portfolio" @click="sidebarOpen = false"
