@@ -66,6 +66,18 @@ async def reading_page(request: Request, focus: int | None = None):
     )
 
 
+@router.get("/reading/{item_id}/retellings", response_class=HTMLResponse)
+async def reading_retellings(request: Request, item_id: int):
+    from app.services.retelling_service import book_retellings
+
+    async with async_session() as db:
+        book = await _reading_item(db, item_id)
+        records = await book_retellings(db, item_id)
+    return templates.TemplateResponse(
+        request, "reading_retellings.html", {"book": book, "records": records}
+    )
+
+
 @router.get("/reading/list", response_class=HTMLResponse)
 async def reading_list(request: Request):
     """Только список: htmx подменяет его при смене фильтров."""

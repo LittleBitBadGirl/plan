@@ -1439,6 +1439,13 @@ async def build_reading_context(db: AsyncSession, filters) -> dict:
     from app.services import reading_service as rs
 
     items = await rs.load_reading(db, filters)
+    from app.models.retelling import Retelling
+
+    recorded_books = set(await db.scalars(
+        select(Retelling.book_item_id).distinct().where(
+            Retelling.book_item_id.in_([item.id for item in items])
+        )
+    )) if items else set()
     found = await rs.count_reading(db, filters)
     categories = await rs.reading_categories(db)
     # Ключ называется cards, а не items: у словаря есть метод items(), и в Jinja
@@ -1456,6 +1463,7 @@ async def build_reading_context(db: AsyncSession, filters) -> dict:
     # Большой блок «Я читаю сейчас» вверху страницы: что читаю и что отложено.
     reading_now, reading_paused = await books_in_progress(db)
     return {
+        "recorded_books": recorded_books,
         "shelves": shelves,
         "reading_now": reading_now,
         "reading_paused": reading_paused,

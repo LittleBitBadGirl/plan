@@ -58,6 +58,35 @@ async def test_reading_jump_outside_filter_and_first_page(client, db):
 
 
 @pytest.mark.asyncio
+async def test_all_retellings_for_one_book(client, db):
+    from app.models.retelling import Retelling, RetellingThought
+
+    book = ShoppingItem(title="Книга", item_kind="reading", reading_status="reading")
+    other = ShoppingItem(title="Другая", item_kind="reading")
+    db.add_all([book, other])
+    await db.flush()
+    db.add_all([
+        Retelling(book_item_id=book.id, recorded_at="2026-10-01 14:10",
+                  summary="Первый пересказ", notes="Заметка", transcript="<b>Текст</b>",
+                  thoughts=[RetellingThought(position=2, thought="Вторая мысль"),
+                            RetellingThought(position=1, thought="Первая мысль", quote="Цитата")]),
+        Retelling(book_item_id=book.id, recorded_at="2026-10-02 12:00", transcript="Вторая запись"),
+        Retelling(book_item_id=other.id, recorded_at="2026-10-03 10:00", summary="Чужой пересказ"),
+    ])
+    await db.commit()
+    url = f"/reading/{book.id}/retellings"
+    for path in ("/", "/reading", "/reading/list"):
+        assert f'href="{url}"' in (await client.get(path)).text
+    html = (await client.get(url)).text
+    assert html.index("Вторая запись") < html.index("Первый пересказ")
+    assert html.index("Первая мысль") < html.index("Вторая мысль")
+    assert "Чужой пересказ" not in html
+    assert "01.10.2026 14:10" in html and "&lt;b&gt;Текст&lt;/b&gt;" in html
+    assert "Заметка" in html and "Цитата" in html
+    assert (await client.get('/reading/999999/retellings')).status_code == 404
+
+
+@pytest.mark.asyncio
 async def test_reading_page_lead_counts(client, db):
     db.add(ShoppingItem(title="Читаю сейчас", item_kind="reading", reading_status="reading"))
     db.add(ShoppingItem(title="В очереди", item_kind="reading"))

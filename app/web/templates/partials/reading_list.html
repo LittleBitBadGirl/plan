@@ -57,6 +57,10 @@
                 <span class="reading-card__title reading-card__title--plain">{{ item.title }}</span>
                 {% endif %}
 
+                {% if item.id in recorded_books %}
+                <a class="reading-card__action" href="/reading/{{ item.id }}/retellings">Все мысли и пересказы</a>
+                {% endif %}
+
                 {% if item.tags %}
                 <div class="reading-card__tags">
                     {% for tag in item.tags %}

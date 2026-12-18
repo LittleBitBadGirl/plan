@@ -35,6 +35,9 @@
                 {% endif %}
             </div>
 
+            {% if book.retellings.count %}
+            <a class="rnow__btn" href="/reading/{{ book.id }}/retellings">Все мысли и пересказы</a>
+            {% endif %}
             {% if book.thought %}
             <p class="rnow__thought">{{ book.thought }}</p>
             {% endif %}

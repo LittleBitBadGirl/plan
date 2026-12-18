@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Мысли и пересказы · {{ book.title }}{% endblock %}
+{% block content %}
+<div class="reading-page space-y-5" style="overflow-wrap:anywhere">
+    <a class="reading-page__archive" href="/reading?status=all&amp;focus={{ book.id }}#reading-{{ book.id }}">К карточке книги</a>
+    <header>
+        <h1 class="reading-page__title">{{ book.title }}</h1>
+        <p>Мысли и пересказы · {{ records|length }}</p>
+    </header>
+    {% for record in records %}
+    <article class="reading-card space-y-3 text-base">
+        <h2 class="font-semibold">{{ record.recorded_at[8:10] }}.{{ record.recorded_at[5:7] }}.{{ record.recorded_at[:4] }} {{ record.recorded_at[11:16] }}{% if record.chapter %} · {{ record.chapter }}{% endif %}</h2>
+        {% if record.summary %}<p class="whitespace-pre-wrap">{{ record.summary }}</p>{% endif %}
+        {% if record.thoughts %}
+        <ol class="list-decimal pl-5 space-y-2">
+            {% for entry in record.thoughts %}
+            <li><p class="whitespace-pre-wrap">{{ entry.thought }}</p>
+                {% if entry.quote %}<blockquote class="whitespace-pre-wrap italic">{{ entry.quote }}</blockquote>{% endif %}
+                {% if entry.page %}<small>Стр. {{ entry.page }}</small>{% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+        {% if record.notes %}<p class="whitespace-pre-wrap">{{ record.notes }}</p>{% endif %}
+        {% if record.transcript %}
+        <details{% if not record.summary and not record.thoughts %} open{% endif %}>
+            <summary class="cursor-pointer">Полная расшифровка</summary>
+            <p class="whitespace-pre-wrap">{{ record.transcript }}</p>
+        </details>
+        {% elif not record.summary and not record.thoughts and not record.notes %}
+        <p>В этой записи нет текста.</p>
+        {% endif %}
+    </article>
+    {% else %}
+    <p>К этой книге пока нет записей.</p>
+    {% endfor %}
+</div>
+{% endblock %}

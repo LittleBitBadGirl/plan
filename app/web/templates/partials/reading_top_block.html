@@ -46,6 +46,9 @@
             {% endif %}
 
             <div class="rtop__actions">
+                {% if book.retellings.count %}
+                <a class="rtop__btn rtop__btn--ghost" href="/reading/{{ book.id }}/retellings">Все мысли и пересказы</a>
+                {% endif %}
                 <button type="button" class="rtop__btn"
                         hx-post="/api/reading/{{ book.id }}/pause" hx-target="#reading-top" hx-swap="none"
                         title="Отложить книгу: страницы останутся">не читаю</button>

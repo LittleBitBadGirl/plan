@@ -244,6 +244,16 @@ async def last_thoughts(db: AsyncSession, book_ids: list[int]) -> dict[int, dict
     return out
 
 
+async def book_retellings(db: AsyncSession, book_id: int) -> list[Retelling]:
+    """Все записи книги с мыслями в порядке диктовки."""
+    result = await db.scalars(
+        select(Retelling)
+        .where(Retelling.book_item_id == book_id)
+        .order_by(Retelling.recorded_at.desc(), Retelling.id.desc())
+    )
+    return list(result)
+
+
 async def recent_retellings(db: AsyncSession, limit: int = 5) -> list[Retelling]:
     """Последние пересказы — для блока на дашборде и для сверки в CLI."""
     result = await db.execute(
