@@ -68,7 +68,7 @@ async def test_portfolio_page_has_four_tabs(client, portfolio_page_db):
 async def test_portfolio_page_active_tab_highlight(client, portfolio_page_db):
     response = await client.get("/finance?view=portfolio&tab=broker-1")
     assert response.status_code == 200
-    assert "bg-yellow-600/20" in response.text
+    assert response.text.split('id="portfolioTabs"')[1].split('</nav>')[0].count('bg-selection') == 1
     assert "Брокерский 1" in response.text
 
 

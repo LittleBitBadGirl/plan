@@ -80,37 +80,37 @@
     {# Стили в самом блоке: он приезжает и ответом на кнопку, а файлы статики
        кешируются по версии — так правки видны сразу. #}
     <style>
-        .rtop { background: #1c1917; border: 1px solid #44403c; border-radius: 14px; padding: 18px 20px; }
+        .rtop { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
         .rtop__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-        .rtop__title { margin: 0; font-size: 20px; font-weight: 700; color: #f5f5f4; }
-        .rtop__counts { font-size: 12px; color: #a8a29e; }
+        .rtop__title { margin: 0; font-size: 20px; font-weight: 700; color: var(--ink); }
+        .rtop__counts { font-size: 12px; color: var(--ink-3); }
         .rtop__grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
-        .rtop__book { background: #292524; border: 1px solid #44403c; border-radius: 12px; padding: 14px 16px; }
-        .rtop__row { display: flex; align-items: baseline; gap: 8px; }
-        .rtop__name { font-size: 16px; font-weight: 600; color: #e7e5e4; text-decoration: none; }
-        a.rtop__name:hover { color: #fbbf24; text-decoration: underline; }
-        .rtop__chip { font-size: 11px; color: #a8a29e; border: 1px solid #57534e; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+        .rtop__book { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+        .rtop__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
+        .rtop__name { font-size: 16px; font-weight: 600; color: var(--ink); text-decoration: none; }
+        a.rtop__name:hover { color: var(--accent-ink); text-decoration: underline; }
+        .rtop__chip { font-size: 12px; color: var(--personal); background: var(--personal-soft); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
         .rtop__progress { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-        .rtop__pages { font-size: 15px; font-weight: 700; color: #fbbf24; white-space: nowrap; }
-        .rtop__bar { flex: 1; height: 6px; background: #171412; border-radius: 999px; overflow: hidden; }
-        .rtop__bar > i { display: block; height: 100%; background: #f59e0b; border-radius: 999px; }
-        .rtop__pct { font-size: 12px; color: #a8a29e; min-width: 34px; text-align: right; }
+        .rtop__pages { font-size: 15px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
+        .rtop__bar { flex: 1; height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+        .rtop__bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+        .rtop__pct { font-size: 12px; color: var(--ink-3); min-width: 34px; text-align: right; }
         .rtop__meta { margin-top: 8px; font-size: 12px; }
-        .rtop__tales { color: #fbbf24; }
-        .rtop__none { color: #78716c; }
-        .rtop__thought { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: #d6d3d1; border-left: 2px solid #57534e; padding-left: 8px; }
-        .rtop__actions { display: flex; gap: 8px; margin-top: 12px; }
-        .rtop__btn { font-size: 12px; color: #d6d3d1; background: #1c1917; border: 1px solid #57534e; border-radius: 8px; padding: 5px 12px; cursor: pointer; text-decoration: none; }
-        .rtop__btn:hover { border-color: #f59e0b; color: #fbbf24; }
+        .rtop__tales { color: var(--accent-ink); }
+        .rtop__none { color: var(--ink-3); }
+        .rtop__thought { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); border-left: 2px solid var(--line); padding-left: 8px; }
+        .rtop__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .rtop__btn { font-size: 12px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; text-decoration: none; }
+        .rtop__btn:hover { border-color: var(--accent); color: var(--accent-ink); }
         .rtop__btn--ghost { background: transparent; }
-        .rtop__btn--mini { padding: 3px 10px; font-size: 11px; }
-        .rtop__empty { margin: 0; font-size: 13px; color: #a8a29e; }
-        .rtop__stalled { margin-top: 16px; border-top: 1px solid #44403c; padding-top: 14px; }
-        .rtop__stalled-head { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #f59e0b; margin-bottom: 10px; }
-        .rtop__stalled-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #292524; }
+        .rtop__btn--mini { padding: 3px 10px; font-size: 12px; }
+        .rtop__empty { margin: 0; font-size: 13px; color: var(--ink-3); }
+        .rtop__stalled { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+        .rtop__stalled-head { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 10px; }
+        .rtop__stalled-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
         .rtop__stalled-row:last-child { border-bottom: none; }
-        .rtop__stalled-name { flex: 1; font-size: 15px; color: #d6d3d1; }
-        .rtop__days { font-size: 12px; color: #f59e0b; white-space: nowrap; }
+        .rtop__stalled-name { flex: 1; font-size: 15px; color: var(--ink-2); }
+        .rtop__days { font-size: 12px; color: var(--accent-ink); white-space: nowrap; }
 
         /* Мобильный: карточки не должны вылезать за экран, а строка «на паузе»
            переносится — иначе название зажимается в столбик, а кнопка уезжает. */
@@ -118,16 +118,16 @@
             .rtop { padding: 14px 12px; border-radius: 12px; }
             .rtop__head { flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 12px; }
             .rtop__title { font-size: 18px; }
-            .rtop__counts { font-size: 11px; }
+            .rtop__counts { font-size: 12px; }
             .rtop__grid { grid-template-columns: 1fr; gap: 10px; }
             .rtop__book { padding: 12px; }
             .rtop__row { flex-wrap: wrap; }
             .rtop__name { font-size: 15px; }
             .rtop__progress { gap: 8px; }
-            .rtop__pages { font-size: 14px; }
+            .rtop__pages { font-size: 15px; }
             .rtop__bar { min-width: 60px; }
             .rtop__stalled-row { flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 0; }
-            .rtop__stalled-name { flex: 1 1 100%; font-size: 14px; }
+            .rtop__stalled-name { flex: 1 1 100%; font-size: 15px; }
             .rtop__btn--mini { margin-left: auto; }
         }
     </style>

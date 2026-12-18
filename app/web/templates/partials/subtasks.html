@@ -10,7 +10,7 @@
         {% endfor %}
     </div>
 {% else %}
-    <p class="text-xs text-gray-500 italic mb-2">Нет подзадач</p>
+    <p class="text-xs text-ink-3 italic mb-2">Нет подзадач</p>
 {% endif %}
 
 <form hx-post="/tasks/{{ parent_id }}/subtasks"
@@ -21,5 +21,5 @@
        «взять на день» и «⋯» есть только в бэклоге. #}
     <input type="hidden" name="subtask_context" value="{{ _ctx }}">
     <input type="text" name="title" placeholder="+ Подзадача..." required
-           class="subtask-add-input flex-1 min-w-0 bg-dark-900 border border-dark-700 rounded px-2 py-1 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-purple-500/50">
+           class="subtask-add-input flex-1 min-w-0 bg-surface border border-line rounded px-2 py-1 text-xs text-ink placeholder-ink-3 focus:outline-none focus:border-personal">
 </form>

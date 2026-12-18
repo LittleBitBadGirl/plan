@@ -5,40 +5,40 @@
 {% block content %}
 <div class="max-w-6xl mx-auto">
     <div class="mb-6">
-        <h1 class="text-3xl font-bold text-white">Аналитика</h1>
-        <p class="text-gray-400 mt-1">Анализ вашей продуктивности</p>
+        <h1 class="text-3xl font-bold text-ink">Аналитика</h1>
+        <p class="text-ink-3 mt-1">Анализ вашей продуктивности</p>
     </div>
 
     <!-- Сводка: KPI + топ категорий + темп/неделя -->
-    <section class="bg-dark-800 rounded-2xl border border-dark-600 shadow-xl mb-6 overflow-hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-3 border-b border-dark-600">
-            <div class="grid grid-cols-2 lg:col-span-2 divide-x divide-dark-600">
+    <section class="bg-surface rounded-2xl border border-line shadow-xl mb-6 overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 border-b border-line">
+            <div class="grid grid-cols-2 lg:col-span-2 divide-x divide-line">
                 <a href="/"
-                   class="px-5 py-5 sm:px-8 sm:py-6 flex flex-col gap-1 group hover:bg-dark-700/40 transition-colors">
-                    <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest group-hover:text-blue-400/80">В работе</p>
-                    <p class="text-4xl sm:text-5xl font-black text-blue-400 tabular-nums leading-none">{{ total_active }}</p>
+                   class="px-5 py-5 sm:px-8 sm:py-6 flex flex-col gap-1 group hover:bg-surface-2 transition-colors">
+                    <p class="text-xs font-bold text-ink-3 uppercase tracking-widest group-hover:text-work">В работе</p>
+                    <p class="text-4xl sm:text-5xl font-black text-work tabular-nums leading-none">{{ total_active }}</p>
                 </a>
                 <a href="/archive"
-                   class="px-5 py-5 sm:px-8 sm:py-6 flex flex-col gap-1 group hover:bg-dark-700/40 transition-colors">
-                    <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest group-hover:text-green-400/80">Выполнено</p>
-                    <p class="text-4xl sm:text-5xl font-black text-green-400 tabular-nums leading-none">{{ total_completed }}</p>
+                   class="px-5 py-5 sm:px-8 sm:py-6 flex flex-col gap-1 group hover:bg-surface-2 transition-colors">
+                    <p class="text-xs font-bold text-ink-3 uppercase tracking-widest group-hover:text-success">Выполнено</p>
+                    <p class="text-4xl sm:text-5xl font-black text-success tabular-nums leading-none">{{ total_completed }}</p>
                 </a>
             </div>
 
             {% if category_distribution %}
             {% set max_val = category_distribution[0][1] %}
-            <div class="border-t lg:border-t-0 lg:border-l border-dark-600 px-4 py-4 sm:px-5 sm:py-5 flex flex-col justify-center min-h-0">
+            <div class="border-t lg:border-t-0 lg:border-l border-line px-4 py-4 sm:px-5 sm:py-5 flex flex-col justify-center min-h-0">
                 <div class="flex items-baseline justify-between gap-2 mb-3">
-                    <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Топ категорий</p>
-                    <p class="text-[10px] text-gray-600 shrink-0">закрытые</p>
+                    <p class="text-xs font-bold text-ink-3 uppercase tracking-widest">Топ категорий</p>
+                    <p class="text-xs text-ink-3 shrink-0">закрытые</p>
                 </div>
                 <div class="space-y-2">
                     {% for name, count in category_distribution %}
-                    <div class="flex items-center gap-2 min-w-0 rounded-lg bg-dark-900/60 px-2.5 py-1.5">
-                        <span class="text-[11px] sm:text-xs text-gray-400 truncate flex-1 min-w-0" title="{{ name | noemoji }}">{{ name | noemoji }}</span>
-                        <span class="text-xs font-black text-white tabular-nums shrink-0">{{ count }}</span>
-                        <div class="w-10 sm:w-14 bg-dark-700 rounded-full h-1 shrink-0">
-                            <div class="bg-accent/80 h-full rounded-full" style="width: {{ (count / max_val * 100)|int }}%"></div>
+                    <div class="flex items-center gap-2 min-w-0 rounded-lg bg-surface px-2.5 py-1.5">
+                        <span class="text-xs sm:text-xs text-ink-3 truncate flex-1 min-w-0" title="{{ name | noemoji }}">{{ name | noemoji }}</span>
+                        <span class="text-xs font-black text-ink tabular-nums shrink-0">{{ count }}</span>
+                        <div class="w-10 sm:w-14 bg-surface-2 rounded-full h-1 shrink-0">
+                            <div class="bg-progress h-full rounded-full" style="width: {{ (count / max_val * 100)|int }}%"></div>
                         </div>
                     </div>
                     {% endfor %}
@@ -50,33 +50,33 @@
         <div class="px-4 py-4 sm:px-6 sm:py-5">
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                 {% if insights.avg_workday %}
-                <div class="rounded-xl bg-dark-900/50 border border-dark-700 px-3 py-2.5">
-                    <p class="text-[10px] text-gray-500 uppercase tracking-wide mb-0.5">Ср. темп</p>
-                    <p class="text-sm font-bold text-white tabular-nums">~{{ insights.avg_workday }}<span class="text-gray-500 font-normal">/раб. день</span></p>
-                    <p class="text-[10px] text-gray-600 mt-0.5">{{ insights.avg_workdays }} раб. дней · {{ insights.avg_period }}</p>
+                <div class="rounded-xl bg-surface border border-line px-3 py-2.5">
+                    <p class="text-xs text-ink-3 uppercase tracking-wide mb-0.5">Ср. темп</p>
+                    <p class="text-sm font-bold text-ink tabular-nums">~{{ insights.avg_workday }}<span class="text-ink-3 font-normal">/раб. день</span></p>
+                    <p class="text-xs text-ink-3 mt-0.5">{{ insights.avg_workdays }} раб. дней · {{ insights.avg_period }}</p>
                 </div>
                 {% endif %}
-                <div class="rounded-xl bg-dark-900/50 border border-dark-700 px-3 py-2.5"
+                <div class="rounded-xl bg-surface border border-line px-3 py-2.5"
                      title="Полных дней: 7, {{ insights.week_period }}. Считаются будни, закрытые корневые задачи без регулярных. Прошлое окно {{ insights.week_prev_period }}: {{ insights.completed_prev_7d }}.">
-                    <p class="text-[10px] text-gray-500 uppercase tracking-wide mb-0.5">7 дней</p>
-                    <p class="text-sm font-bold text-green-400 tabular-nums">{{ insights.completed_7d }} <span class="text-gray-500 font-normal text-xs">закрыто</span></p>
-                    <p class="text-[10px] text-gray-600 mt-0.5">{{ insights.week_period }} · пн–пт</p>
+                    <p class="text-xs text-ink-3 uppercase tracking-wide mb-0.5">7 дней</p>
+                    <p class="text-sm font-bold text-success tabular-nums">{{ insights.completed_7d }} <span class="text-ink-3 font-normal text-xs">закрыто</span></p>
+                    <p class="text-xs text-ink-3 mt-0.5">{{ insights.week_period }} · пн–пт</p>
                 </div>
-                <div class="rounded-xl bg-dark-900/50 border border-dark-700 px-3 py-2.5"
+                <div class="rounded-xl bg-surface border border-line px-3 py-2.5"
                      title="Закрыто за {{ insights.week_period }} (пн–пт) vs {{ insights.week_prev_period }}: {{ insights.completed_prev_7d }}">
-                    <p class="text-[10px] text-gray-500 uppercase tracking-wide mb-0.5">Δ неделя</p>
-                    <p class="text-sm font-bold tabular-nums {{ 'text-green-400' if insights.week_delta > 0 else 'text-red-400/90' if insights.week_delta < 0 else 'text-gray-400' }}">{{ insights.week_delta_label }}</p>
-                    <p class="text-[10px] text-gray-600 mt-0.5">к прошлой</p>
+                    <p class="text-xs text-ink-3 uppercase tracking-wide mb-0.5">Δ неделя</p>
+                    <p class="text-sm font-bold tabular-nums {{ 'text-success' if insights.week_delta > 0 else 'text-error' if insights.week_delta < 0 else 'text-ink-3' }}">{{ insights.week_delta_label }}</p>
+                    <p class="text-xs text-ink-3 mt-0.5">к прошлой</p>
                 </div>
-                <div class="rounded-xl bg-dark-900/50 border border-dark-700 px-3 py-2.5">
-                    <p class="text-[10px] text-gray-500 uppercase tracking-wide mb-0.5">30 дней</p>
-                    <p class="text-sm font-bold text-green-400/90 tabular-nums">{{ insights.completed_30d }}</p>
-                    <p class="text-[10px] text-gray-600 mt-0.5">{{ insights.month_period }} · пн–пт</p>
+                <div class="rounded-xl bg-surface border border-line px-3 py-2.5">
+                    <p class="text-xs text-ink-3 uppercase tracking-wide mb-0.5">30 дней</p>
+                    <p class="text-sm font-bold text-success tabular-nums">{{ insights.completed_30d }}</p>
+                    <p class="text-xs text-ink-3 mt-0.5">{{ insights.month_period }} · пн–пт</p>
                 </div>
             </div>
 
 
-            <p class="text-[10px] text-gray-600 mt-4 pt-3 border-t border-dark-700">
+            <p class="text-xs text-ink-3 mt-4 pt-3 border-t border-line">
                 Все числа — закрытые корневые задачи без регулярных; сегодняшний неполный день в них не входит.
                 Окна: неделя {{ insights.week_period }}, прошлая {{ insights.week_prev_period }}, 30 дней {{ insights.month_period }}, темп {{ insights.avg_period }}.
                 Выходные на графике подсвечены; в цифрах темпа — только пн–пт.
@@ -93,34 +93,34 @@
     <!-- Карьерный капитал и цикл вынесены отдельными страницами: на аналитике
          от них остались только входы, чтобы у каждого числа был один хозяин. -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        <a href="/career" class="block bg-dark-800 rounded-2xl border border-dark-600 hover:border-accent/40 p-5 shadow-lg transition-all">
-            <h2 class="text-lg font-bold text-white">Карьерный капитал</h2>
-            <p class="text-gray-500 text-xs mt-1">Закрытые задачи, которые работают на карьеру: список достижений и выгрузка в .md.</p>
-            <span class="inline-block mt-3 text-xs font-bold text-accent">Открыть &rarr;</span>
+        <a href="/career" class="block bg-surface rounded-2xl border border-line hover:border-accent p-5 shadow-lg transition-all">
+            <h2 class="text-lg font-bold text-ink">Карьерный капитал</h2>
+            <p class="text-ink-3 text-xs mt-1">Закрытые задачи, которые работают на карьеру: список достижений и выгрузка в .md.</p>
+            <span class="inline-block mt-3 text-xs font-bold text-accent-ink">Открыть &rarr;</span>
         </a>
-        <a href="/cycle" class="block bg-dark-800 rounded-2xl border border-dark-600 hover:border-accent/40 p-5 shadow-lg transition-all">
-            <h2 class="text-lg font-bold text-white">Цикл — для врача</h2>
-            <p class="text-gray-500 text-xs mt-1">Длина и отклонения циклов, мазня, боли и готовый текст для врача.</p>
-            <span class="inline-block mt-3 text-xs font-bold text-accent">Открыть &rarr;</span>
+        <a href="/cycle" class="block bg-surface rounded-2xl border border-line hover:border-accent p-5 shadow-lg transition-all">
+            <h2 class="text-lg font-bold text-ink">Цикл — для врача</h2>
+            <p class="text-ink-3 text-xs mt-1">Длина и отклонения циклов, мазня, боли и готовый текст для врача.</p>
+            <span class="inline-block mt-3 text-xs font-bold text-accent-ink">Открыть &rarr;</span>
         </a>
     </div>
 
 
     <!-- Аналитика переносов -->
     {% if postpones_stats %}
-    <div class="mt-6 bg-dark-800/60 rounded-2xl border border-dark-600/50 shadow-sm p-4 sm:p-6">
-        <h2 class="text-sm font-bold text-gray-300 tracking-wide mb-4">Переносы по категориям</h2>
+    <div class="mt-6 bg-surface rounded-2xl border border-line shadow-sm p-4 sm:p-6">
+        <h2 class="text-sm font-bold text-ink-2 tracking-wide mb-4">Переносы по категориям</h2>
         <div class="space-y-2">
             {% for row in postpones_stats %}
             {% set cat_name = row[0] %}
             {% set cnt = row[1] %}
             {% set total = row[2] or 0 %}
             {% set avg = (row[3] or 0)|round(1) %}
-            <div class="flex items-center justify-between text-[11px]">
-                <span class="text-gray-400 w-36 truncate">{{ cat_name }}</span>
-                <span class="text-yellow-500/80 tabular-nums w-12 text-right">{{ total }}×</span>
-                <span class="text-gray-500 tabular-nums w-16 text-right">{{ cnt }} задач</span>
-                <span class="text-gray-600 tabular-nums w-16 text-right">~{{ avg }}/задачу</span>
+            <div class="flex items-center justify-between text-xs">
+                <span class="text-ink-3 w-36 truncate">{{ cat_name }}</span>
+                <span class="text-warning tabular-nums w-12 text-right">{{ total }}×</span>
+                <span class="text-ink-3 tabular-nums w-16 text-right">{{ cnt }} задач</span>
+                <span class="text-ink-3 tabular-nums w-16 text-right">~{{ avg }}/задачу</span>
             </div>
             {% endfor %}
         </div>

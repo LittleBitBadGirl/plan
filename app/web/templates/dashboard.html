@@ -11,61 +11,61 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
         transition: all 0.15s ease;
         position: relative;
         border: 1px solid transparent;
     }
     .period-cell--default {
-        background: rgba(30, 30, 50, 0.6);
-        border-color: rgba(75, 85, 99, 0.35);
-        color: #9ca3af;
+        background: var(--surface);
+        border-color: var(--line);
+        color: var(--ink-3);
         cursor: pointer;
     }
     .period-cell--default:hover {
-        border-color: rgba(156, 163, 175, 0.5);
-        color: #d1d5db;
+        border-color: var(--line);
+        color: var(--ink-2);
     }
     .period-cell--period {
-        background: rgba(225, 29, 72, 0.75);
-        border-color: rgba(251, 113, 133, 0.6);
-        color: #fff;
+        background: var(--error-soft);
+        border-color: var(--error);
+        color: var(--ink);
         cursor: pointer;
     }
     .period-cell--period:hover {
-        background: rgba(225, 29, 72, 0.9);
+        background: var(--error-soft);
     }
     .period-cell--spotting {
-        background: rgba(217, 119, 6, 0.55);
-        border-color: rgba(251, 191, 36, 0.4);
-        color: #fcd34d;
+        background: var(--selection);
+        border-color: var(--accent);
+        color: var(--accent-ink);
         cursor: pointer;
     }
     .period-cell--spotting:hover {
-        background: rgba(217, 119, 6, 0.7);
+        background: var(--selection);
     }
     .period-cell--pain {
-        background: rgba(190, 18, 60, 0.9);
-        border-color: rgba(253, 164, 175, 0.8);
-        color: #fff;
+        background: var(--error-soft);
+        border-color: var(--error);
+        color: var(--ink);
         cursor: pointer;
     }
     .period-cell--future {
-        background: rgba(20, 20, 35, 0.4);
-        border-color: rgba(55, 65, 81, 0.25);
-        color: #374151;
+        background: var(--surface-2);
+        border-color: var(--line);
+        color: var(--ink-3);
         cursor: default;
     }
     .period-cell--today {
-        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+        box-shadow: 0 0 0 2px var(--accent);
     }
     /* Отметки старого приложения: видны в календаре, но не нажимаются. */
     .period-cell--archival {
-        background: rgba(30, 30, 50, 0.35);
-        border-color: rgba(107, 114, 128, 0.45);
+        background: var(--surface);
+        border-color: var(--line);
         border-style: dashed;
-        color: #6b7280;
+        color: var(--ink-3);
         cursor: default;
     }
     /* Стрелки листания месяцев в карточке «Месячные». */
@@ -76,30 +76,30 @@
         min-width: 1.15rem;
         height: 1.15rem;
         border-radius: 0.25rem;
-        border: 1px solid rgba(75, 85, 99, 0.5);
-        color: #9ca3af;
+        border: 1px solid var(--line);
+        color: var(--ink-3);
         font-size: 13px;
         line-height: 1;
         font-weight: 700;
         cursor: pointer;
     }
     .period-nav:hover {
-        border-color: rgba(156, 163, 175, 0.7);
-        color: #e5e7eb;
-        background: rgba(55, 65, 81, 0.4);
+        border-color: var(--line);
+        color: var(--ink);
+        background: var(--surface-2);
     }
     .period-nav--today {
         padding: 0 0.35rem;
         min-width: auto;
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 600;
         text-transform: lowercase;
     }
-    .period-phase-pill--period     { background: rgba(225,29,72,0.15);  color: #fb7185; }
-    .period-phase-pill--follicular { background: rgba(59,130,246,0.15); color: #60a5fa; }
-    .period-phase-pill--ovulation  { background: rgba(16,185,129,0.15); color: #34d399; }
-    .period-phase-pill--luteal     { background: rgba(139,92,246,0.15);  color: #a78bfa; }
-    .period-phase-pill--pms        { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .period-phase-pill--period     { background: var(--error-soft);  color: var(--error); }
+    .period-phase-pill--follicular { background: var(--work-soft); color: var(--work); }
+    .period-phase-pill--ovulation  { background: var(--success-soft); color: var(--success); }
+    .period-phase-pill--luteal     { background: var(--personal-soft);  color: var(--personal); }
+    .period-phase-pill--pms        { background: var(--selection); color: var(--accent-ink); }
 
     /* Блоки с x-cloak не должны мигать до инициализации Alpine. */
     [x-cloak] { display: none !important; }
@@ -111,7 +111,7 @@
 <div class="max-w-6xl mx-auto">
     <!-- Quick add — mobile: first thing on the page. Desktop form stays in the tasks column. -->
     <div id="dashboard-quick-add-mobile" class="lg:hidden mb-4">
-        <div class="bg-dark-800 rounded-xl border border-dark-600 p-2.5 shadow-lg">
+        <div class="bg-surface rounded-xl border border-line p-2.5 shadow-lg">
             {% include "partials/dashboard_quick_add_form.html" %}
         </div>
     </div>
@@ -120,15 +120,15 @@
     <div class="mb-6 lg:mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-center justify-between gap-3 min-w-0">
             <div class="min-w-0">
-                <h1 class="text-2xl sm:text-3xl font-bold text-white">Дашборд</h1>
-                <p class="text-gray-400 mt-0.5 text-sm sm:text-base">
+                <h1 class="text-2xl sm:text-3xl font-bold text-ink">Дашборд</h1>
+                <p class="text-ink-3 mt-0.5 text-sm sm:text-base">
                     <span class="hidden sm:inline">Задачи на сегодня — </span>{{ today.strftime('%d.%m.%Y') }}
                 </p>
             </div>
             <div class="lg:hidden shrink-0 flex items-center gap-2">
                 <button type="button" onclick="openAchievementQuickAdd()"
                         aria-label="Записать достижение" title="Записать достижение"
-                        class="w-11 h-11 min-w-[44px] bg-accent hover:bg-accent-hover text-white rounded-xl transition-all flex items-center justify-center shadow-lg active:scale-95">
+                        class="w-11 h-11 min-w-[44px] bg-selection hover:bg-selection text-ink rounded-xl transition-all flex items-center justify-center shadow-lg active:scale-95">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                               d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"></path>
@@ -140,7 +140,7 @@
         {# Быстрый ввод — в шапке, на всю свободную ширину между заголовком и
            «Достижение»: это главное действие дня, и оно всегда на виду.
            Вера, 03.12.2026. #}
-        <div id="dashboard-quick-add-desktop" class="hidden lg:block flex-1 min-w-0 max-w-2xl dash-quick-42 bg-dark-800 rounded-xl border border-dark-600 px-3 py-2 shadow-lg">
+        <div id="dashboard-quick-add-desktop" class="hidden lg:block flex-1 min-w-0 max-w-2xl dash-quick-42 bg-surface rounded-xl border border-line px-3 py-2 shadow-lg">
             {% include "partials/dashboard_quick_add_form.html" %}
         </div>
 
@@ -149,7 +149,7 @@
            без него кнопки сжимались и текст вылезал за границы. #}
         <div class="hidden lg:flex shrink-0 items-center gap-2">
             <button type="button" onclick="openAchievementQuickAdd()"
-                    class="shrink-0 inline-flex items-center px-5 py-2 bg-accent hover:bg-accent-hover text-white text-sm font-bold rounded-xl transition-all shadow-lg active:scale-95 whitespace-nowrap">
+                    class="shrink-0 inline-flex items-center px-5 py-2 bg-selection hover:bg-selection text-ink text-sm font-bold rounded-xl transition-all shadow-lg active:scale-95 whitespace-nowrap">
                 Достижение
             </button>
         </div>
@@ -174,8 +174,8 @@
 
     {# Выходной: рабочие задачи скрыты, кнопка возвращает их на экран #}
     {% if weekend_hide_work or weekend_show_work %}
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg border border-dark-600 bg-dark-800/60">
-        <span class="text-sm text-gray-400">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg border border-line bg-surface">
+        <span class="text-sm text-ink-3">
             {% if weekend_hide_work %}
                 Выходной. Рабочие задачи скрыты: {{ hidden_work_count }}. Отдыхай.
             {% else %}
@@ -184,7 +184,7 @@
         </span>
         <button type="button"
                 onclick="plannerToggleWeekendWork()"
-                class="shrink-0 px-4 py-2 rounded-lg bg-dark-700 hover:bg-dark-600 border border-dark-500 text-gray-200 text-sm transition-colors">
+                class="shrink-0 px-4 py-2 rounded-lg bg-surface-2 hover:bg-selection border border-line text-ink text-sm transition-colors">
             {% if weekend_hide_work %}Показать рабочие{% else %}Скрыть рабочие{% endif %}
         </button>
     </div>
@@ -236,22 +236,22 @@
                громче подпись. Решение Веры 02.12.2026. #}
             {% if recurring_pending %}
             <div class="space-y-3">
-                <h2 class="text-xl font-bold text-amber-400 px-1">
+                <h2 class="text-xl font-bold text-warning px-1">
                     Висит с прошлых дней
-                    <span class="text-sm font-normal text-stone-500">{{ recurring_pending|length }}</span>
+                    <span class="text-sm font-normal text-ink-3">{{ recurring_pending|length }}</span>
                 </h2>
                 <div class="dash-recurring">
                     {% for item in recurring_pending %}
-                    <div class="dash-carried bg-dark-800 rounded-xl p-3 border border-dark-600 group"
+                    <div class="dash-carried bg-surface rounded-xl p-3 border border-line group"
                          id="{{ item.card_id }}">
                         <div class="flex justify-between items-start gap-3">
                             <div class="flex-1">
-                                <h3 class="font-semibold text-stone-200 text-sm">{{ item.template.title }}</h3>
+                                <h3 class="font-semibold text-ink text-sm">{{ item.template.title }}</h3>
                                 <div class="flex items-center gap-2 mt-1 flex-wrap">
-                                    <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">
+                                    <span class="text-xs uppercase tracking-wider text-warning font-bold">
                                         висит {{ item.days_text }}
                                     </span>
-                                    <span class="text-[11px] text-gray-500">
+                                    <span class="text-xs text-ink-3">
                                         вхождение {{ item.label }}, {{ item.weekday }}
                                     </span>
                                 </div>
@@ -274,20 +274,20 @@
             <!-- Регулярные: это задачи по расписанию, поэтому место — в основной колонке, выше разового на сегодня. -->
             {% if recurring_tasks %}
             <div class="space-y-4">
-                <h2 class="text-xl font-bold text-stone-300 px-1">Регулярные</h2>
+                <h2 class="text-xl font-bold text-ink-2 px-1">Регулярные</h2>
                 <div class="dash-recurring">
                     {% for rt in recurring_tasks %}
-                    <div class="bg-dark-800 rounded-xl p-3 border border-dark-600 hover:border-amber-700/40 transition group" id="recurring-{{ rt.id }}">
+                    <div class="bg-surface rounded-xl p-3 border border-line hover:border-warning transition group" id="recurring-{{ rt.id }}">
                         <div class="flex justify-between items-start">
                             <div class="flex-1">
-                                <h3 class="font-semibold text-stone-300 text-sm">{{ rt.title }}</h3>
+                                <h3 class="font-semibold text-ink-2 text-sm">{{ rt.title }}</h3>
                                 <div class="flex items-center gap-2 mt-1">
-                                    <span class="text-[11px] uppercase tracking-wider text-stone-500 font-bold">
+                                    <span class="text-xs uppercase tracking-wider text-ink-3 font-bold">
                                         {% if rt.recurrence_type == 'daily' %}ежедневно
                                         {% elif rt.recurrence_type == 'weekly' %}еженедельно
                                         {% else %}ежемесячно{% endif %}
                                     </span>
-                                    <span class="text-[11px] text-gray-500">вып: {{ rt.completed_count or 0 }} · проп: {{ rt.missed_count or 0 }}</span>
+                                    <span class="text-xs text-ink-3">вып: {{ rt.completed_count or 0 }} · проп: {{ rt.missed_count or 0 }}</span>
                                 </div>
                             </div>
                             <form hx-post="/api/recurring/{{ rt.id }}/complete"
@@ -307,14 +307,14 @@
             {# Блок «Регулярные» раньше просто исчезал, когда всё отмечено: Вера
                видела пустое место вместо «сделано». Показываем строку-итог. #}
             <div class="space-y-4">
-                <h2 class="text-xl font-bold text-stone-300 px-1">Регулярные</h2>
-                <p class="text-xs text-gray-500 px-1">
+                <h2 class="text-xl font-bold text-ink-2 px-1">Регулярные</h2>
+                <p class="text-xs text-ink-3 px-1">
                     Все {{ day_win.recurring_total }} регулярных на сегодня закрыты.
                 </p>
             </div>
             {% endif %}
 
-            <h2 class="text-xl font-bold text-white px-1">Задачи на сегодня</h2>
+            <h2 class="text-xl font-bold text-ink px-1">Задачи на сегодня</h2>
 
             <div id="tasks-list">
                 {% include "partials/tasks_list_split.html" %}
@@ -330,7 +330,7 @@
 
 
             <!-- Period Tracker Card — always last in column 2 on desktop -->
-            <div class="order-50 lg:order-none dash-m-7 bg-dark-800 rounded-xl border border-dark-600 p-4 shadow-lg flex flex-col" id="period-tracker-card">
+            <div class="order-50 lg:order-none dash-m-7 bg-surface rounded-xl border border-line p-4 shadow-lg flex flex-col" id="period-tracker-card">
                 {% include "partials/period_card.html" %}
             </div>
 
@@ -366,51 +366,51 @@
             <!-- Трекеры: ежедневные отметки — в правой колонке, рядом с календарём -->
             <div class="order-30 lg:order-none space-y-4 dash-m-4">
                 <div class="flex items-center justify-between px-1">
-                    <h2 class="text-xl font-bold text-white">Трекеры</h2>
+                    <h2 class="text-xl font-bold text-ink">Трекеры</h2>
                     <button onclick="document.getElementById('add-habit-modal').classList.toggle('hidden')" 
-                            class="text-[11px] bg-dark-700 hover:bg-dark-600 text-gray-400 px-2 py-1 rounded-lg border border-dark-500 transition-colors uppercase font-bold">
+                            class="text-xs bg-surface-2 hover:bg-selection text-ink-3 px-2 py-1 rounded-lg border border-line transition-colors uppercase font-bold">
                         + Добавить
                     </button>
                 </div>
 
-                <div id="add-habit-modal" class="hidden bg-dark-800 border border-dark-600 rounded-xl p-4 shadow-2xl">
+                <div id="add-habit-modal" class="hidden bg-surface border border-line rounded-xl p-4 shadow-2xl">
                     {# Два режима: «на N дней» — один цикл, кончился и Вера сама решает
                        (продлить или архив); «непрерывный» — циклы-календарные месяцы,
                        номер цикла растёт сам, нажимать ничего не надо. Дата старта —
                        всегда сегодня, поэтому поля с датой здесь нет. #}
                     <form action="/api/habits/create" method="POST" class="flex flex-col gap-3">
                         <input type="text" name="title" placeholder="Название..." required
-                               class="bg-dark-700 border border-dark-500 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-accent">
-                        <div class="flex items-center gap-2 text-[11px] text-gray-300">
+                               class="bg-surface-2 border border-line rounded-lg px-3 py-2 text-ink text-sm focus:outline-none focus:border-accent">
+                        <div class="flex items-center gap-2 text-xs text-ink-2">
                             <input type="radio" id="habit-mode-days" name="cycle_mode" value="days" checked
                                    onchange="evHabitMode(this.form)" class="accent-accent shrink-0">
                             <label for="habit-mode-days" class="cursor-pointer shrink-0">На</label>
                             <input type="number" name="target_days" value="21" min="1" max="366" step="1"
                                    oninput="evHabitMode(this.form)"
-                                   class="w-16 bg-dark-700 border border-dark-500 rounded-lg px-2 py-1 text-white text-sm text-center focus:outline-none focus:border-accent">
+                                   class="w-16 bg-surface-2 border border-line rounded-lg px-2 py-1 text-ink text-sm text-center focus:outline-none focus:border-accent">
                             <label for="habit-mode-days" class="cursor-pointer shrink-0">дней</label>
                         </div>
-                        <div class="flex items-center gap-2 text-[11px] text-gray-300">
+                        <div class="flex items-center gap-2 text-xs text-ink-2">
                             <input type="radio" id="habit-mode-monthly" name="cycle_mode" value="monthly"
                                    onchange="evHabitMode(this.form)" class="accent-accent shrink-0">
                             <label for="habit-mode-monthly" class="cursor-pointer">Непрерывный — циклы по календарным месяцам</label>
                         </div>
-                        <p id="habit-mode-hint" class="text-[11px] text-gray-500">
+                        <p id="habit-mode-hint" class="text-xs text-ink-3">
                             Старт — сегодня. Один цикл, кончился — «Продлить» или в архив.
                         </p>
-                        <button type="submit" class="bg-accent text-white rounded-lg px-4 py-2 text-sm font-bold">Создать</button>
+                        <button type="submit" class="bg-selection text-ink rounded-lg px-4 py-2 text-sm font-bold">Создать</button>
                     </form>
                 </div>
 
                 <div class="grid grid-cols-1 gap-4">
                     {% for h_item in habits_data %}
-                    <div class="bg-dark-800 rounded-xl border border-dark-600 p-4 shadow-lg flex flex-col group">
+                    <div class="bg-surface rounded-xl border border-line p-4 shadow-lg flex flex-col group">
                         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-3">
-                            <h3 class="font-bold text-gray-100 text-sm leading-snug break-words min-w-0 sm:truncate">{{ h_item.habit.title }}</h3>
+                            <h3 class="font-bold text-ink text-sm leading-snug break-words min-w-0 sm:truncate">{{ h_item.habit.title }}</h3>
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <button type="button"
                                         onclick="openHabitHistory({{ h_item.habit.id }})"
-                                        class="inline-flex items-center justify-center h-6 px-2 text-[11px] leading-none bg-dark-700 text-gray-400 rounded border border-dark-500 hover:border-accent hover:text-accent transition-all font-bold uppercase whitespace-nowrap"
+                                        class="inline-flex items-center justify-center h-6 px-2 text-xs leading-none bg-surface-2 text-ink-3 rounded border border-line hover:border-accent hover:text-accent-ink transition-all font-bold uppercase whitespace-nowrap"
                                         title="История отметок">
                                     История
                                 </button>
@@ -422,7 +422,7 @@
                                 <form action="/api/habits/{{ h_item.habit.id }}/next-cycle" method="POST" class="inline-flex items-center m-0"
                                       data-promise="{{ h_item.next_promise }}"
                                       onsubmit="return evHabitNextCycle(this)">
-                                    <button type="submit" class="inline-flex items-center justify-center h-6 px-2 tracker-action-soft text-[11px] leading-none bg-amber-900/20 text-amber-400 rounded border border-amber-700/30 hover:bg-amber-700 hover:text-white transition-all font-bold uppercase whitespace-nowrap">
+                                    <button type="submit" class="inline-flex items-center justify-center h-6 px-2 tracker-action-soft text-xs leading-none bg-selection text-warning rounded border border-warning hover:bg-selection hover:text-ink transition-all font-bold uppercase whitespace-nowrap">
                                         {{ 'Продлить' if h_item.cycle_over else 'След. ' ~ h_item.cycle_label }}
                                     </button>
                                 </form>
@@ -430,7 +430,7 @@
                                 <form action="/api/habits/{{ h_item.habit.id }}/archive" method="POST" class="inline-flex items-center m-0" onsubmit="return confirm('Архивировать трекер?')">
                                     {# Слово, а не одна иконка: Вера просила, чтобы на карточке
                                        было видно «Продлить» И «Архив», а svg ничего не говорит. #}
-                                    <button type="submit" class="inline-flex items-center justify-center h-6 px-2 tracker-action-soft text-[11px] leading-none bg-dark-700 text-gray-400 rounded border border-dark-500 hover:bg-red-900/30 hover:text-red-400 hover:border-red-700/40 transition-all font-bold uppercase whitespace-nowrap {{ '' if h_item.cycle_over else 'opacity-0 group-hover:opacity-100' }}">
+                                    <button type="submit" class="inline-flex items-center justify-center h-6 px-2 tracker-action-soft text-xs leading-none bg-surface-2 text-ink-3 rounded border border-line hover:bg-error-soft hover:text-error hover:border-error transition-all font-bold uppercase whitespace-nowrap {{ '' if h_item.cycle_over else 'opacity-0 group-hover:opacity-100' }}">
                                         Архив
                                     </button>
                                 </form>
@@ -438,13 +438,13 @@
                         </div>
                         
                         <div class="grid grid-cols-7 gap-1 self-center">
-                            <div class="text-[11px] text-gray-600 text-center font-bold">ПН</div>
-                            <div class="text-[11px] text-gray-600 text-center font-bold">ВТ</div>
-                            <div class="text-[11px] text-gray-600 text-center font-bold">СР</div>
-                            <div class="text-[11px] text-gray-600 text-center font-bold">ЧТ</div>
-                            <div class="text-[11px] text-gray-600 text-center font-bold">ПТ</div>
-                            <div class="text-[11px] text-gray-600 text-center font-bold">СБ</div>
-                            <div class="text-[11px] text-gray-600 text-center font-bold">ВС</div>
+                            <div class="text-xs text-ink-3 text-center font-bold">ПН</div>
+                            <div class="text-xs text-ink-3 text-center font-bold">ВТ</div>
+                            <div class="text-xs text-ink-3 text-center font-bold">СР</div>
+                            <div class="text-xs text-ink-3 text-center font-bold">ЧТ</div>
+                            <div class="text-xs text-ink-3 text-center font-bold">ПТ</div>
+                            <div class="text-xs text-ink-3 text-center font-bold">СБ</div>
+                            <div class="text-xs text-ink-3 text-center font-bold">ВС</div>
 
                             {% for _ in range(h_item.start_weekday) %}
                                 <div class="w-6 h-6"></div>
@@ -458,9 +458,9 @@
                                     type="button"
                                     title="{{ dt.strftime('%d.%m.%Y') }}"
                                     onclick="toggleHabit({{ h_item.habit.id }}, '{{ date_str }}', this)"
-                                    class="w-6 h-6 rounded-sm flex items-center justify-center transition-all border text-[11px] font-bold
-                                    {{ 'bg-accent border-accent text-white' if is_checked else 'bg-dark-700 border-dark-500 text-gray-600 hover:border-gray-400' }}
-                                    {{ 'ring-1 ring-white/30' if is_today else '' }}">
+                                    class="w-6 h-6 rounded-sm flex items-center justify-center transition-all border text-xs font-bold
+                                    {{ 'bg-selection border-accent text-ink' if is_checked else 'bg-surface-2 border-line text-ink-3 hover:border-ink-3' }}
+                                    {{ 'ring-1 ring-line' if is_today else '' }}">
                                     {{ loop.index }}
                                 </button>
                             {% endfor %}
@@ -468,25 +468,25 @@
 
                         <div class="mt-3 flex items-end justify-between gap-3">
                             <div class="w-1/2 min-w-0">
-                                <div class="text-[11px] text-gray-500 uppercase tracking-widest mb-1">Прогресс</div>
-                                <div class="bg-dark-700 rounded-full h-1 overflow-hidden">
+                                <div class="text-xs text-ink-3 uppercase tracking-widest mb-1">Прогресс</div>
+                                <div class="bg-surface-2 rounded-full h-1 overflow-hidden">
                                     {# Длина цикла — своя у каждого трекера: 21 день, месяц,
                                        или 30 дней у старых. Считаем от неё, а не от «30». #}
-                                    <div class="bg-accent h-full transition-all duration-500" style="width: {{ (h_item.progress / h_item.target_days * 100)|round }}%"></div>
+                                    <div class="bg-progress h-full transition-all duration-500" style="width: {{ (h_item.progress / h_item.target_days * 100)|round }}%"></div>
                                 </div>
                             </div>
                             <div class="flex flex-col items-end gap-0.5 shrink-0">
-                                <span class="text-[11px] font-bold text-accent tabular-nums">{{ h_item.progress }}/{{ h_item.target_days }}</span>
-                                <div class="flex items-center gap-1.5 text-[11px] text-gray-500 flex-wrap justify-end">
+                                <span class="text-xs font-bold text-accent-ink tabular-nums">{{ h_item.progress }}/{{ h_item.target_days }}</span>
+                                <div class="flex items-center gap-1.5 text-xs text-ink-3 flex-wrap justify-end">
                                     {% if h_item.is_monthly %}
                                     <span>{{ h_item.window_label }}</span>
                                     {% else %}
                                     <span>Старт {{ h_item.habit.start_date.strftime('%d.%m') }}</span>
                                     {% endif %}
-                                    <span class="bg-dark-700 px-1.5 py-0.5 rounded text-gray-400 font-bold uppercase">Цикл {{ h_item.habit.current_cycle }}</span>
-                                    <span class="bg-dark-700 px-1.5 py-0.5 rounded text-gray-400 font-bold uppercase">{{ h_item.cycle_label }}</span>
+                                    <span class="bg-surface-2 px-1.5 py-0.5 rounded text-ink-3 font-bold uppercase">Цикл {{ h_item.habit.current_cycle }}</span>
+                                    <span class="bg-surface-2 px-1.5 py-0.5 rounded text-ink-3 font-bold uppercase">{{ h_item.cycle_label }}</span>
                                     {% if h_item.cycle_over %}
-                                    <span class="bg-amber-900/20 text-amber-400 px-1.5 py-0.5 rounded font-bold uppercase">Цикл закончен</span>
+                                    <span class="bg-selection text-warning px-1.5 py-0.5 rounded font-bold uppercase">Цикл закончен</span>
                                     {% endif %}
                                 </div>
                             </div>
@@ -500,27 +500,27 @@
             <!-- Shopping List -->
             <div class="order-[60] lg:order-none space-y-4 dash-m-5">
                 <div class="flex items-center justify-between px-1">
-                    <h2 class="text-xl font-bold text-stone-300 px-1">Покупки</h2>
+                    <h2 class="text-xl font-bold text-ink-2 px-1">Покупки</h2>
                     <div class="flex items-center gap-2">
                         <span id="tg-send-status"></span>
                         <button hx-post="/api/shopping/send-to-telegram"
                                 hx-target="#tg-send-status"
                                 hx-swap="innerHTML"
-                                class="text-[11px] bg-amber-900/20 hover:bg-amber-900/40 text-amber-400 px-2 py-1 rounded-lg border border-amber-700/30 transition-all font-bold uppercase">
+                                class="text-xs bg-selection hover:bg-selection text-warning px-2 py-1 rounded-lg border border-warning transition-all font-bold uppercase">
                             В ТГ
                         </button>
                     </div>
                 </div>
 
-                <div class="bg-dark-800 rounded-xl p-3 border border-dark-600 shadow-lg">
+                <div class="bg-surface rounded-xl p-3 border border-line shadow-lg">
                     <form hx-post="/api/shopping/create"
                           hx-target="#shopping-list"
                           hx-swap="innerHTML"
                           hx-on::after-request="this.reset()"
                           class="flex gap-2 mb-3">
                         <input type="text" name="title" placeholder="+ Продукт..." required
-                               class="flex-1 bg-dark-700 border border-dark-500 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-amber-600">
-                        <button type="submit" class="bg-amber-700 hover:bg-amber-600 text-white font-bold px-3 rounded-lg text-sm transition-all">+</button>
+                               class="flex-1 bg-surface-2 border border-line rounded-lg px-3 py-1.5 text-ink text-xs focus:outline-none focus:border-warning">
+                        <button type="submit" class="bg-selection hover:bg-selection text-ink font-bold px-3 rounded-lg text-sm transition-all">+</button>
                     </form>
                     
                     <div id="shopping-list" class="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
@@ -631,8 +631,8 @@ async function togglePeriodDay(dateStr, btn) {
         const hint = document.getElementById('period-card-hint');
         if (hint) {
             hint.textContent = 'не сохранилось — нажми ещё раз';
-            hint.classList.remove('text-gray-700');
-            hint.classList.add('text-rose-400');
+            hint.classList.remove('text-ink-3');
+            hint.classList.add('text-error');
         }
     }
 }
@@ -676,7 +676,7 @@ function evHabitMode(form) {
     const monthly = monthlyRadio.checked;
 
     daysInput.disabled = monthly;
-    daysInput.classList.toggle('opacity-40', monthly);
+    daysInput.classList.toggle('text-muted-state', monthly);
     if (hint) {
         hint.textContent = monthly
             ? 'Старт — сегодня. Цикл — календарный месяц, новый начинается 1-го числа сам.'
@@ -709,16 +709,16 @@ async function toggleHabit(habitId, dateStr, btn) {
         }
 
         if (data.action === 'added') {
-            btn.classList.remove('bg-dark-700', 'border-dark-500', 'text-gray-600');
-            btn.classList.add('bg-accent', 'border-accent', 'text-white');
+            btn.classList.remove('bg-surface-2', 'border-line', 'text-ink-3');
+            btn.classList.add('bg-selection', 'border-accent', 'text-ink');
         } else {
-            btn.classList.remove('bg-accent', 'border-accent', 'text-white');
-            btn.classList.add('bg-dark-700', 'border-dark-500', 'text-gray-600');
+            btn.classList.remove('bg-selection', 'border-accent', 'text-ink');
+            btn.classList.add('bg-surface-2', 'border-line', 'text-ink-3');
         }
         // Update progress bar and text in the same card
         const card = btn.closest('.group');
-        const progressText = card.querySelector('.text-accent');
-        const progressBar = card.querySelector('.bg-accent.h-full');
+        const progressText = card.querySelector('.text-accent-ink');
+        const progressBar = card.querySelector('.bg-progress.h-full');
 
         let [current, total] = progressText.innerText.split('/').map(Number);
         current = (data.action === 'added') ? current + 1 : current - 1;
@@ -736,13 +736,13 @@ async function openHabitHistory(habitId) {
     const content = document.getElementById('habit-history-content');
     modal.classList.remove('hidden');
     document.body.classList.add('overflow-hidden');
-    content.innerHTML = '<div class="bg-dark-800 border border-dark-600 rounded-2xl p-8 text-center text-gray-400 text-sm">Загрузка...</div>';
+    content.innerHTML = '<div class="bg-surface border border-line rounded-2xl p-8 text-center text-ink-3 text-sm">Загрузка...</div>';
     try {
         const resp = await fetch(`/api/habits/${habitId}/history`);
         if (!resp.ok) throw new Error('load failed');
         content.innerHTML = await resp.text();
     } catch (e) {
-        content.innerHTML = '<div class="bg-dark-800 border border-dark-600 rounded-2xl p-8 text-center text-red-400 text-sm">Не удалось загрузить историю</div>';
+        content.innerHTML = '<div class="bg-surface border border-line rounded-2xl p-8 text-center text-error text-sm">Не удалось загрузить историю</div>';
     }
 }
 

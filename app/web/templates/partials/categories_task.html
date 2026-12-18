@@ -20,18 +20,18 @@
     <div class="mb-12">
         <div class="cat-grid">
             {% for gc in global_categories %}
-            <div class="bg-dark-800 rounded-xl border border-dark-600 overflow-hidden flex flex-col shadow-lg hover:border-accent/50 transition-all group">
-                <div class="bg-dark-700/50 p-4 border-b border-dark-600 flex justify-between items-center gap-2">
-                    <h2 class="text-lg font-bold text-white" id="cat-title-{{ gc.id }}">
+            <div class="bg-surface rounded-xl border border-line overflow-hidden flex flex-col shadow-lg hover:border-accent transition-all group">
+                <div class="bg-surface-2 p-4 border-b border-line flex justify-between items-center gap-2">
+                    <h2 class="text-lg font-bold text-ink" id="cat-title-{{ gc.id }}">
                         {{ gc.name | noemoji }}
                     </h2>
                     <div class="flex items-center gap-2 shrink-0">
-                        <span class="px-2 py-1 bg-dark-900 text-gray-500 rounded text-[11px] font-bold uppercase whitespace-nowrap"
+                        <span class="px-2 py-1 bg-surface text-ink-3 rounded text-xs font-bold uppercase whitespace-nowrap"
                               title="активных / всего задач в категории">
                             {{ task_counts.get(gc.id, 0) }} / {{ total_counts.get(gc.id, 0) }} задач
                         </span>
                         <button hx-get="/categories/{{ gc.id }}/edit-form" hx-target="#cat-title-{{ gc.id }}"
-                                class="text-[11px] text-gray-500 hover:text-white uppercase opacity-0 group-hover:opacity-100 transition" title="Переименовать">ред.</button>
+                                class="text-xs text-ink-3 hover:text-ink uppercase opacity-0 group-hover:opacity-100 transition" title="Переименовать">ред.</button>
                     </div>
                 </div>
                 <div class="p-4 flex-1">
@@ -40,8 +40,8 @@
                         {% for sc in subs %}
                         <div class="cat-sub-row group/item" id="cat-title-{{ sc.id }}">
                             <div class="cat-sub-name">
-                                <span class="text-gray-600 text-xs shrink-0">└</span>
-                                <span class="text-sm text-gray-300 break-words">{{ sc.name | noemoji }}</span>
+                                <span class="text-ink-3 text-xs shrink-0">└</span>
+                                <span class="text-sm text-ink-2 break-words">{{ sc.name | noemoji }}</span>
                                 {% set sc_count = raw_counts.get(sc.id, 0) %}
                                 {% set sc_total = raw_total_counts.get(sc.id, 0) %}
                                 {% if sc_total > 0 %}
@@ -50,19 +50,19 @@
                             </div>
                             <div class="flex items-center gap-2 opacity-0 group-hover/item:opacity-100 transition-opacity">
                                 <button hx-get="/categories/{{ sc.id }}/edit-form" hx-target="#cat-title-{{ sc.id }}"
-                                        class="text-xs text-gray-500 hover:text-white uppercase" title="Изменить">ред.</button>
+                                        class="text-xs text-ink-3 hover:text-ink uppercase" title="Изменить">ред.</button>
                                 <button type="button" onclick="deleteCategoryFlow({{ sc.id }})"
-                                        class="text-red-500 hover:text-red-400 text-xs uppercase" title="Удалить">удл.</button>
+                                        class="text-error hover:text-error text-xs uppercase" title="Удалить">удл.</button>
                             </div>
                         </div>
                         {% endfor %}
                     </div>
                     <form hx-post="/categories/{{ gc.id }}/sub/create" hx-swap="none"
                           hx-on::after-request="window.location.reload()"
-                          class="flex gap-1 mt-3 pt-3 border-t border-dark-700/50">
+                          class="flex gap-1 mt-3 pt-3 border-t border-line">
                         <input type="text" name="name" placeholder="+ подкатегория..." required
-                               class="flex-1 bg-dark-900 border border-dark-600 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-accent">
-                        <button type="submit" class="text-accent text-xs font-bold px-2 hover:text-blue-400">+</button>
+                               class="flex-1 bg-surface border border-line rounded px-2 py-1 text-xs text-ink focus:outline-none focus:border-accent">
+                        <button type="submit" class="text-accent-ink text-xs font-bold px-2 hover:text-work">+</button>
                     </form>
                 </div>
             </div>

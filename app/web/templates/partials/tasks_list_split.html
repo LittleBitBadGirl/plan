@@ -1,8 +1,8 @@
 {% if tasks_with_subtasks %}
 <div class="mb-6">
     <div class="flex items-center gap-2 mb-3 px-1">
-        <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider">С подзадачами</h3>
-        <span class="text-[10px] text-gray-600">({{ tasks_with_subtasks|length }})</span>
+        <h3 class="text-sm font-bold text-ink-3 uppercase tracking-wider">С подзадачами</h3>
+        <span class="text-xs text-ink-3">({{ tasks_with_subtasks|length }})</span>
     </div>
     <div class="space-y-3">
     {% for task in tasks_with_subtasks %}
@@ -17,9 +17,9 @@
 <div>
     {% if tasks_with_subtasks %}
     <div class="flex items-center gap-2 mb-3 px-1">
-        <span class="w-1.5 h-1.5 rounded-full bg-dark-400"></span>
-        <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider">Остальные</h3>
-        <span class="text-[10px] text-gray-600">({{ standalone_tasks|length }})</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-line"></span>
+        <h3 class="text-sm font-bold text-ink-3 uppercase tracking-wider">Остальные</h3>
+        <span class="text-xs text-ink-3">({{ standalone_tasks|length }})</span>
     </div>
     {% endif %}
     <div class="space-y-3">
@@ -39,21 +39,21 @@
    потому что закрытые задачи уезжают из выборки. #}
 {% if day_win and day_win.is_win %}
 <div class="text-center py-10">
-    <p class="text-lg font-bold text-amber-400">Все задачи на сегодня закрыты</p>
-    <p class="text-xs mt-1 text-gray-500">
+    <p class="text-lg font-bold text-warning">Все задачи на сегодня закрыты</p>
+    <p class="text-xs mt-1 text-ink-3">
         {% if day_win.level == 'full' %}
         Закрыто вообще всё: {{ day_win.tasks_done }} задач и {{ day_win.recurring_done }} регулярных.
         {% else %}
         {{ day_win.tasks_done }} закрыто, ни одной незакрытой. Мы запомнили этот день.
         {% endif %}
     </p>
-    <a href="/backlog" class="text-amber-600 hover:text-amber-500 mt-2 inline-block text-sm">Хочешь ещё — загляни в бэклог →</a>
+    <a href="/backlog" class="text-accent-ink hover:text-warning mt-2 inline-block text-sm">Хочешь ещё — загляни в бэклог →</a>
 </div>
 {% else %}
-<div class="text-center py-10 text-gray-500">
+<div class="text-center py-10 text-ink-3">
     <p>День пока пустой</p>
-    <p class="text-xs mt-1 text-gray-600">Возьми из бэклога то, что успеешь сделать сегодня</p>
-    <a href="/backlog" class="text-amber-600 hover:text-amber-500 mt-2 inline-block text-sm">Перейти в бэклог →</a>
+    <p class="text-xs mt-1 text-ink-3">Возьми из бэклога то, что успеешь сделать сегодня</p>
+    <a href="/backlog" class="text-accent-ink hover:text-warning mt-2 inline-block text-sm">Перейти в бэклог →</a>
 </div>
 {% endif %}
 {% endif %}

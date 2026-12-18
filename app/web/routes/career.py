@@ -99,7 +99,7 @@ async def generate_milestones(request: Request, month: str = None, stage: str = 
 
         if not career_cat_ids:
             return HTMLResponse(
-                '<div class="p-4 bg-yellow-900/20 text-yellow-500 rounded-lg">Не найдены карьерные категории.</div>'
+                '<div class="p-4 bg-selection text-warning rounded-lg">Не найдены карьерные категории.</div>'
             )
 
         # Берём ВСЕ выполненные задачи за месяц из карьерных категорий
@@ -118,7 +118,7 @@ async def generate_milestones(request: Request, month: str = None, stage: str = 
 
         if not tasks:
             return HTMLResponse(
-                f'<div class="p-4 bg-yellow-900/20 text-yellow-500 rounded-lg">'
+                f'<div class="p-4 bg-selection text-warning rounded-lg">'
                 f'За {month_label} нет выполненных задач в карьерных категориях.'
                 f'</div>'
             )
@@ -139,7 +139,7 @@ async def generate_milestones(request: Request, month: str = None, stage: str = 
         if stage == "preview":
             if not new_tasks:
                 return HTMLResponse(
-                    f'<div class="p-4 bg-blue-900/20 text-blue-400 rounded-lg">'
+                    f'<div class="p-4 bg-work-soft text-work rounded-lg">'
                     f'Все {len(tasks)} задач за {month_label} уже проанализированы.'
                     f'</div>'
                 )
@@ -155,34 +155,34 @@ async def generate_milestones(request: Request, month: str = None, stage: str = 
             )
 
             return HTMLResponse(f"""
-                <div class="bg-dark-900/50 border border-dark-700 rounded-xl p-5">
+                <div class="bg-surface border border-line rounded-xl p-5">
                     <div class="flex items-center gap-3 mb-4">
-                        <svg class="animate-spin h-5 w-5 text-accent" viewBox="0 0 24 24">
+                        <svg class="animate-spin h-5 w-5 text-accent-ink" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                         </svg>
-                        <p class="text-gray-200 font-bold">Анализирую {month_label}</p>
+                        <p class="text-ink font-bold">Анализирую {month_label}</p>
                     </div>
 
                     <div class="space-y-2 mb-3">
-                        <p class="text-sm text-gray-400">
-                            <span class="text-green-400 font-bold">&checkmark;</span>
-                            Найдено <span class="text-white font-bold">{len(tasks)}</span> выполненных задач
+                        <p class="text-sm text-ink-3">
+                            <span class="text-success font-bold">&checkmark;</span>
+                            Найдено <span class="text-ink font-bold">{len(tasks)}</span> выполненных задач
                             в карьерных категориях
                         </p>
-                        <p class="text-sm text-gray-400">
-                            <span class="text-green-400 font-bold">&checkmark;</span>
-                            Новых (ещё не проанализированных): <span class="text-white font-bold">{len(new_tasks)}</span>
+                        <p class="text-sm text-ink-3">
+                            <span class="text-success font-bold">&checkmark;</span>
+                            Новых (ещё не проанализированных): <span class="text-ink font-bold">{len(new_tasks)}</span>
                         </p>
-                        <p class="text-sm text-gray-500">
+                        <p class="text-sm text-ink-3">
                             Уже проанализировано ранее: {len(tasks) - len(new_tasks)}
                         </p>
                     </div>
 
-                    <p class="text-xs text-gray-600 mb-3">По категориям: {cat_summary}</p>
+                    <p class="text-xs text-ink-3 mb-3">По категориям: {cat_summary}</p>
 
-                    <div class="flex items-center gap-2 text-sm text-gray-400">
-                        <svg class="animate-spin h-4 w-4 text-accent" viewBox="0 0 24 24">
+                    <div class="flex items-center gap-2 text-sm text-ink-3">
+                        <svg class="animate-spin h-4 w-4 text-accent-ink" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                         </svg>
@@ -199,7 +199,7 @@ async def generate_milestones(request: Request, month: str = None, stage: str = 
         # === STAGE: ANALYZE ===
         if not new_tasks:
             return HTMLResponse(
-                f'<div class="p-4 bg-blue-900/20 text-blue-400 rounded-lg">'
+                f'<div class="p-4 bg-work-soft text-work rounded-lg">'
                 f'Все {len(tasks)} задач за {month_label} уже проанализированы.'
                 f'</div>'
             )
@@ -237,7 +237,7 @@ async def generate_milestones(request: Request, month: str = None, stage: str = 
 
         if not impacts:
             return HTMLResponse(
-                f'<div class="p-4 bg-yellow-900/20 text-yellow-500 rounded-lg">'
+                f'<div class="p-4 bg-selection text-warning rounded-lg">'
                 f'AI проанализировал {len(new_tasks)} задач, но не нашёл значимых для карьерного капитала. '
                 f'Попробуйте другой месяц.'
                 f'</div>'
@@ -279,29 +279,29 @@ async def generate_milestones(request: Request, month: str = None, stage: str = 
     )
 
     return HTMLResponse(f"""
-        <div class="bg-green-900/20 border border-green-500/50 p-6 rounded-xl">
-            <p class="text-green-400 font-bold mb-3 text-lg">Карьерный капитал пополнен</p>
-            <p class="text-gray-300 text-sm mb-2">
-                Проанализировано <span class="text-white font-bold">{len(new_tasks)}</span> новых задач
+        <div class="bg-success-soft border border-success p-6 rounded-xl">
+            <p class="text-success font-bold mb-3 text-lg">Карьерный капитал пополнен</p>
+            <p class="text-ink-2 text-sm mb-2">
+                Проанализировано <span class="text-ink font-bold">{len(new_tasks)}</span> новых задач
                 из карьерных категорий за {month_label}.
             </p>
-            <p class="text-gray-300 text-sm mb-4">
-                Найдено достижений: <span class="text-accent font-bold">{saved_count}</span>.
-                Пропущено (уже были): <span class="text-gray-500">{len(tasks) - len(new_tasks)}</span>.
+            <p class="text-ink-2 text-sm mb-4">
+                Найдено достижений: <span class="text-accent-ink font-bold">{saved_count}</span>.
+                Пропущено (уже были): <span class="text-ink-3">{len(tasks) - len(new_tasks)}</span>.
             </p>
 
             <details class="mt-4">
-                <summary class="text-sm text-gray-400 cursor-pointer hover:text-gray-300">
+                <summary class="text-sm text-ink-3 cursor-pointer hover:text-ink-2">
                     Анализировать другой месяц
                 </summary>
                 <div class="mt-3 flex gap-2">
-                    <select id="career-month-select" class="bg-dark-700 border border-dark-500 rounded-lg px-3 py-1.5 text-white text-sm">
+                    <select id="career-month-select" class="bg-surface-2 border border-line rounded-lg px-3 py-1.5 text-ink text-sm">
                         {month_options}
                     </select>
                     <button onclick="document.getElementById('analyze-btn').setAttribute('hx-vals',
                         JSON.stringify({{month: document.getElementById('career-month-select').value}}));
                         htmx.trigger('#analyze-btn', 'click')"
-                            class="px-3 py-1.5 bg-dark-600 hover:bg-dark-500 text-gray-300 text-sm rounded-lg border border-dark-500 transition-all">
+                            class="px-3 py-1.5 bg-surface-2 hover:bg-line text-ink-2 text-sm rounded-lg border border-line transition-all">
                         Переанализировать
                     </button>
                 </div>
@@ -313,7 +313,7 @@ async def generate_milestones(request: Request, month: str = None, stage: str = 
                     class="hidden"></button>
 
             <button onclick="window.location.reload()"
-                    class="mt-4 px-4 py-2 bg-accent text-white rounded-lg font-bold shadow-lg">
+                    class="mt-4 px-4 py-2 bg-selection text-ink rounded-lg font-bold shadow-lg">
                 Обновить и посмотреть
             </button>
         </div>

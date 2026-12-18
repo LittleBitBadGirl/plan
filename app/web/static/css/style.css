@@ -6,8 +6,8 @@
     white-space: nowrap;
 }
 .deadline-active {
-    box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.22);
-    background-color: rgba(120, 53, 15, 0.07) !important;
+    box-shadow: inset 0 0 0 1px var(--accent);
+    background-color: var(--selection) !important;
 }
 
 /* Кнопки-иконки на дашборде */
@@ -23,22 +23,22 @@
     transition: color 0.15s ease, background-color 0.15s ease;
 }
 .icon-action:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--surface-2);
 }
-.icon-action--success { color: #78716c; }
-.icon-action--success:hover { color: #a8a29e; background: rgba(255, 255, 255, 0.06); }
-.icon-action--info { color: #78716c; }
-.icon-action--info:hover { color: #a8a29e; background: rgba(255, 255, 255, 0.06); }
-.icon-action--warn { color: #78716c; }
-.icon-action--warn:hover { color: #a8a29e; background: rgba(255, 255, 255, 0.06); }
-.icon-action--muted { color: #78716c; }
-.icon-action--muted:hover { color: #d6d3d1; background: rgba(255, 255, 255, 0.08); }
-.icon-action--danger { color: #78716c; }
-.icon-action--danger:hover { color: #a8a29e; background: rgba(239, 68, 68, 0.12); }
-.icon-action--today { color: #78716c; }
-.icon-action--today:hover { color: #a8a29e; background: rgba(255, 255, 255, 0.06); }
-.icon-action--purple { color: #78716c; }
-.icon-action--purple:hover { color: #a8a29e; background: rgba(255, 255, 255, 0.06); }
+.icon-action--success { color: var(--ink-3); }
+.icon-action--success:hover { color: var(--ink-3); background: var(--surface-2); }
+.icon-action--info { color: var(--ink-3); }
+.icon-action--info:hover { color: var(--ink-3); background: var(--surface-2); }
+.icon-action--warn { color: var(--ink-3); }
+.icon-action--warn:hover { color: var(--ink-3); background: var(--surface-2); }
+.icon-action--muted { color: var(--ink-3); }
+.icon-action--muted:hover { color: var(--ink-2); background: var(--surface-2); }
+.icon-action--danger { color: var(--ink-3); }
+.icon-action--danger:hover { color: var(--ink-3); background: var(--error-soft); }
+.icon-action--today { color: var(--ink-3); }
+.icon-action--today:hover { color: var(--ink-3); background: var(--surface-2); }
+.icon-action--purple { color: var(--ink-3); }
+.icon-action--purple:hover { color: var(--ink-3); background: var(--surface-2); }
 .icon-link {
     display: inline-flex;
     align-items: center;
@@ -47,10 +47,10 @@
     border-radius: 0.375rem;
     transition: color 0.15s ease, background-color 0.15s ease;
 }
-.icon-link--muted { color: #78716c; }
-.icon-link--muted:hover { color: #d6d3d1; background: rgba(255, 255, 255, 0.08); }
+.icon-link--muted { color: var(--ink-3); }
+.icon-link--muted:hover { color: var(--ink-2); background: var(--surface-2); }
 
-/* Дополнительные стили для тёмной темы */
+/* Дополнительные стили для светлой темы */
 
 /* Кастомный скроллбар */
 ::-webkit-scrollbar {
@@ -59,17 +59,17 @@
 }
 
 ::-webkit-scrollbar-track {
-    background: #1e1e27;
+    background: var(--surface);
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #454557;
+    background: var(--line);
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #5a5a6e;
+    background: var(--ink-3);
 }
 
 /* Анимации */
@@ -115,46 +115,46 @@
 }
 
 .task-item:hover {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--surface-2);
 }
 
 /* Статусы задач */
 .status-new {
-    background-color: rgba(180, 83, 9, 0.12);
-    color: #d97706;
+    background-color: var(--selection);
+    color: var(--accent-ink);
 }
 
 .status-in_progress {
-    background-color: rgba(217, 119, 6, 0.15);
-    color: #fcd34d;
+    background-color: var(--work-soft);
+    color: var(--work);
 }
 
 .status-completed {
-    background-color: rgba(16, 185, 129, 0.15);
-    color: #6ee7b7;
+    background-color: var(--success-soft);
+    color: var(--success);
 }
 
 .status-postponed {
-    background-color: rgba(139, 92, 246, 0.15);
-    color: #c4b5fd;
+    background-color: var(--personal-soft);
+    color: var(--personal);
 }
 
 /* Приоритеты */
 .priority-high {
-    border-left: 3px solid #ef4444;
+    border-left: 3px solid var(--error);
 }
 
 .priority-medium {
-    border-left: 3px solid #d97706;
+    border-left: 3px solid var(--accent);
 }
 
 .priority-low {
-    border-left: 3px solid #10b981;
+    border-left: 3px solid var(--success);
 }
 
 /* Модальные окна */
 .modal-backdrop {
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: var(--scrim);
     backdrop-filter: blur(4px);
 }
 
@@ -172,7 +172,7 @@ input[type="date"]:focus,
 input[type="time"]:focus,
 textarea:focus,
 select:focus {
-    box-shadow: 0 0 0 2px rgba(180, 83, 9, 0.25);
+    box-shadow: 0 0 0 2px var(--accent);
 }
 
 /* Кнопки */
@@ -191,7 +191,7 @@ select:focus {
 
 .card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 8px 25px var(--shadow);
 }
 
 /* Таблицы */
@@ -200,19 +200,19 @@ select:focus {
 }
 
 .table-row:hover {
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: var(--surface-2);
 }
 
 /* Предупреждения AI */
 .ai-warning {
-    border: 1px solid rgba(217, 119, 6, 0.25);
-    background: rgba(217, 119, 6, 0.06);
+    border: 1px solid var(--accent);
+    background: var(--selection);
 }
 
 /* Уведомления об успехе */
 .success-message {
-    border: 1px solid rgba(16, 185, 129, 0.25);
-    background: rgba(16, 185, 129, 0.06);
+    border: 1px solid var(--success);
+    background: var(--success-soft);
 }
 
 /* Календарь */
@@ -222,12 +222,12 @@ select:focus {
 }
 
 .calendar-day:hover {
-    background-color: rgba(255, 255, 255, 0.03);
+    background-color: var(--surface-2);
 }
 
 .calendar-day.today {
-    background-color: rgba(180, 83, 9, 0.08);
-    border: 1px solid rgba(180, 83, 9, 0.25);
+    background-color: var(--selection);
+    border: 1px solid var(--accent);
 }
 
 /* Пагинация */
@@ -236,12 +236,12 @@ select:focus {
 }
 
 .pagination-btn:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: var(--surface-2);
 }
 
 .pagination-btn.active {
-    background-color: #b45309;
-    color: white;
+    background-color: var(--selection);
+    color: var(--ink);
 }
 
 /* Бэклог — удобные тапы на телефоне */
@@ -271,12 +271,12 @@ select:focus {
     gap: 0.5rem;
     padding: 0.6rem 0.85rem;
     border-radius: 0.6rem;
-    border: 1px solid #2a2a36;
-    background: #14141b;
-    color: #d6d3d1;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
     font-size: 0.82rem;
     line-height: 1.3;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 6px 20px var(--shadow);
 }
 
 .offline-bar[hidden] {
@@ -284,12 +284,12 @@ select:focus {
 }
 
 .offline-bar--offline {
-    border-color: rgba(217, 119, 6, 0.45);
+    border-color: var(--accent);
 }
 
 /* Есть неразобранные конфликты — плашка заметнее. */
 .offline-bar--alert {
-    border-color: rgba(196, 130, 107, 0.75);
+    border-color: var(--error);
 }
 
 .offline-bar__text {
@@ -301,16 +301,16 @@ select:focus {
     flex-shrink: 0;
     padding: 0.3rem 0.6rem;
     border-radius: 0.4rem;
-    border: 1px solid #2a2a36;
-    background: #1c1c26;
-    color: #d6d3d1;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
     font-size: 0.78rem;
     cursor: pointer;
 }
 
 .offline-bar__btn:hover {
-    background: #23232f;
-    color: #fff;
+    background: var(--surface-2);
+    color: var(--ink);
 }
 
 /* PWA: задача, ждущая отправки на сервер */
@@ -320,31 +320,31 @@ select:focus {
     gap: 0.5rem;
     padding: 0.5rem 0.65rem;
     margin-bottom: 0.4rem;
-    border: 1px dashed rgba(217, 119, 6, 0.45);
+    border: 1px dashed var(--accent);
     border-radius: 0.5rem;
-    background: rgba(120, 53, 15, 0.08);
+    background: var(--selection);
     font-size: 0.85rem;
 }
 
 .offline-draft__title {
     flex: 1;
     min-width: 0;
-    color: #d6d3d1;
+    color: var(--ink-2);
     overflow-wrap: anywhere;
 }
 
 .offline-draft__badge {
     flex-shrink: 0;
-    font-size: 0.7rem;
-    color: #d97706;
+    font-size: 12px;
+    color: var(--accent-ink);
 }
 
 /* Пометка на задаче, чья правка ещё не ушла на сервер */
 .offline-pending {
     margin-left: 0.4rem;
-    font-size: 0.65rem;
-    color: #d97706;
-    border: 1px dashed rgba(217, 119, 6, 0.5);
+    font-size: 12px;
+    color: var(--accent-ink);
+    border: 1px dashed var(--accent);
     border-radius: 0.35rem;
     padding: 0 0.3rem;
     white-space: nowrap;
@@ -353,9 +353,9 @@ select:focus {
 /* Заглушка вместо HTMX-фрагмента, который не сохранён на устройстве */
 .offline-fragment {
     padding: 0.6rem 0.75rem;
-    border: 1px dashed #2a2a36;
+    border: 1px dashed var(--line);
     border-radius: 0.5rem;
-    color: #78716c;
+    color: var(--ink-3);
     font-size: 0.82rem;
 }
 
@@ -369,16 +369,16 @@ select:focus {
     justify-content: center;
     padding: 1.5rem 1rem;
     overflow-y: auto;
-    background: rgba(6, 6, 9, 0.72);
+    background: var(--scrim);
 }
 
 .offline-modal__box {
     width: 100%;
     max-width: 34rem;
-    border: 1px solid #2a2a36;
+    border: 1px solid var(--line);
     border-radius: 0.75rem;
-    background: #14141b;
-    color: #d6d3d1;
+    background: var(--surface);
+    color: var(--ink-2);
     padding: 1rem;
 }
 
@@ -392,13 +392,13 @@ select:focus {
 
 .offline-modal__hint {
     margin: 0 0 0.9rem;
-    color: #78716c;
+    color: var(--ink-3);
     font-size: 0.8rem;
     line-height: 1.45;
 }
 
 .offline-modal__row {
-    border-top: 1px solid #1e1e27;
+    border-top: 1px solid var(--line);
     padding: 0.7rem 0;
 }
 
@@ -414,17 +414,17 @@ select:focus {
     width: 100%;
     margin-bottom: 0.35rem;
     padding: 0.45rem 0.6rem;
-    border: 1px solid #2a2a36;
+    border: 1px solid var(--line);
     border-radius: 0.45rem;
-    background: #1c1c26;
-    color: #d6d3d1;
+    background: var(--surface);
+    color: var(--ink-2);
     text-align: left;
     cursor: pointer;
 }
 
 .offline-modal__choice:hover {
-    background: #23232f;
-    color: #fff;
+    background: var(--surface-2);
+    color: var(--ink);
 }
 
 .offline-modal__value {
@@ -435,6 +435,6 @@ select:focus {
 
 .offline-modal__label {
     flex-shrink: 0;
-    font-size: 0.72rem;
-    color: #d97706;
+    font-size: 12px;
+    color: var(--accent-ink);
 }

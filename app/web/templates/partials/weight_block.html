@@ -3,7 +3,7 @@
        «место для веса» на дашборде — компактный блок, без отдельной страницы. #}
     <style>
         .wgt {
-            background: #1e1e27;
+            background: var(--surface);
             border: 1px solid var(--line);
             border-radius: 14px;
             padding: 14px 16px 12px;
@@ -16,14 +16,14 @@
             margin-bottom: 10px;
         }
         .wgt__label {
-            font-size: 10px;
+            font-size: 12px;
             letter-spacing: .12em;
             text-transform: uppercase;
-            color: var(--fg-3);
+            color: var(--ink-3);
         }
         .wgt__date {
-            font-size: 10px;
-            color: var(--fg-3);
+            font-size: 12px;
+            color: var(--ink-3);
             font-variant-numeric: tabular-nums;
         }
         .wgt__row {
@@ -36,18 +36,18 @@
             font-size: 30px;
             font-weight: 700;
             line-height: 1;
-            color: #fff;
+            color: var(--ink);
             font-variant-numeric: tabular-nums;
             letter-spacing: -.02em;
         }
         .wgt__unit {
             font-size: 12px;
-            color: var(--fg-3);
+            color: var(--ink-3);
         }
         .wgt__delta {
             margin-left: auto;
-            font-size: 11px;
-            color: var(--fg-2);
+            font-size: 12px;
+            color: var(--ink-2);
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
         }
@@ -61,7 +61,7 @@
         .wgt__spark i {
             flex: 1;
             min-width: 3px;
-            background: rgba(255, 255, 255, .13);
+            background: var(--chart-sky);
             border-radius: 2px 2px 0 0;
         }
         .wgt__spark i.is-last {
@@ -75,28 +75,28 @@
         .wgt__input {
             flex: 1;
             min-width: 0;
-            background: #16161d;
+            background: var(--surface);
             border: 1px solid var(--line);
             border-radius: 8px;
             padding: 6px 9px;
             font-size: 13px;
-            color: #fff;
+            color: var(--ink);
             font-variant-numeric: tabular-nums;
         }
-        .wgt__input::placeholder { color: var(--fg-3); }
-        .wgt__input:focus { outline: none; border-color: var(--accent); }
+        .wgt__input::placeholder { color: var(--ink-3); }
+        .wgt__input:focus { outline: none; border-color: var(--accent-ink); }
         .wgt__btn {
             background: transparent;
             border: 1px solid var(--line);
             border-radius: 8px;
             padding: 6px 10px;
-            font-size: 11px;
-            color: var(--fg-2);
+            font-size: 12px;
+            color: var(--ink-2);
         }
-        .wgt__btn:hover { color: #fff; border-color: var(--accent); }
+        .wgt__btn:hover { color: var(--ink); border-color: var(--accent-ink); }
         .wgt__none {
             font-size: 12px;
-            color: var(--fg-3);
+            color: var(--ink-3);
             margin: 0 0 10px;
         }
     </style>

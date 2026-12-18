@@ -13,23 +13,23 @@
    она не набирает (на экране сразу весь личный бэклог), поэтому вместо «взято
    N из 5» и прогресса дня — одна честная цифра «закрыто сегодня». #}
 <div id="day-pool-block"{% if oob %} hx-swap-oob="true"{% endif %}
-     class="bg-dark-800 rounded-xl border border-dark-600 shadow-lg mb-4 {% if pool.compact %}px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2{% else %}p-4{% endif %}">
+     class="bg-surface rounded-xl border border-line shadow-lg mb-4 {% if pool.compact %}px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2{% else %}p-4{% endif %}">
 {% if pool.compact %}
     {# Узкая строка вместо пустого щита с одной цифрой: подпись, прогресс
        точками и подсказка справа — так блок заполнен по всей ширине. #}
-    <span class="text-[11px] uppercase tracking-wider text-gray-500 font-bold shrink-0">{% if pool.weekend %}Выходной{% else %}Ритуал дня{% endif %}</span>
+    <span class="text-xs uppercase tracking-wider text-ink-3 font-bold shrink-0">{% if pool.weekend %}Выходной{% else %}Ритуал дня{% endif %}</span>
     {% if pool.weekend %}
-    <span class="text-sm font-bold text-white tabular-nums shrink-0">закрыто {{ pool.closed_today }}</span>
+    <span class="text-sm font-bold text-ink tabular-nums shrink-0">закрыто {{ pool.closed_today }}</span>
     {% else %}
-    <span class="text-sm font-bold text-white tabular-nums shrink-0">взято {{ pool.taken }}{% if pool.taken < pool.min_day_tasks %} из {{ pool.min_day_tasks }}{% endif %}</span>
+    <span class="text-sm font-bold text-ink tabular-nums shrink-0">взято {{ pool.taken }}{% if pool.taken < pool.min_day_tasks %} из {{ pool.min_day_tasks }}{% endif %}</span>
     {# Полоса прогресса тянется на всю оставшуюся ширину: блок заполнен, а не
        «два куска по краям и пустота посередине». #}
-    <span style="flex:1 1 8rem;min-width:6rem;height:6px;border-radius:9999px;background:#141821;border:1px solid #3a4150;overflow:hidden;display:block"
+    <span style="flex:1 1 8rem;min-width:6rem;height:6px;border-radius:9999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;display:block"
           role="progressbar" aria-valuenow="{{ pool.taken }}" aria-valuemin="0" aria-valuemax="{{ pool.min_day_tasks }}">
-        <span style="display:block;height:100%;width:{{ [100, (pool.taken * 100 // pool.min_day_tasks)]|min }}%;background:#c2570a"></span>
+        <span style="display:block;height:100%;width:{{ [100, (pool.taken * 100 // pool.min_day_tasks)]|min }}%;background:var(--accent)"></span>
     </span>
     {% endif %}
-    <span class="ml-auto text-xs {{ 'text-yellow-300' if pool.show_ritual and not pool.weekend else 'text-gray-500' }}">
+    <span class="ml-auto text-xs {{ 'text-warning' if pool.show_ritual and not pool.weekend else 'text-ink-3' }}">
         {%- if pool.weekend -%}Выходной: ритуала нет, работа спрятана
         {%- elif pool.taken == 0 -%}Возьми из бэклога то, что успеешь сделать сегодня
         {%- elif pool.show_ritual -%}Возьми ещё {{ pool.left_to_pick }}
@@ -38,31 +38,31 @@
     </span>
 {% else %}
     <div class="flex items-center justify-between gap-3" style="flex-wrap:wrap">
-        <div class="flex items-center gap-4 min-w-0">
+        <div class="day-counts flex items-center gap-4 min-w-0">
             {% if not pool.compact %}
             <div class="shrink-0">
-                <div class="text-2xl font-bold text-white tabular-nums leading-none">{{ pool.backlog_count }}</div>
-                <div class="text-[11px] uppercase tracking-wider text-gray-500 font-bold mt-1">в бэклоге</div>
+                <div class="text-2xl font-bold text-ink tabular-nums leading-none">{{ pool.backlog_count }}</div>
+                <div class="text-xs uppercase tracking-wider text-ink-3 font-bold mt-1">в бэклоге</div>
             </div>
-            <span class="shrink-0" style="width:1px;height:32px;background:#2a2f3a"></span>
+            <span class="shrink-0" style="width:1px;height:32px;background:var(--line)"></span>
             {% endif %}
             <div class="shrink-0">
                 {% if pool.weekend %}
                 {# Выходной: «на день из 5» тут не про этот день — показываем, сколько закрыто. #}
-                <div class="text-2xl font-bold text-amber-500 tabular-nums leading-none">{{ pool.closed_today }}</div>
-                <div class="text-[11px] uppercase tracking-wider text-gray-500 font-bold mt-1">закрыто сегодня</div>
+                <div class="text-2xl font-bold text-warning tabular-nums leading-none">{{ pool.closed_today }}</div>
+                <div class="text-xs uppercase tracking-wider text-ink-3 font-bold mt-1">закрыто сегодня</div>
                 {% else %}
-                <div class="text-2xl font-bold tabular-nums leading-none {{ 'text-accent' if pool.show_ritual else 'text-white' }}">{{ pool.taken }}</div>
-                <div class="text-[11px] uppercase tracking-wider text-gray-500 font-bold mt-1">
+                <div class="text-2xl font-bold tabular-nums leading-none {{ 'text-accent-ink' if pool.show_ritual else 'text-ink' }}">{{ pool.taken }}</div>
+                <div class="text-xs uppercase tracking-wider text-ink-3 font-bold mt-1">
                     {%- if pool.taken < pool.min_day_tasks %}на день из {{ pool.min_day_tasks }}{% else %}на день{% endif -%}
                 </div>
                 {% endif %}
             </div>
             {% if not pool.compact %}
-            <span class="shrink-0" style="width:1px;height:32px;background:#2a2f3a"></span>
+            <span class="shrink-0" style="width:1px;height:32px;background:var(--line)"></span>
             <div class="shrink-0">
-                <div class="text-2xl font-bold text-stone-300 tabular-nums leading-none">{{ pool.recurring_count }}</div>
-                <div class="text-[11px] uppercase tracking-wider text-gray-500 font-bold mt-1">регулярных</div>
+                <div class="text-2xl font-bold text-ink-2 tabular-nums leading-none">{{ pool.recurring_count }}</div>
+                <div class="text-xs uppercase tracking-wider text-ink-3 font-bold mt-1">регулярных</div>
             </div>
             {% endif %}
         </div>
@@ -72,29 +72,29 @@
            нет: прогресс считается по взятым на день задачам, а там их не
            набирают — полоса показывала «2 из 4» после девяти закрытых задач. #}
         <span class="day-progress">
-            <span class="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Прогресс</span>
+            <span class="text-xs font-bold text-ink-3 uppercase tracking-widest">Прогресс</span>
             <span class="day-progress__track">
-                <span id="today-progress-bar" class="bg-amber-600 h-full block transition-all duration-500"
+                <span id="today-progress-bar" class="bg-progress h-full block transition-all duration-500"
                       style="width: {{ ([pool.progress_done / pool.progress_total * 100, 100] | min | round | int) if pool.progress_total else 0 }}%"></span>
             </span>
-            <span id="today-stats-counter" class="font-bold text-sm text-amber-600 tabular-nums">{{ pool.progress_done }}/{{ pool.progress_total }}</span>
+            <span id="today-stats-counter" class="font-bold text-sm text-warning tabular-nums">{{ pool.progress_done }}/{{ pool.progress_total }}</span>
         </span>
 
         <a href="/backlog"
-           class="cta-square shrink-0 bg-accent hover:bg-accent-hover text-white rounded-xl font-bold text-sm transition-all">Бэклог</a>
+           class="cta-square shrink-0 bg-selection hover:bg-selection text-ink rounded-xl font-bold text-sm transition-all">Бэклог</a>
         {% endif %}
     </div>
 
     {% if pool.show_ritual %}
-    <div class="mt-3 rounded-lg bg-yellow-900/30 border border-yellow-700 p-3">
+    <div class="mt-3 rounded-lg bg-selection border border-warning p-3">
         <div class="flex items-center justify-between gap-3">
-            <p class="text-yellow-300 text-sm min-w-0">
+            <p class="text-warning text-sm min-w-0">
                 На день взято {{ pool.taken }} из {{ pool.min_day_tasks }}.
                 {% if pool.taken == 0 %}Возьми из бэклога то, что успеешь сделать сегодня.{% else %}Возьми ещё {{ pool.left_to_pick }}.{% endif %}
             </p>
             <div class="hidden sm:flex items-center gap-1 shrink-0">
                 {% for i in range(pool.min_day_tasks) %}
-                <span class="rounded-full {{ 'bg-accent' if i < pool.taken else 'bg-dark-900 border border-dark-600' }}"
+                <span class="rounded-full {{ 'bg-selection' if i < pool.taken else 'bg-surface border border-line' }}"
                       style="width:10px;height:10px;display:inline-block"></span>
                 {% endfor %}
             </div>
@@ -103,8 +103,8 @@
     {% endif %}
 
     {% if pool.weekend %}
-    <div class="mt-3 rounded-lg bg-dark-900 border border-dark-600 p-3">
-        <p class="text-gray-400 text-sm">
+    <div class="mt-3 rounded-lg bg-surface border border-line p-3">
+        <p class="text-ink-3 text-sm">
             Выходной. Ритуала нет: на экране весь личный бэклог,
             рабочие задачи спрятаны.
         </p>

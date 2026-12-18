@@ -23,29 +23,29 @@
         host.style.cssText = 'position:fixed;inset:0;z-index:95;display:flex;align-items:flex-start;justify-content:center;';
 
         var scrim = document.createElement('div');
-        scrim.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,.72)';
+        scrim.style.cssText = 'position:absolute;inset:0;background:var(--scrim)';
         scrim.addEventListener('click', close);
 
         var panel = document.createElement('div');
         panel.style.cssText = [
             'position:relative', 'margin-top:10vh', 'width:min(460px,calc(100% - 2rem))',
-            'background:#1e1e27', 'border:1px solid rgba(54,54,69,.9)', 'border-radius:14px',
-            'box-shadow:0 24px 64px rgba(0,0,0,.55)', 'padding:16px', 'font-family:inherit'
+            'background:var(--surface)', 'border:1px solid var(--line)', 'border-radius:14px',
+            'box-shadow:0 24px 64px var(--shadow)', 'padding:16px', 'font-family:inherit'
         ].join(';');
 
         panel.innerHTML =
-            '<div data-role="title" style="font-size:13px;font-weight:600;color:#f3f4f6;margin:0 0 4px"></div>' +
-            '<div data-role="usage" style="font-size:11px;color:#9ca3af;margin:0 0 12px"></div>' +
-            '<label for="catdel-target" style="display:block;font-size:11px;color:#8b8fa3;margin:0 0 4px">Куда перенести</label>' +
-            '<select id="catdel-target" data-role="select" style="width:100%;font-size:11px;color:#e5e7eb;background:#16161d;' +
-            'border:1px solid rgba(54,54,69,.9);border-radius:8px;padding:7px 8px;margin:0 0 14px"></select>' +
+            '<div data-role="title" style="font-size:13px;font-weight:600;color:var(--ink);margin:0 0 4px"></div>' +
+            '<div data-role="usage" style="font-size:12px;color:var(--ink-3);margin:0 0 12px"></div>' +
+            '<label for="catdel-target" style="display:block;font-size:12px;color:var(--ink-3);margin:0 0 4px">Куда перенести</label>' +
+            '<select id="catdel-target" data-role="select" style="width:100%;font-size:12px;color:var(--ink);background:var(--surface);' +
+            'border:1px solid var(--line);border-radius:8px;padding:7px 8px;margin:0 0 14px"></select>' +
             '<div style="display:flex;gap:8px;justify-content:flex-end">' +
-            '<button type="button" data-role="cancel" style="font-size:11px;color:#9ca3af;background:transparent;' +
-            'border:1px solid rgba(54,54,69,.9);border-radius:8px;padding:6px 12px;cursor:pointer">Отмена</button>' +
-            '<button type="button" data-role="ok" style="font-size:11px;color:#fff;background:#b45309;border:0;' +
+            '<button type="button" data-role="cancel" style="font-size:12px;color:var(--ink-3);background:transparent;' +
+            'border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer">Отмена</button>' +
+            '<button type="button" data-role="ok" style="font-size:12px;color:var(--ink);background:var(--selection);border:0;' +
             'border-radius:8px;padding:6px 12px;cursor:pointer">Перенести и удалить</button>' +
             '</div>' +
-            '<div data-role="error" role="alert" aria-live="polite" style="font-size:11px;color:#f87171;margin-top:10px"></div>';
+            '<div data-role="error" role="alert" aria-live="polite" style="font-size:12px;color:var(--error);margin-top:10px"></div>';
 
         host.appendChild(scrim);
         host.appendChild(panel);

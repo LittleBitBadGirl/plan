@@ -8,16 +8,16 @@
     <div class="mb-5 sm:mb-8">
         {# Ссылки «назад» и «отмена» ведут туда, откуда открыли форму: из бэклога
            (даже с фильтром) — обратно в бэклог, а не на дашборд. #}
-        <a href="{{ next_url|default('/') }}" class="inline-flex items-center min-h-[44px] text-sm text-gray-400 hover:text-white transition-colors -ml-1 px-1">
+        <a href="{{ next_url|default('/') }}" class="inline-flex items-center min-h-[44px] text-sm text-ink-3 hover:text-ink transition-colors -ml-1 px-1">
             {% if next_url|default('/') == '/' %}← Назад к дашборду{% else %}← Назад{% endif %}
         </a>
-        <h1 class="text-2xl sm:text-3xl font-bold text-white mt-1 sm:mt-4">
+        <h1 class="text-2xl sm:text-3xl font-bold text-ink mt-1 sm:mt-4">
             {% if task %}Редактирование задачи{% else %}Новая задача{% endif %}
         </h1>
     </div>
 
     <!-- Form -->
-    <div class="bg-dark-800 rounded-xl border border-dark-600 shadow-2xl">
+    <div class="bg-surface rounded-xl border border-line shadow-2xl">
         {% if task %}
         <form method="post" action="/tasks/web/{{ task.id }}/edit" data-no-date-auto-submit class="space-y-4 sm:space-y-6 p-4 sm:p-6 lg:p-8">
             <input type="hidden" name="next" value="{{ next_url|default('/') }}">
@@ -26,13 +26,13 @@
         {% endif %}
             <!-- Title -->
             <div>
-                <label for="title" class="block text-sm font-medium text-gray-300 mb-2">
+                <label for="title" class="block text-sm font-medium text-ink-2 mb-2">
                     Название задачи *
                 </label>
                 <input type="text" id="title" name="title" required
                        value="{{ task.title if task else '' }}"
-                       class="w-full px-4 py-3 bg-dark-700 border border-dark-500 rounded-lg text-white text-base
-                              placeholder-gray-500 focus:outline-none focus:border-accent"
+                       class="w-full px-4 py-3 bg-surface-2 border border-line rounded-lg text-ink text-base
+                              placeholder-ink-3 focus:outline-none focus:border-accent"
                        placeholder="Например: Позвонить клиенту">
             </div>
 
@@ -40,14 +40,14 @@
                  Поле убирали из формы, и описание можно было только читать
                  обрезанной строкой в списке — править руками было нечем. -->
             <div>
-                <label for="description" class="block text-sm font-medium text-gray-300 mb-2">
+                <label for="description" class="block text-sm font-medium text-ink-2 mb-2">
                     Описание
                 </label>
                 <textarea id="description" name="description" rows="4"
-                          class="w-full px-4 py-3 bg-dark-700 border border-dark-500 rounded-lg text-white text-base
-                                 placeholder-gray-500 focus:outline-none focus:border-accent"
+                          class="w-full px-4 py-3 bg-surface-2 border border-line rounded-lg text-ink text-base
+                                 placeholder-ink-3 focus:outline-none focus:border-accent"
                           placeholder="Контекст, ссылки на артефакты, что учесть">{{ task.description if task and task.description else '' }}</textarea>
-                <p class="text-[11px] text-gray-500 mt-1.5">Ссылки можно вставлять как есть — в списках они станут кликабельными.</p>
+                <p class="text-xs text-ink-3 mt-1.5">Ссылки можно вставлять как есть — в списках они станут кликабельными.</p>
             </div>
 
             <!-- Category & Due Date -->
@@ -55,20 +55,20 @@
                 <!-- Категория с inline-созданием -->
                 <div x-data="{ showCreate: false, newName: '', newParent: '' }">
                     <div class="flex items-center justify-between gap-2 mb-2">
-                        <label for="category_id" class="block text-sm font-medium text-gray-300">
+                        <label for="category_id" class="block text-sm font-medium text-ink-2">
                             Категория
                         </label>
                         <button type="button"
                                 @click="showCreate = !showCreate"
-                                class="shrink-0 text-xs text-accent hover:text-blue-400 transition-colors flex items-center gap-1 min-h-[44px] sm:min-h-0 px-1">
-                            <span x-text="showCreate ? '✕ Отмена' : '➕ Новая'"></span>
+                                class="shrink-0 text-xs text-accent-ink hover:text-work transition-colors flex items-center gap-1 min-h-[44px] sm:min-h-0 px-1">
+                            <span x-text="showCreate ? '✕ Отмена' : '+ Новая'"></span>
                         </button>
                     </div>
 
                     <!-- Выбор существующей -->
                     <select id="category_id" name="category_id"
                             x-show="!showCreate"
-                            class="w-full px-4 py-3 bg-dark-700 border border-dark-500 rounded-lg text-white text-base
+                            class="w-full px-4 py-3 bg-surface-2 border border-line rounded-lg text-ink text-base
                                    focus:outline-none focus:border-accent appearance-none">
                         <option value="">Без категории</option>
                         {% for cat in categories %}
@@ -90,11 +90,11 @@
                     <div x-show="showCreate" x-cloak class="space-y-2">
                         <input type="text" x-model="newName"
                                placeholder="Название новой категории"
-                               class="w-full px-3 py-3 sm:py-2.5 bg-dark-700 border border-accent/60 rounded-lg text-white text-base
-                                      placeholder-gray-500 focus:outline-none focus:border-accent sm:text-sm">
+                               class="w-full px-3 py-3 sm:py-2.5 bg-surface-2 border border-accent rounded-lg text-ink text-base
+                                      placeholder-ink-3 focus:outline-none focus:border-accent sm:text-sm">
 
                         <select x-model="newParent"
-                                class="w-full px-3 py-3 sm:py-2 bg-dark-700 border border-dark-500 rounded-lg text-white text-base sm:text-sm
+                                class="w-full px-3 py-3 sm:py-2 bg-surface-2 border border-line rounded-lg text-ink text-base sm:text-sm
                                        focus:outline-none focus:border-accent appearance-none">
                             <option value="">Родительская группа (необязательно)</option>
                             {% for cat in categories %}
@@ -120,7 +120,7 @@
                                         newParent = '';
                                     });
                                 "
-                                class="w-full py-3 sm:py-2 bg-accent hover:bg-blue-600 active:scale-[0.98] text-white font-medium rounded-lg text-base sm:text-sm transition-all">
+                                class="w-full py-3 sm:py-2 bg-selection hover:bg-selection active:scale-[0.98] text-ink font-medium rounded-lg text-base sm:text-sm transition-all">
                             Создать и выбрать
                         </button>
                     </div>
@@ -128,11 +128,11 @@
 
                 <!-- Size -->
                 <div>
-                    <label for="size" class="block text-sm font-medium text-gray-300 mb-2">
+                    <label for="size" class="block text-sm font-medium text-ink-2 mb-2">
                         Размер задачи
                     </label>
                     <select id="size" name="size"
-                            class="w-full px-4 py-3 bg-dark-700 border border-dark-500 rounded-lg text-white text-base
+                            class="w-full px-4 py-3 bg-surface-2 border border-line rounded-lg text-ink text-base
                                    focus:outline-none focus:border-accent appearance-none min-h-[48px]">
                         <option value="" {% if not task or not task.size %}selected{% endif %}>Обычная</option>
                         <option value="L" {% if task and task.size == 'L' %}selected{% endif %}>L — Крупная</option>
@@ -145,7 +145,7 @@
                  нет: день набирается ритуалом из бэклога, а не полем ввода.
                  Поле due_date в базе не тронуто — на нём регулярные задачи. -->
             <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">
+                <label class="block text-sm font-medium text-ink-2 mb-2">
                     Куда задачу
                 </label>
                 {% set _on_today = task and task.planned_for == today %}
@@ -153,29 +153,29 @@
                     <label class="cursor-pointer">
                         <input type="radio" name="where" value="today" class="peer sr-only"
                                {% if _on_today %}checked{% endif %}>
-                        <span class="block text-center px-4 py-3 rounded-lg border border-dark-500 bg-dark-700 text-gray-300 font-medium text-sm transition-colors peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-white">
+                        <span class="block text-center px-4 py-3 rounded-lg border border-line bg-surface-2 text-ink-2 font-medium text-sm transition-colors peer-checked:border-accent peer-checked:bg-selection peer-checked:text-ink">
                             Сегодня
                         </span>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="where" value="backlog" class="peer sr-only"
                                {% if not _on_today %}checked{% endif %}>
-                        <span class="block text-center px-4 py-3 rounded-lg border border-dark-500 bg-dark-700 text-gray-300 font-medium text-sm transition-colors peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:text-white">
+                        <span class="block text-center px-4 py-3 rounded-lg border border-line bg-surface-2 text-ink-2 font-medium text-sm transition-colors peer-checked:border-accent peer-checked:bg-selection peer-checked:text-ink">
                             В бэклог
                         </span>
                     </label>
                 </div>
-                <p class="text-[11px] text-gray-500 mt-1.5">«Сегодня» — задача сразу в дне. «В бэклог» — ждёт, пока её возьмут руками.</p>
+                <p class="text-xs text-ink-3 mt-1.5">«Сегодня» — задача сразу в дне. «В бэклог» — ждёт, пока её возьмут руками.</p>
             </div>
 
             <!-- Footer -->
-            <div class="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center pt-4 border-t border-dark-600">
+            <div class="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center pt-4 border-t border-line">
                 <button type="submit"
-                        class="w-full sm:w-auto px-6 py-3.5 sm:px-8 sm:py-3 bg-accent hover:bg-blue-600 active:scale-[0.98] text-white font-bold rounded-xl sm:rounded-lg transition-all shadow-lg hover:shadow-accent/20 text-base sm:text-sm order-1 sm:order-none">
+                        class="w-full sm:w-auto px-6 py-3.5 sm:px-8 sm:py-3 bg-selection hover:bg-selection active:scale-[0.98] text-ink font-bold rounded-xl sm:rounded-lg transition-all shadow-lg hover:shadow-accent/20 text-base sm:text-sm order-1 sm:order-none">
                     {% if task %}Сохранить изменения{% else %}Создать задачу{% endif %}
                 </button>
                 <a href="{{ next_url|default('/') }}"
-                   class="w-full sm:w-auto px-6 py-3.5 sm:px-8 sm:py-3 bg-dark-600 hover:bg-dark-500 active:scale-[0.98] text-gray-300 font-medium rounded-xl sm:rounded-lg transition-colors text-center text-base sm:text-sm order-2 sm:order-none">
+                   class="w-full sm:w-auto px-6 py-3.5 sm:px-8 sm:py-3 bg-surface-2 hover:bg-line active:scale-[0.98] text-ink-2 font-medium rounded-xl sm:rounded-lg transition-colors text-center text-base sm:text-sm order-2 sm:order-none">
                     Отмена
                 </a>
             </div>

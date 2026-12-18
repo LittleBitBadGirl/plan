@@ -122,7 +122,7 @@ async def test_portfolio_page_ssr(client, portfolio_api_db):
     assert response.status_code == 200
     assert "Портфель" in response.text
     assert "Подушка" in response.text
-    assert "bg-yellow-600/20" in response.text
+    assert 'bg-selection border-warning text-warning' in response.text.split('id="portfolioTabs"')[1].split('</nav>')[0]
 
 
 @pytest.mark.asyncio

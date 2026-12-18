@@ -9,39 +9,39 @@
 <style>
     .cap-wrap { max-width: 1180px; margin: 0 auto; }
     .cap-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; margin-bottom: 6px; }
-    .cap-head h1 { font-size: 26px; margin: 0; color: #f3f4f6; }
-    .cap-head .cap-period { font-size: 14px; color: #ff9a4d; }
-    .cap-lead { color: #9aa3b2; font-size: 13px; margin: 0 0 20px; max-width: 900px; }
-    .cap-lead b { color: #e8eaf0; }
-    .cap-panel { background: #14181f; border: 1px solid #232833; border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; }
+    .cap-head h1 { font-size: 26px; margin: 0; color: var(--ink); }
+    .cap-head .cap-period { font-size: 14px; color: var(--accent-ink); }
+    .cap-lead { color: var(--ink-3); font-size: 15px; margin: 0 0 20px; max-width: 900px; }
+    .cap-lead b { color: var(--ink); }
+    .cap-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px; }
     .cap-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
     .cap-row:last-child { margin-bottom: 0; }
-    .cap-lbl { flex: 0 0 15rem; font-size: 12.5px; color: #b9c0cd; }
-    .cap-lbl i { color: #6d7686; font-style: normal; font-size: 11.5px; }
-    .cap-track { flex: 0 1 40rem; height: 12px; background: #1e232c; border-radius: 6px; overflow: hidden; }
-    .cap-fill { display: block; height: 100%; background: #ff7a1a; border-radius: 6px; }
-    .cap-fill--muted { background: #6b7280; }
-    .cap-num { font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #98a0b0; min-width: 2.2rem; }
-    .cap-card { background: #14181f; border: 1px solid #232833; border-radius: 14px; padding: 15px 18px; margin-bottom: 10px; }
-    .cap-card--muted { background: #12151b; border-color: #282d36; }
-    .cap-card--warn { background: #1a1710; border-color: #4a3c17; }
+    .cap-lbl { flex: 0 0 15rem; font-size: 12.5px; color: var(--ink-2); }
+    .cap-lbl i { color: var(--ink-3); font-style: normal; font-size: 12px; }
+    .cap-track { flex: 0 1 40rem; height: 12px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+    .cap-fill { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+    .cap-fill--muted { background: var(--chart-sky); }
+    .cap-num { font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-3); min-width: 2.2rem; }
+    .cap-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 15px 18px; margin-bottom: 10px; }
+    .cap-card--muted { background: var(--surface-2); border-color: var(--line); }
+    .cap-card--warn { background: var(--selection); border-color: var(--line); }
     .cap-card__head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-    .cap-card__head h2 { font-size: 16px; margin: 0; color: #f3f4f6; }
-    .cap-card__head .cap-count { color: #ff9a4d; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .cap-card--muted .cap-card__head .cap-count { color: #8b93a1; }
-    .cap-badge { margin-left: auto; font-size: 11.5px; color: #e3b341; border: 1px solid #4a3c17; background: #241f10; border-radius: 999px; padding: 2px 9px; }
+    .cap-card__head h2 { font-size: 16px; margin: 0; color: var(--ink); }
+    .cap-card__head .cap-count { color: var(--accent-ink); font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .cap-card--muted .cap-card__head .cap-count { color: var(--ink-3); }
+    .cap-badge { margin-left: auto; font-size: 12px; color: var(--accent-ink); border: 1px solid var(--line); background: var(--selection); border-radius: 999px; padding: 2px 9px; }
     .cap-lines { margin: 0; padding: 0 0 0 16px; }
-    .cap-lines li { font-size: 13.5px; color: #d3d8e2; margin-bottom: 5px; }
-    .cap-empty { color: #8b93a1; font-size: 13px; margin: 0; }
+    .cap-lines li { font-size: 15px; color: var(--ink-2); margin-bottom: 5px; }
+    .cap-empty { color: var(--ink-3); font-size: 13px; margin: 0; }
     .cap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
-    .cap-btn { background: #ff7a1a; color: #14181f; border: 0; border-radius: 9px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .cap-btn--ghost { background: transparent; color: #b9c0cd; border: 1px solid #333a46; font-weight: 400; text-decoration: none; padding: 7px 13px; border-radius: 9px; font-size: 13px; }
-    .cap-foot { color: #7d8798; font-size: 12px; margin-top: 16px; max-width: 900px; }
-    .cap-foot b { color: #a9b1c0; }
+    .cap-btn { background: var(--selection); color: var(--ink-3); border: 0; border-radius: 9px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .cap-btn--ghost { background: transparent; color: var(--ink-2); border: 1px solid var(--line); font-weight: 400; text-decoration: none; padding: 7px 13px; border-radius: 9px; font-size: 13px; }
+    .cap-foot { color: var(--ink-3); font-size: 12px; margin-top: 16px; max-width: 900px; }
+    .cap-foot b { color: var(--ink-2); }
     .cap-archive { margin-top: 26px; }
-    .cap-archive summary { cursor: pointer; color: #8b93a1; font-size: 12.5px; }
-    .cap-archive__item { border-top: 1px solid #1e232c; padding: 8px 0; font-size: 12.5px; color: #a9b1c0; }
-    .cap-archive__cat { color: #6d7686; }
+    .cap-archive summary { cursor: pointer; color: var(--ink-3); font-size: 12.5px; }
+    .cap-archive__item { border-top: 1px solid var(--line); padding: 8px 0; font-size: 12.5px; color: var(--ink-2); }
+    .cap-archive__cat { color: var(--ink-3); }
 </style>
 
 <div class="cap-wrap">
@@ -51,7 +51,7 @@
     </div>
 
     {% if request.query_params.get('started') %}
-    <p class="cap-lead" style="color:#ff9a4d">
+    <p class="cap-lead" style="color:var(--accent-ink)">
         {% if request.query_params.get('started') == 'already' %}
         Разбор уже собирается. Обнови страницу через пару минут.
         {% else %}

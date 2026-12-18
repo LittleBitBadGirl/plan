@@ -12,35 +12,35 @@
         {% set size_badge = 'L' %}
     {% endif %}
 {% endif %}
-<div class="bg-dark-800 rounded-lg p-4 border border-dark-700 hover:border-amber-700/40 transition flex flex-col gap-3 min-w-0 overflow-hidden" id="task-{{ task.id }}">
+<div class="bg-surface rounded-lg p-4 border border-line hover:border-warning transition flex flex-col gap-3 min-w-0 overflow-hidden" id="task-{{ task.id }}">
     <div class="flex items-start gap-2 min-w-0">
         {% if task.due_time %}
-            <span class="bg-amber-900/40 text-amber-300 px-1.5 py-0.5 rounded text-xs font-mono border border-amber-700/40 shrink-0">
+            <span class="bg-selection text-warning px-1.5 py-0.5 rounded text-xs font-mono border border-warning shrink-0">
                 {{ task.due_time.strftime('%H:%M') }}
             </span>
         {% endif %}
-        <h3 class="font-semibold text-white flex-1 min-w-0 break-words [overflow-wrap:anywhere]">{{ task.title | linkify }}</h3>
+        <h3 class="font-semibold text-ink flex-1 min-w-0 break-words [overflow-wrap:anywhere]">{{ task.title | linkify }}</h3>
 
         {% if size_badge == 'XL' %}
-            <span class="bg-red-900/60 text-red-300 px-2 py-0.5 rounded text-xs font-bold border border-red-700/50" title="{% if task.size == 'XL' %}Очень крупная задача{% else %}Много подзадач (>10){% endif %}">XL</span>
+            <span class="bg-error-soft text-error px-2 py-0.5 rounded text-xs font-bold border border-error" title="{% if task.size == 'XL' %}Очень крупная задача{% else %}Много подзадач (>10){% endif %}">XL</span>
         {% elif size_badge == 'L' %}
-            <span class="bg-orange-900/60 text-orange-300 px-2 py-0.5 rounded text-xs font-bold border border-orange-700/50" title="{% if task.size == 'L' %}Крупная задача{% else %}Много подзадач (>2){% endif %}">L</span>
+            <span class="bg-selection text-warning px-2 py-0.5 rounded text-xs font-bold border border-warning" title="{% if task.size == 'L' %}Крупная задача{% else %}Много подзадач (>2){% endif %}">L</span>
         {% endif %}
     </div>
 
-    <div class="flex flex-wrap items-center justify-between mt-auto pt-2 border-t border-dark-700/30 gap-2">
+    <div class="flex flex-wrap items-center justify-between mt-auto pt-2 border-t border-line gap-2">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
             {% if task.category %}
                 {% if task.category.parent %}
-                <span class="text-gray-500 font-medium">{{ task.category.parent.name | noemoji }} → {{ task.category.name }}</span>
+                <span class="text-ink-3 font-medium">{{ task.category.parent.name | noemoji }} → {{ task.category.name }}</span>
                 {% else %}
-                <span class="text-gray-500 font-medium">{{ task.category.name }}</span>
+                <span class="text-ink-3 font-medium">{{ task.category.name }}</span>
                 {% endif %}
             {% endif %}
 
             {% if task.overdue_days %}
             {# Дней в просрочке от дня, когда задачу должны были сделать. #}
-            <span class="text-amber-600/80 inline-flex items-center gap-1"
+            <span class="text-warning inline-flex items-center gap-1"
                   title="Тянется с {{ task.overdue_since.strftime('%d.%m.%Y') if task.overdue_since else '—' }} — {{ task.overdue_days }} дн.">
                 {{ icon_clock() }}
                 <span>{{ task.overdue_days }} дн.</span>
@@ -51,15 +51,15 @@
                вход в подзадачи (Вера 24.10.2026). #}
             <button type="button"
                     onclick="document.getElementById('subtasks-{{ task.id }}').classList.toggle('hidden')"
-                    class="text-amber-600 hover:text-amber-500 inline-flex items-center gap-1 transition-colors"
+                    class="text-warning hover:text-warning inline-flex items-center gap-1 transition-colors"
                     title="Открыть подзадачи и добавить новую">
                 {{ icon_subtasks() }}
-                <span class="text-[11px] font-medium">Подзадачи</span>
+                <span class="text-xs font-medium">Подзадачи</span>
                 {% if current_subtasks and current_subtasks|length > 0 %}
                     {% set done = current_subtasks | selectattr("status", "equalto", "выполнена") | list | length %}
-                    <span class="subtask-count text-[11px] font-bold">{{ done }}/{{ current_subtasks|length }}</span>
+                    <span class="subtask-count text-xs font-bold">{{ done }}/{{ current_subtasks|length }}</span>
                 {% else %}
-                    <span class="subtask-count text-[11px] font-bold opacity-80">+</span>
+                    <span class="subtask-count text-xs font-bold text-muted-state">+</span>
                 {% endif %}
             </button>
         </div>
@@ -91,7 +91,7 @@
     </div>
 
     {# Subtasks hidden by default, toggle via button #}
-    <div id="subtasks-{{ task.id }}" class="hidden mt-2 pt-2 border-t border-dark-700/50">
+    <div id="subtasks-{{ task.id }}" class="hidden mt-2 pt-2 border-t border-line">
         {% if current_subtasks and current_subtasks|length > 0 %}
             <div class="space-y-1 mb-2">
                 {% for sub in current_subtasks %}
@@ -107,7 +107,7 @@
               hx-swap="innerHTML"
               class="flex gap-1 mt-1">
             <input type="text" name="title" placeholder="+ Подзадача..." required
-                   class="subtask-add-input flex-1 min-w-0 bg-dark-900 border border-dark-700 rounded px-2 py-1 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-amber-700/50">
+                   class="subtask-add-input flex-1 min-w-0 bg-surface border border-line rounded px-2 py-1 text-xs text-ink placeholder-ink-3 focus:outline-none focus:border-warning">
         </form>
     </div>
 </div>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" class="dark">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,12 +7,12 @@
 
     <!-- PWA -->
     <link rel="manifest" href="/web/static/manifest.json">
-    <meta name="theme-color" content="#0c0c11">
+    <meta name="theme-color" content="#f7f6f3">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
     <!-- Favicon -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><path d=%22M15 50L40 75L85 25%22 fill=%22none%22 stroke=%22%23b8620a%22 stroke-width=%2212%22/></svg>">
 
 
     <!-- Tailwind CSS (локальная сборка, без CDN) -->
@@ -21,7 +21,7 @@
     <!-- HTMX (локально) -->
     <script src="/web/static/js/htmx.min.js"></script>
     <script src="/web/static/js/date-mask.js"></script>
-    <script src="/web/static/js/category-delete.js?v=20261027b"></script>
+    <script src="/web/static/js/category-delete.js{{ static_v('js/category-delete.js') }}"></script>
 
     <!-- Alpine.js (локально) -->
     <script defer src="/web/static/js/alpine.min.js"></script>
@@ -38,7 +38,7 @@
 
     {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-dark-950 text-stone-300 min-h-screen" x-data="{ sidebarOpen: false }">
+<body class="bg-page text-ink-2 min-h-screen" x-data="{ sidebarOpen: false }">
 {% from 'partials/icons_macros.html' import icon_nav_dashboard, icon_calendar, icon_repeat, icon_nav_stats, icon_nav_inbox, icon_nav_archive, icon_nav_finance, icon_nav_logout %}
 {# Все ссылки видны при открытии меню. Подсветка зависит от адреса и вкладки. #}
 {% set p = request.url.path %}
@@ -71,9 +71,9 @@
                aria-label="Навигация">
 
             <!-- Шапка меню -->
-            <div class="p-4 border-b border-dark-600 flex justify-between items-center">
+            <div class="p-4 border-b border-line flex justify-between items-center">
                 <span class="pbar__name"><span>Planner</span></span>
-                <button type="button" @click="sidebarOpen = false" class="p-2 text-gray-400 hover:text-white rounded-lg" aria-label="Закрыть меню">
+                <button type="button" @click="sidebarOpen = false" class="p-2 text-ink-3 hover:text-ink rounded-lg" aria-label="Закрыть меню">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
@@ -206,7 +206,7 @@
 
         if (count) {
             count.textContent = rows.length ? done + '/' + rows.length : '+';
-            count.classList.toggle('opacity-80', !rows.length);
+            count.classList.toggle('text-muted-state', !rows.length);
         }
         // Бейдж прогресса в бэклоге: при нуле подзадач его просто нет.
         if (badge) badge.classList.toggle('hidden', !rows.length);

@@ -48,7 +48,7 @@ async def restore_task(task_id: int):
             await db.commit()
             # Возвращаем пустой блок, чтобы HTMX удалил строку из таблицы
             return HTMLResponse(f'<div id="archive-task-{task_id}" class="hidden"></div>')
-    return HTMLResponse('<div class="text-red-400 p-4">Ошибка восстановления</div>')
+    return HTMLResponse('<div class="text-error p-4">Ошибка восстановления</div>')
 
 
 @router.get("/archive", response_class=HTMLResponse)
@@ -180,7 +180,7 @@ async def restore_shopping_from_archive(item_id: int):
             item.purchased_at = None
             await db.commit()
             return HTMLResponse(f'<div id="archive-shop-{item_id}" class="hidden"></div>')
-    return HTMLResponse('<div class="text-red-400 p-4">Ошибка восстановления</div>')
+    return HTMLResponse('<div class="text-error p-4">Ошибка восстановления</div>')
 
 
 @router.post("/archive/reading/{item_id}/restore", response_class=HTMLResponse)
@@ -195,4 +195,4 @@ async def restore_reading_from_archive(item_id: int):
             item.purchased_at = None
             await db.commit()
             return HTMLResponse(f'<div id="archive-read-{item_id}" class="hidden"></div>')
-    return HTMLResponse('<div class="text-red-400 p-4">Ошибка восстановления</div>')
+    return HTMLResponse('<div class="text-error p-4">Ошибка восстановления</div>')

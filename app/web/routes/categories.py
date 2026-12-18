@@ -144,9 +144,9 @@ async def get_category_edit_form(category_id: int):
     return HTMLResponse(f"""
         <form hx-post="/categories/{category_id}/edit" hx-swap="outerHTML" class="flex gap-2 items-center">
             <input type="text" name="name" value="{display_name}"
-                   class="bg-dark-900 border border-accent rounded px-2 py-1 text-sm text-white focus:outline-none w-full">
-            <button type="submit" class="text-green-400 text-xs">OK</button>
-            <button type="button" onclick="window.location.reload()" class="text-gray-500 text-xs">×</button>
+                   class="bg-surface border border-accent rounded px-2 py-1 text-sm text-ink focus:outline-none w-full">
+            <button type="submit" class="text-success text-xs">OK</button>
+            <button type="button" onclick="window.location.reload()" class="text-ink-3 text-xs">×</button>
         </form>
     """)
 
@@ -210,20 +210,20 @@ async def edit_category(category_id: int, name: str = Form(...)):
             display_name = _strip_emoji(category.name)
             if category.is_global:
                 return HTMLResponse(f"""
-                    <h2 class="text-lg font-bold text-white" id="cat-title-{category_id}">
+                    <h2 class="text-lg font-bold text-ink" id="cat-title-{category_id}">
                         {display_name}
                     </h2>
                 """)
             else:
                 return HTMLResponse(f"""
-                    <div class="flex items-center justify-between group/item p-2 hover:bg-dark-700/30 rounded transition-colors" id="cat-title-{category_id}">
-                        <span class="text-sm text-gray-300 flex items-center gap-2">
-                            <span class="text-gray-600">└</span>
+                    <div class="flex items-center justify-between group/item p-2 hover:bg-surface-2 rounded transition-colors" id="cat-title-{category_id}">
+                        <span class="text-sm text-ink-2 flex items-center gap-2">
+                            <span class="text-ink-3">└</span>
                             {display_name}
                         </span>
                         <div class="flex items-center gap-2 opacity-0 group-hover/item:opacity-100 transition-opacity">
-                            <button hx-get="/categories/{category_id}/edit-form" hx-target="#cat-title-{category_id}" class="text-xs text-gray-500 hover:text-white uppercase" title="Изменить">ред.</button>
-                            <button type="button" onclick="deleteCategoryFlow({category_id})" class="text-red-500 hover:text-red-400 text-xs uppercase" title="Удалить">удл.</button>
+                            <button hx-get="/categories/{category_id}/edit-form" hx-target="#cat-title-{category_id}" class="text-xs text-ink-3 hover:text-ink uppercase" title="Изменить">ред.</button>
+                            <button type="button" onclick="deleteCategoryFlow({category_id})" class="text-error hover:text-error text-xs uppercase" title="Удалить">удл.</button>
                         </div>
                     </div>
                 """)

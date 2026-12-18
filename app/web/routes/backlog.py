@@ -253,29 +253,29 @@ async def backlog_create_htmx(
 async def show_make_recurring_form(request: Request, task_id: int):
     """Показать форму для превращения задачи в периодическую"""
     return HTMLResponse(f"""
-        <div class="px-3 py-2 bg-purple-950/30 border-l-2 border-purple-500" id="task-{task_id}">
+        <div class="px-3 py-2 bg-personal-soft border-l-2 border-personal" id="task-{task_id}">
             <form hx-post="/backlog/{task_id}/make-recurring"
                   hx-target="#task-{task_id}"
                   hx-swap="outerHTML"
                   class="flex flex-wrap items-center gap-2">
-                <span class="text-xs text-purple-300 font-medium shrink-0">Шаблон:</span>
+                <span class="text-xs text-personal font-medium shrink-0">Шаблон:</span>
                 <select name="recurrence_type" onchange="this.nextElementSibling.classList.toggle('hidden', this.value !== 'weekly')"
-                        class="bg-dark-900 border border-dark-600 rounded px-2 py-1 text-white text-xs min-w-[7rem]">
+                        class="bg-surface border border-line rounded px-2 py-1 text-ink text-xs min-w-[7rem]">
                     <option value="daily">Ежедневно</option>
                     <option value="weekly">Еженедельно</option>
                     <option value="monthly">Ежемесячно</option>
                 </select>
-                <div class="hidden flex flex-wrap gap-1.5 text-[10px] text-gray-400">
-                    <label><input type="checkbox" name="recurrence_days" value="mon" class="accent-purple-500"> Пн</label>
-                    <label><input type="checkbox" name="recurrence_days" value="tue" class="accent-purple-500"> Вт</label>
-                    <label><input type="checkbox" name="recurrence_days" value="wed" class="accent-purple-500"> Ср</label>
-                    <label><input type="checkbox" name="recurrence_days" value="thu" class="accent-purple-500"> Чт</label>
-                    <label><input type="checkbox" name="recurrence_days" value="fri" class="accent-purple-500"> Пт</label>
-                    <label><input type="checkbox" name="recurrence_days" value="sat" class="accent-purple-500"> Сб</label>
-                    <label><input type="checkbox" name="recurrence_days" value="sun" class="accent-purple-500"> Вс</label>
+                <div class="hidden flex flex-wrap gap-1.5 text-xs text-ink-3">
+                    <label><input type="checkbox" name="recurrence_days" value="mon" class="accent-personal"> Пн</label>
+                    <label><input type="checkbox" name="recurrence_days" value="tue" class="accent-personal"> Вт</label>
+                    <label><input type="checkbox" name="recurrence_days" value="wed" class="accent-personal"> Ср</label>
+                    <label><input type="checkbox" name="recurrence_days" value="thu" class="accent-personal"> Чт</label>
+                    <label><input type="checkbox" name="recurrence_days" value="fri" class="accent-personal"> Пт</label>
+                    <label><input type="checkbox" name="recurrence_days" value="sat" class="accent-personal"> Сб</label>
+                    <label><input type="checkbox" name="recurrence_days" value="sun" class="accent-personal"> Вс</label>
                 </div>
-                <button type="submit" class="px-2.5 py-1 bg-purple-600 hover:bg-purple-500 text-white rounded text-xs font-bold">Создать</button>
-                <button type="button" onclick="window.location.reload()" class="px-2 py-1 text-gray-500 hover:text-gray-300 text-xs">Отмена</button>
+                <button type="submit" class="px-2.5 py-1 bg-personal-soft hover:bg-selection text-ink rounded text-xs font-bold">Создать</button>
+                <button type="button" onclick="window.location.reload()" class="px-2 py-1 text-ink-3 hover:text-ink-2 text-xs">Отмена</button>
             </form>
         </div>
     """)
@@ -344,7 +344,7 @@ async def plan_task_today(request: Request, task_id: int):
         result = await db.execute(select(Task).where(Task.id == task_id))
         task = result.scalar_one_or_none()
         if not task:
-            return HTMLResponse(f'<div id="task-{task_id}" class="text-red-400">Ошибка</div>')
+            return HTMLResponse(f'<div id="task-{task_id}" class="text-error">Ошибка</div>')
 
         await take_to_day(db, task)
         await db.commit()

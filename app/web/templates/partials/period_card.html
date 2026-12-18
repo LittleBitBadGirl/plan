@@ -4,7 +4,7 @@
 <div data-period-month="{{ period_data.month_key }}">
     <div class="flex justify-between items-start mb-3 gap-2">
         <div class="min-w-0">
-            <h3 class="font-bold text-gray-100 text-sm">Месячные</h3>
+            <h3 class="font-bold text-ink text-sm">Месячные</h3>
             <div class="flex items-center gap-1 mt-0.5">
                 <button type="button"
                         class="period-nav"
@@ -13,7 +13,7 @@
                         hx-get="/period/card?month={{ period_data.prev_month }}"
                         hx-target="#period-tracker-card"
                         hx-swap="innerHTML">&lsaquo;</button>
-                <p class="text-[11px] text-gray-500">{{ period_data.month_label }}</p>
+                <p class="text-xs text-ink-3">{{ period_data.month_label }}</p>
                 {% if period_data.next_month %}
                 <button type="button"
                         class="period-nav"
@@ -35,10 +35,10 @@
         </div>
         {% if period_data.has_data %}
         <div class="text-right shrink-0">
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-bold uppercase period-phase-pill--{{ period_data.current_phase }}">
+            <span class="text-xs px-2 py-0.5 rounded-full font-bold uppercase period-phase-pill--{{ period_data.current_phase }}">
                 {{ period_data.current_phase_label }}
             </span>
-            <p class="text-[11px] text-gray-400 mt-1">
+            <p class="text-xs text-ink-3 mt-1">
                 день {{ period_data.current_cycle_day }}
                 {% if period_data.days_until_next is not none and period_data.days_until_next > 0 %}
                 · ~{{ period_data.days_until_next }} до след.
@@ -50,7 +50,7 @@
 
     <div class="grid grid-cols-7 gap-1 self-center w-full max-w-[11rem] mx-auto">
         {% for wd in ['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'] %}
-        <div class="text-[11px] text-gray-600 text-center font-bold pb-0.5">{{ wd }}</div>
+        <div class="text-xs text-ink-3 text-center font-bold pb-0.5">{{ wd }}</div>
         {% endfor %}
 
         {% for _ in range(period_data.start_weekday) %}
@@ -79,7 +79,7 @@
                    {% else %}period-cell--default{% endif %}
                    {% if day.is_today %}period-cell--today{% endif %}">
             {{ day.day_num }}
-            <span class="period-pain-dot absolute bottom-0 right-0 w-1 h-1 rounded-full bg-white pointer-events-none"
+            <span class="period-pain-dot absolute bottom-0 right-0 w-1 h-1 rounded-full bg-error pointer-events-none"
                   style="opacity:{{ 1 if day.state == 'pain' else 0 }};"></span>
         </button>
         {% endif %}
@@ -88,16 +88,16 @@
 
     {% if period_data.has_data %}
     {% set prog_pct = [(period_data.current_cycle_day / period_data.avg_cycle * 100)|round, 100]|min %}
-    <div class="mt-3 flex justify-between items-center text-[11px]">
-        <span class="text-gray-600 uppercase tracking-wider">Цикл</span>
-        <span class="text-rose-400 font-bold">{{ period_data.current_cycle_day }}/~{{ period_data.avg_cycle }}</span>
+    <div class="mt-3 flex justify-between items-center text-xs">
+        <span class="text-ink-3 uppercase tracking-wider">Цикл</span>
+        <span class="text-error font-bold">{{ period_data.current_cycle_day }}/~{{ period_data.avg_cycle }}</span>
     </div>
-    <div class="mt-1 w-full bg-dark-700 rounded-full h-1 overflow-hidden">
-        <div class="h-full bg-rose-500/80 transition-all duration-500" style="width:{{ prog_pct }}%;"></div>
+    <div class="mt-1 w-full bg-surface-2 rounded-full h-1 overflow-hidden">
+        <div class="h-full bg-error transition-all duration-500" style="width:{{ prog_pct }}%;"></div>
     </div>
     {% endif %}
 
-    <p id="period-card-hint" class="text-[11px] text-gray-700 text-center mt-2.5">
+    <p id="period-card-hint" class="text-xs text-ink-3 text-center mt-2.5">
         {% if period_data.is_current_month %}
         тап: мазня → мес. → боль → снять
         {% else %}

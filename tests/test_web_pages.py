@@ -30,7 +30,7 @@ class TestPages:
         html = (await client.get("/")).text
         mobile_mark = 'id="dashboard-quick-add-mobile"'
         desktop_mark = 'id="dashboard-quick-add-desktop"'
-        h1_mark = 'text-2xl sm:text-3xl font-bold text-white">Дашборд</h1>'
+        h1_mark = 'text-2xl sm:text-3xl font-bold text-ink">Дашборд</h1>'
         placeholder = 'placeholder="Что нужно сделать?"'
 
         assert html.count(placeholder) == 2
@@ -77,7 +77,7 @@ class TestPages:
         assert 'href="https://tracker.dalee.ru/secure/Dashboard.jspa"' in html
         assert "target=\"_blank\"" in html
         assert "rel=\"noopener noreferrer\"" in html
-        assert "text-amber-400" in html
+        assert 'class="text-accent-ink hover:text-ink hover:underline break-all">https://tracker.dalee.ru/' in html
 
     async def test_linkify_makes_url_clickable_and_keeps_trailing_punct(self):
         from app.web.deps import _linkify

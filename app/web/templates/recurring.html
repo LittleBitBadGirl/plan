@@ -5,18 +5,23 @@
 {% block extra_head %}
 <!-- Flatpickr -->
 <link rel="stylesheet" href="/web/static/vendor/flatpickr/flatpickr.min.css">
-<link rel="stylesheet" href="/web/static/vendor/flatpickr/dark.css">
+
 <script src="/web/static/vendor/flatpickr/flatpickr.min.js"></script>
 <script src="/web/static/vendor/flatpickr/ru.js"></script>
 <style>
     .flatpickr-calendar {
-        background: #1a1a2e !important;
-        border: 1px solid #2f2f4f !important;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4) !important;
+        background: var(--surface) !important;
+        border: 1px solid var(--line) !important;
+        box-shadow: 0 10px 25px -5px var(--shadow) !important;
     }
-    .flatpickr-day.selected {
-        background: #3b82f6 !important;
-        border-color: #3b82f6 !important;
+    .flatpickr-calendar .flatpickr-day, .flatpickr-calendar .flatpickr-weekday {
+        color: var(--ink-2);
+    }
+    .flatpickr-calendar :is(.prevMonthDay, .nextMonthDay, .flatpickr-disabled) { color: var(--ink-3); }
+    .flatpickr-calendar .flatpickr-day.selected {
+        background: var(--selection) !important;
+        color: var(--accent-ink) !important;
+        border-color: var(--accent) !important;
     }
 </style>
 {% endblock %}
@@ -36,13 +41,13 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4 px-1">
         <div>
-            <h1 class="text-2xl lg:text-3xl font-bold text-white flex items-center gap-2">
-                <span>🔄</span> Периодические
+            <h1 class="text-2xl lg:text-3xl font-bold text-ink flex items-center gap-2">
+                Периодические
             </h1>
-            <p class="text-gray-400 mt-1 text-sm lg:text-base">Шаблоны регулярных задач</p>
+            <p class="text-ink-3 mt-1 text-sm lg:text-base">Шаблоны регулярных задач</p>
         </div>
         <button @click="showCreate = !showCreate" type="button"
-                class="w-full sm:w-auto px-6 py-3 bg-accent hover:bg-blue-600 text-white font-medium rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95">
+                class="w-full sm:w-auto px-6 py-3 bg-selection hover:bg-selection text-ink font-medium rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95">
             <span x-show="!showCreate" class="flex items-center gap-2">
                 <span class="text-xl">+</span>
                 <span>Новый шаблон</span>
@@ -52,15 +57,15 @@
     </div>
 
     {% if flash == 'created' %}
-    <div class="mb-4 px-4 py-3 rounded-xl bg-green-500/10 border border-green-500/30 text-green-400 text-sm">
+    <div class="mb-4 px-4 py-3 rounded-xl bg-success-soft border border-success text-success text-sm">
         Шаблон создан.
     </div>
     {% elif flash == 'duplicate' %}
-    <div class="mb-4 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm">
+    <div class="mb-4 px-4 py-3 rounded-xl bg-selection border border-warning text-warning text-sm">
         Такой активный шаблон уже есть{% if flash_title %} — «{{ flash_title }}»{% endif %}. Измените название, категорию или периодичность.
     </div>
     {% elif flash == 'empty_title' %}
-    <div class="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm">
+    <div class="mb-4 px-4 py-3 rounded-xl bg-error-soft border border-error text-error text-sm">
         Укажите название шаблона.
     </div>
     {% endif %}
@@ -68,7 +73,7 @@
     {# Переносы: недельные и месячные не сгорают за день. Висящие копятся на
        дашборде, а здесь видно, сколько раз и на сколько дней они оставались. #}
     {% if carryover and (carryover.pending_count or carryover.delayed_total) %}
-    <div class="mb-6 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200">
+    <div class="mb-6 px-4 py-3 rounded-xl bg-selection border border-warning text-sm text-warning">
         <span class="font-bold">Недельные и месячные не сгорают.</span>
         Висит сейчас: <b>{{ carryover.pending_count }}</b>.
         Закрыто с опозданием: <b>{{ carryover.delayed_total }}</b> раз,
@@ -81,20 +86,20 @@
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0 transform -translate-y-4"
          x-transition:enter-end="opacity-100 transform translate-y-0"
-         class="bg-dark-800 rounded-2xl border border-dark-600 p-6 mb-8 shadow-2xl">
+         class="bg-surface rounded-2xl border border-line p-6 mb-8 shadow-2xl">
         <form action="/recurring/create" method="post" class="space-y-6"
               onsubmit="const btn=this.querySelector('[type=submit]'); if(btn) btn.disabled=true;">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Название задачи *</label>
+                    <label class="block text-xs font-bold text-ink-3 uppercase mb-2">Название задачи *</label>
                     <input type="text" name="title" required
-                           class="w-full bg-dark-900 border border-dark-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-accent"
+                           class="w-full bg-surface border border-line rounded-lg px-4 py-2 text-ink focus:outline-none focus:border-accent"
                            placeholder="Например: Уборка">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Категория</label>
+                    <label class="block text-xs font-bold text-ink-3 uppercase mb-2">Категория</label>
                     <select name="category_id" 
-                            class="w-full bg-dark-900 border border-dark-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-accent">
+                            class="w-full bg-surface border border-line rounded-lg px-4 py-2 text-ink focus:outline-none focus:border-accent">
                         <option value="">Без категории</option>
                         {% for cat in categories %}
                             {% if cat.is_global %}
@@ -113,12 +118,12 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div x-data="{ type: 'daily' }">
-                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Повторять</label>
+                    <label class="block text-xs font-bold text-ink-3 uppercase mb-2">Повторять</label>
                     <select name="recurrence_type" x-model="type"
-                            class="w-full bg-dark-900 border border-dark-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-accent">
-                        <option value="daily">📅 Ежедневно</option>
-                        <option value="weekly">📆 Еженедельно</option>
-                        <option value="monthly">🗓 Ежемесячно</option>
+                            class="w-full bg-surface border border-line rounded-lg px-4 py-2 text-ink focus:outline-none focus:border-accent">
+                        <option value="daily">Ежедневно</option>
+                        <option value="weekly">Еженедельно</option>
+                        <option value="monthly">Ежемесячно</option>
                     </select>
 
                     <!-- Дни недели (только если weekly) -->
@@ -126,7 +131,7 @@
                         {% for day, label in [('mon','Пн'),('tue','Вт'),('wed','Ср'),('thu','Чт'),('fri','Пт'),('sat','Сб'),('sun','Вс')] %}
                         <label class="cursor-pointer group">
                             <input type="checkbox" name="days" value="{{ day }}" class="hidden peer">
-                            <div class="px-2 py-1 bg-dark-900 border border-dark-700 rounded text-[10px] text-gray-500 peer-checked:bg-accent peer-checked:text-white peer-checked:border-accent transition-all uppercase font-bold">
+                            <div class="px-2 py-1 bg-surface border border-line rounded text-xs text-ink-3 peer-checked:bg-selection peer-checked:text-ink peer-checked:border-accent transition-all uppercase font-bold">
                                 {{ label }}
                             </div>
                         </label>
@@ -135,15 +140,15 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Начать с</label>
+                    <label class="block text-xs font-bold text-ink-3 uppercase mb-2">Начать с</label>
                     <input type="text" name="start_date" value="{{ today }}"
-                           class="datepicker w-full bg-dark-900 border border-dark-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-accent"
+                           class="datepicker w-full bg-surface border border-line rounded-lg px-4 py-2 text-ink focus:outline-none focus:border-accent"
                            placeholder="Выберите дату...">
                 </div>
 
                 <div class="flex items-end">
                     <button type="submit"
-                            class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-2 rounded-lg transition-all shadow-lg disabled:opacity-60">
+                            class="w-full bg-success-soft hover:bg-selection text-ink font-bold py-2 rounded-lg transition-all shadow-lg">
                         Создать шаблон
                     </button>
                 </div>
@@ -154,43 +159,43 @@
     <!-- Templates Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {% for rt in recurring_tasks %}
-        <div class="bg-dark-800 rounded-xl border border-dark-600 overflow-hidden flex flex-col shadow-lg hover:border-purple-500/50 transition-all group {{ 'opacity-50' if not rt.is_active else '' }}" 
+        <div class="bg-surface rounded-xl border border-line overflow-hidden flex flex-col shadow-lg hover:border-personal transition-all group {{ 'text-muted-state' if not rt.is_active else '' }}"
              id="rt-card-{{ rt.id }}">
             
             <div class="p-5 flex-1">
                 <div class="flex justify-between items-start mb-3">
                     <div class="flex flex-col gap-1">
                         {% if rt.category %}
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-accent">
+                        <span class="text-xs font-bold uppercase tracking-widest text-accent-ink">
                             {{ rt.category.name }}
                         </span>
                         {% endif %}
-                        <h3 class="text-lg font-bold text-white leading-tight">{{ rt.title }}</h3>
+                        <h3 class="text-lg font-bold text-ink leading-tight">{{ rt.title }}</h3>
                     </div>
                     <form hx-post="/api/recurring/{{ rt.id }}/toggle" hx-swap="none" hx-on::after-request="window.location.reload()">
                         <button type="submit" 
-                                class="w-8 h-8 rounded-full bg-dark-700 flex items-center justify-center border border-dark-500 hover:bg-accent hover:border-accent transition-all text-sm">
-                            {{ '⏸' if rt.is_active else '▶️' }}
+                                class="w-8 h-8 rounded-full bg-surface-2 flex items-center justify-center border border-line hover:bg-selection hover:border-accent transition-all text-sm">
+                            {{ 'Пауза' if rt.is_active else 'Возобновить' }}
                         </button>
                     </form>
                 </div>
 
                 <!-- Schedule Tag -->
                 <div class="flex flex-wrap gap-2 mt-4">
-                    <div class="px-2 py-1 bg-purple-500/10 border border-purple-500/20 rounded text-[10px] text-purple-400 font-bold uppercase">
+                    <div class="px-2 py-1 bg-personal-soft border border-personal rounded text-xs text-personal font-bold uppercase">
                         {% if rt.recurrence_type == 'daily' %}
-                            🔄 Каждый день
+                            Каждый день
                         {% elif rt.recurrence_type == 'monthly' %}
-                            🗓 Раз в месяц
+                            Раз в месяц
                         {% else %}
-                            📆 Еженедельно
+                            Еженедельно
                         {% endif %}
                     </div>
                     {% if rt.recurrence_type == 'weekly' and rt.recurrence_days %}
                         {% set days = rt.recurrence_days if rt.recurrence_days is iterable and rt.recurrence_days is not string else [] %}
                         <div class="flex gap-1">
                             {% for d in days %}
-                                <span class="px-1.5 py-0.5 bg-dark-700 rounded text-[9px] text-gray-400 font-bold uppercase">{{ d }}</span>
+                                <span class="px-1.5 py-0.5 bg-surface-2 rounded text-xs text-ink-3 font-bold uppercase">{{ d }}</span>
                             {% endfor %}
                         </div>
                     {% endif %}
@@ -198,12 +203,12 @@
             </div>
 
             <!-- Footer Stats -->
-            <div class="px-5 py-3 bg-dark-900/30 border-t border-dark-700/50 flex justify-between items-center gap-3 text-xs">
+            <div class="px-5 py-3 bg-surface border-t border-line flex justify-between items-center gap-3 text-xs">
                 <div class="flex flex-col gap-0.5">
-                    <span class="text-gray-500">Выполнено: <b class="text-gray-300">{{ rt.completed_count }}</b></span>
+                    <span class="text-ink-3">Выполнено: <b class="text-ink-2">{{ rt.completed_count }}</b></span>
                     {% set st = carryover.stats.get(rt.id) if carryover else None %}
                     {% if st and (st.delayed_count or st.pending_count) %}
-                    <span class="text-amber-400">
+                    <span class="text-warning">
                         {% if st.pending_count %}висит сейчас: {{ st.pending_count }}{% endif %}
                         {% if st.delayed_count %}{% if st.pending_count %} · {% endif %}оставалось: {{ st.delayed_count }} раз, {{ st.delayed_days }} дн.{% if st.max_delay %} (макс. {{ st.max_delay }}){% endif %}{% endif %}
                     </span>
@@ -212,16 +217,15 @@
                 <button hx-delete="/api/recurring/{{ rt.id }}" 
                         hx-confirm="Удалить этот шаблон?"
                         hx-on::after-request="window.location.reload()"
-                        class="text-gray-700 hover:text-red-500 transition-colors">
-                    🗑 Удалить
+                        class="text-ink-3 hover:text-error transition-colors">
+                    Удалить
                 </button>
             </div>
         </div>
         {% endfor %}
 
         {% if not recurring_tasks %}
-        <div class="col-span-full py-20 text-center text-gray-600">
-            <span class="text-5xl block mb-4">🌀</span>
+        <div class="col-span-full py-20 text-center text-ink-3">
             <p>Нет периодических задач. Создайте шаблон, чтобы экономить время!</p>
         </div>
         {% endif %}

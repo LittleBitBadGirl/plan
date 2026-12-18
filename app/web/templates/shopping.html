@@ -9,38 +9,38 @@
 <div class="max-w-3xl mx-auto">
     <div class="flex items-center justify-between mb-8">
         <div>
-            <h1 class="text-3xl font-bold text-white">🛒 Покупки</h1>
-            <p class="text-gray-400 mt-1">Купленное уходит в <a href="/archive" class="text-yellow-400 hover:underline">архив</a></p>
+            <h1 class="text-3xl font-bold text-ink">Покупки</h1>
+            <p class="text-ink-3 mt-1">Купленное уходит в <a href="/archive" class="text-accent-ink hover:underline">архив</a></p>
         </div>
         <div class="flex gap-3">
             <button @click="showBulk = true"
-                    class="px-4 py-2 bg-dark-700 hover:bg-dark-600 text-gray-300 text-sm font-medium rounded-lg transition border border-dark-600">
-                📝 Импорт
+                    class="px-4 py-2 bg-surface-2 hover:bg-selection text-ink-2 text-sm font-medium rounded-lg transition border border-line">
+                Импорт
             </button>
         </div>
     </div>
 
     <div class="space-y-6">
-        <div class="bg-dark-800 rounded-xl p-4 border border-dark-600 shadow-lg">
+        <div class="bg-surface rounded-xl p-4 border border-line shadow-lg">
             <form hx-post="/api/shopping/create"
                   hx-target="#shopping-list"
                   hx-swap="innerHTML"
                   hx-on::after-request="this.reset()"
                   class="flex gap-3">
                 <input type="text" name="title" placeholder="Добавить продукт..." required
-                       class="flex-1 bg-dark-900 border border-dark-700 rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-yellow-500 transition-all">
-                <button type="submit" class="px-4 py-2 bg-yellow-600 hover:bg-yellow-500 text-white font-bold rounded-lg transition-all">+</button>
+                       class="flex-1 bg-surface border border-line rounded-lg px-4 py-2 text-ink text-sm focus:outline-none focus:border-warning transition-all">
+                <button type="submit" class="px-4 py-2 bg-selection hover:bg-selection text-ink font-bold rounded-lg transition-all">+</button>
             </form>
         </div>
 
         <div class="flex gap-4">
-            <div class="bg-dark-800/50 rounded-lg p-3 border border-dark-700 flex-1 text-center">
-                <span class="text-gray-400 text-[10px] uppercase block">В списке</span>
-                <span class="font-bold text-white text-lg" id="total-count">{{ total }}</span>
+            <div class="bg-surface rounded-lg p-3 border border-line flex-1 text-center">
+                <span class="text-ink-3 text-xs uppercase block">В списке</span>
+                <span class="font-bold text-ink text-lg" id="total-count">{{ total }}</span>
             </div>
-            <div class="bg-dark-800/50 rounded-lg p-3 border border-dark-700 flex-1 text-center">
-                <span class="text-gray-400 text-[10px] uppercase block">В архиве</span>
-                <span class="font-bold text-green-400 text-lg" id="archived-count">{{ archived_count }}</span>
+            <div class="bg-surface rounded-lg p-3 border border-line flex-1 text-center">
+                <span class="text-ink-3 text-xs uppercase block">В архиве</span>
+                <span class="font-bold text-success text-lg" id="archived-count">{{ archived_count }}</span>
             </div>
         </div>
 
@@ -51,25 +51,25 @@
 
         <div class="flex gap-3 pt-2">
             <a href="/archive?shop_page=1"
-               class="flex-1 py-2 text-center bg-dark-700 hover:bg-dark-600 text-gray-400 text-[10px] uppercase font-bold rounded border border-dark-600 transition">
-                📦 Открыть архив покупок
+               class="flex-1 py-2 text-center bg-surface-2 hover:bg-selection text-ink-3 text-xs uppercase font-bold rounded border border-line transition">
+                Открыть архив покупок
             </a>
             <button hx-delete="/api/shopping/clear-purchased"
                     hx-target="#shopping-list"
                     hx-confirm="Удалить все покупки из архива навсегда?"
-                    class="flex-1 py-2 bg-dark-700/30 hover:bg-red-900/10 text-gray-500 hover:text-red-400 text-[10px] uppercase font-bold rounded border border-dark-600 transition">
-                🗑 Очистить архив
+                    class="flex-1 py-2 bg-surface-2 hover:bg-error-soft text-ink-3 hover:text-error text-xs uppercase font-bold rounded border border-line transition">
+                Очистить архив
             </button>
         </div>
     </div>
 </div>
 
 <div x-show="showBulk"
-     class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-scrim backdrop-blur-sm p-4"
      style="display: none;">
-    <div class="bg-dark-800 border border-dark-600 rounded-2xl w-full max-w-lg shadow-2xl p-6" @click.away="showBulk = false">
-        <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
-            <span>📝</span> Импорт списка
+    <div class="bg-surface border border-line rounded-2xl w-full max-w-lg shadow-2xl p-6" @click.away="showBulk = false">
+        <h2 class="text-xl font-bold text-ink mb-4 flex items-center gap-2">
+            Импорт списка
         </h2>
         <form hx-post="/api/shopping/bulk-create"
               hx-target="#shopping-list"
@@ -78,12 +78,12 @@
               class="space-y-4">
             <textarea name="titles" rows="8"
                       placeholder="Каждый пункт с новой строки"
-                      class="w-full bg-dark-900 border border-dark-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-yellow-500"></textarea>
+                      class="w-full bg-surface border border-line rounded-xl px-4 py-3 text-ink text-sm focus:outline-none focus:border-warning"></textarea>
             <div class="flex gap-3">
-                <button type="submit" class="flex-1 bg-yellow-600 hover:bg-yellow-500 text-white font-bold py-3 rounded-xl transition-all">
+                <button type="submit" class="flex-1 bg-selection hover:bg-selection text-ink font-bold py-3 rounded-xl transition-all">
                     Добавить всё
                 </button>
-                <button type="button" @click="showBulk = false" class="px-6 py-3 bg-dark-700 text-gray-400 rounded-xl hover:text-white transition-all">
+                <button type="button" @click="showBulk = false" class="px-6 py-3 bg-surface-2 text-ink-3 rounded-xl hover:text-ink transition-all">
                     Отмена
                 </button>
             </div>

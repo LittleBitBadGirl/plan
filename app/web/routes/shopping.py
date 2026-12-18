@@ -134,13 +134,13 @@ async def send_shopping_to_telegram():
     token = settings.telegram_bot_token
     chat_id = settings.telegram_admin_chat_id
     if not token or not chat_id:
-        return HTMLResponse('<span class="text-red-400 text-[9px] font-bold">ТГ не настроен</span>')
+        return HTMLResponse('<span class="text-error text-xs font-bold">ТГ не настроен</span>')
 
     async with async_session() as db:
         items = await load_active_shopping(db)
 
     if not items:
-        return HTMLResponse('<span class="text-gray-400 text-[9px] font-bold">Список пуст</span>')
+        return HTMLResponse('<span class="text-ink-3 text-xs font-bold">Список пуст</span>')
 
     text = "\n".join(["🛒 Список покупок:"] + [f"• {it.title}" for it in items])
 
@@ -152,9 +152,9 @@ async def send_shopping_to_telegram():
                 timeout=10.0,
             )
         if resp.status_code == 200:
-            return HTMLResponse('<span class="text-green-400 text-[9px] font-bold">✓ Отправлено</span>')
+            return HTMLResponse('<span class="text-success text-xs font-bold">✓ Отправлено</span>')
         app_logger.error(f"Shopping→TG: {resp.status_code} {resp.text[:200]}")
-        return HTMLResponse(f'<span class="text-red-400 text-[9px] font-bold">Ошибка {resp.status_code}</span>')
+        return HTMLResponse(f'<span class="text-error text-xs font-bold">Ошибка {resp.status_code}</span>')
     except Exception as e:
         app_logger.error(f"Shopping→TG error: {e}")
-        return HTMLResponse('<span class="text-red-400 text-[9px] font-bold">Ошибка отправки</span>')
+        return HTMLResponse('<span class="text-error text-xs font-bold">Ошибка отправки</span>')

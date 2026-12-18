@@ -192,8 +192,8 @@ async def test_dashboard_has_achievement_quick_add(client):
     # заводятся из строки быстрого ввода. Осталась одна кнопка того же вида —
     # «Достижение» (desktop), плюс мобильная иконка выше по счётчику вызовов.
     assert html.count(
-        'shrink-0 inline-flex items-center px-5 py-2 bg-accent hover:bg-accent-hover '
-        'text-white text-sm font-bold rounded-xl'
+        'shrink-0 inline-flex items-center px-5 py-2 bg-selection hover:bg-selection '
+        'text-ink text-sm font-bold rounded-xl'
     ) == 1, "«Достижение» должна быть одна и не сжиматься"
     assert "/tasks/new" not in html, "кнопка «Новая задача» не должна вернуться"
     assert 'id="ach-quick"' in html

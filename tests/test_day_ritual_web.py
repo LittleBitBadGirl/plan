@@ -124,9 +124,8 @@ async def test_backlog_is_split_into_work_and_personal_halves(client, db):
     assert "Работа задача A" in html and "Личная задача B" in html
     # У работы отрисована полная ветка категории, а не только подкатегория.
     assert "Работа → СберМобайл тест" in html
-    head = '<h2 class="text-base font-bold text-white">%s</h2>'
-    work_head = html.index(head % "Работа")
-    personal_head = html.index(head % "Личное")
+    work_head = html.index('<h2 class="text-base font-bold text-work">Работа</h2>')
+    personal_head = html.index('<h2 class="text-base font-bold text-personal">Личное</h2>')
     work_at = html.index("Работа задача A")
     personal_at = html.index("Личная задача B")
     # порядок в документе: заголовок «Работа», работа, заголовок «Личное», личное

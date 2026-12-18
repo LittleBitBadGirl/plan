@@ -679,7 +679,7 @@ def _linkify(text: str) -> Markup:
         href = url if url.startswith("http") else f"https://{url}"
         parts.append(
             f'<a href="{escape(href)}" target="_blank" rel="noopener noreferrer" '
-            f'class="text-amber-400 hover:text-amber-300 hover:underline break-all">{escape(url)}</a>'
+            f'class="text-accent-ink hover:text-ink hover:underline break-all">{escape(url)}</a>'
         )
         parts.append(str(escape(punct)))
         pos = match.end()
@@ -1115,9 +1115,9 @@ def today_stats_oob_html(completed: int, total: int) -> str:
     pct = min(int(completed / total * 100), 100) if total > 0 else 0
     return (
         f'<span id="today-stats-counter" hx-swap-oob="true" '
-        f'class="font-bold text-sm text-amber-600">{completed}/{total}</span>'
+        f'class="font-bold text-sm text-warning">{completed}/{total}</span>'
         f'<div id="today-progress-bar" hx-swap-oob="true" '
-        f'class="bg-amber-600 h-full transition-all duration-500" '
+        f'class="bg-progress h-full transition-all duration-500" '
         f'style="width: {pct}%"></div>'
     )
 
@@ -1270,9 +1270,9 @@ def _shopping_stats_oob(total: int, archived_count: int) -> str:
     """HTMX OOB: счётчики на странице /shopping (не внутри #shopping-list)."""
     return (
         f'<span id="total-count" hx-swap-oob="true" '
-        f'class="font-bold text-white text-lg">{total}</span>'
+        f'class="font-bold text-ink text-lg">{total}</span>'
         f'<span id="archived-count" hx-swap-oob="true" '
-        f'class="font-bold text-green-400 text-lg">{archived_count}</span>'
+        f'class="font-bold text-success text-lg">{archived_count}</span>'
     )
 
 

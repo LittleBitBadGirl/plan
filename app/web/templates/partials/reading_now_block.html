@@ -71,36 +71,36 @@
     {# Стили живут в самом блоке: он приезжает и ответом на кнопку, а файлы
        статики кешируются по версии — так правки видны сразу. #}
     <style>
-        .rnow { background: #1c1917; border: 1px solid #44403c; border-radius: 12px; padding: 14px 16px; }
+        .rnow { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
         .rnow__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-        .rnow__label { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #78716c; }
-        .rnow__all { font-size: 12px; color: #f59e0b; text-decoration: none; }
+        .rnow__label { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+        .rnow__all { font-size: 12px; color: var(--accent-ink); text-decoration: none; }
         .rnow__all:hover { text-decoration: underline; }
-        .rnow__book + .rnow__book { margin-top: 12px; padding-top: 12px; border-top: 1px solid #292524; }
-        .rnow__top { display: flex; align-items: baseline; gap: 8px; }
-        .rnow__title { font-size: 14px; font-weight: 600; color: #e7e5e4; text-decoration: none; }
-        a.rnow__title:hover { color: #fbbf24; text-decoration: underline; }
-        .rnow__chip { font-size: 11px; color: #a8a29e; border: 1px solid #44403c; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
-        .rnow__bar { height: 4px; margin: 8px 0 6px; background: #292524; border-radius: 999px; overflow: hidden; }
-        .rnow__bar > i { display: block; height: 100%; background: #f59e0b; border-radius: 999px; }
-        .rnow__meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #a8a29e; }
-        .rnow__pages { color: #d6d3d1; }
-        .rnow__tales { color: #fbbf24; }
-        .rnow__none { color: #78716c; }
-        .rnow__thought { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: #d6d3d1; border-left: 2px solid #44403c; padding-left: 8px; }
-        .rnow__actions { display: flex; gap: 8px; margin-top: 10px; }
-        .rnow__btn { font-size: 12px; color: #d6d3d1; background: #292524; border: 1px solid #44403c; border-radius: 8px; padding: 4px 10px; cursor: pointer; text-decoration: none; }
-        .rnow__btn:hover { border-color: #f59e0b; color: #fbbf24; }
+        .rnow__book + .rnow__book { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+        .rnow__top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
+        .rnow__title { font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; }
+        a.rnow__title:hover { color: var(--accent-ink); text-decoration: underline; }
+        .rnow__chip { font-size: 12px; color: var(--personal); background: var(--personal-soft); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+        .rnow__bar { height: 4px; margin: 8px 0 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+        .rnow__bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+        .rnow__meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--ink-3); }
+        .rnow__pages { color: var(--ink-2); }
+        .rnow__tales { color: var(--accent-ink); }
+        .rnow__none { color: var(--ink-3); }
+        .rnow__thought { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); border-left: 2px solid var(--line); padding-left: 8px; }
+        .rnow__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .rnow__btn { font-size: 12px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; text-decoration: none; }
+        .rnow__btn:hover { border-color: var(--accent); color: var(--accent-ink); }
         .rnow__btn--ghost { background: transparent; }
-        .rnow__btn--mini { padding: 2px 8px; font-size: 11px; }
+        .rnow__btn--mini { padding: 2px 8px; font-size: 12px; }
         /* Правка страниц прямо на дашборде: без ухода в карточку книги. */
         .rnow__pages { display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-        .rnow__pages-label { font-size: 11px; color: #78716c; }
-        .rnow__pages-input { width: 72px; font-size: 13px; color: #f5f5f4; background: #292524;
-            border: 1px solid #44403c; border-radius: 8px; padding: 4px 6px; }
-        .rnow__pages-input:focus { outline: none; border-color: #f59e0b; }
-        .rnow__pages-of { font-size: 12px; color: #a8a29e; }
-        .rnow__empty { margin: 0; font-size: 12px; color: #78716c; }
-        .rnow__empty a { color: #f59e0b; text-decoration: none; }
+        .rnow__pages-label { font-size: 12px; color: var(--ink-3); }
+        .rnow__pages-input { width: 72px; font-size: 13px; color: var(--ink); background: var(--surface-2);
+            border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; }
+        .rnow__pages-input:focus { outline: none; border-color: var(--accent); }
+        .rnow__pages-of { font-size: 12px; color: var(--ink-3); }
+        .rnow__empty { margin: 0; font-size: 12px; color: var(--ink-3); }
+        .rnow__empty a { color: var(--accent-ink); text-decoration: none; }
     </style>
 </section>

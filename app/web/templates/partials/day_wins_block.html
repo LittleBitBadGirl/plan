@@ -8,33 +8,33 @@
    Стили заданы здесь явно: сборки Tailwind в репозитории нет. #}
 <style>
     .dw-block {
-        background: linear-gradient(180deg, rgba(120, 53, 15, .18), rgba(17, 19, 24, .2));
-        border: 1px solid rgba(217, 119, 6, .35);
+        background: var(--selection);
+        border: 1px solid var(--accent);
         border-radius: 16px;
         padding: 18px 20px;
         margin-bottom: 1.5rem;
     }
     .dw-block__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .dw-block__title { font-size: 18px; font-weight: 800; color: #fff; }
-    .dw-block__period { font-size: 11px; color: #9ca3af; }
+    .dw-block__title { font-size: 18px; font-weight: 800; color: var(--ink); }
+    .dw-block__period { font-size: 12px; color: var(--ink-3); }
     .dw-kpis { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    .dw-kpi { background: rgba(17, 19, 24, .55); border: 1px solid #2a3038; border-radius: 10px; padding: 8px 12px; min-width: 7.5rem; }
-    .dw-kpi__label { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; }
-    .dw-kpi__value { font-size: 20px; font-weight: 800; color: #fbbf24; line-height: 1.2; font-variant-numeric: tabular-nums; }
-    .dw-kpi__hint { font-size: 10px; color: #6b7280; }
+    .dw-kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 7.5rem; }
+    .dw-kpi__label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+    .dw-kpi__value { font-size: 20px; font-weight: 800; color: var(--accent-ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .dw-kpi__hint { font-size: 12px; color: var(--ink-3); }
     .dw-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
     .dw-day {
         display: inline-flex; align-items: baseline; gap: 4px;
-        background: rgba(120, 53, 15, .35);
-        border: 1px solid rgba(217, 119, 6, .45);
+        background: var(--selection);
+        border: 1px solid var(--accent);
         border-radius: 999px; padding: 3px 9px;
-        font-size: 11.5px; color: #fde68a; font-variant-numeric: tabular-nums;
+        font-size: 12px; color: var(--accent-ink); font-variant-numeric: tabular-nums;
     }
-    .dw-day--full { border-color: rgba(245, 158, 11, .85); background: rgba(146, 64, 14, .55); color: #fff; }
-    .dw-day__mark { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #fbbf24; }
-    .dw-day--full .dw-day__mark { color: #fff; }
-    .dw-empty { font-size: 12.5px; color: #9ca3af; margin-top: 12px; }
-    .dw-note { font-size: 10px; color: #6b7280; margin-top: 14px; padding-top: 10px; border-top: 1px solid #2a3038; line-height: 1.5; }
+    .dw-day--full { border-color: var(--accent); background: var(--selection); color: var(--ink); }
+    .dw-day__mark { font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--accent-ink); }
+    .dw-day--full .dw-day__mark { color: var(--ink); }
+    .dw-empty { font-size: 12.5px; color: var(--ink-3); margin-top: 12px; }
+    .dw-note { font-size: 12px; color: var(--ink-3); margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); line-height: 1.5; }
 </style>
 
 <section class="dw-block">

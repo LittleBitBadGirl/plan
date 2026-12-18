@@ -223,17 +223,17 @@
 {% endif %}
 
 {# --- Попап и его скрипт держим вне списка: при обновлении списка они не должны исчезать --- #}
-<div id="reading-popup-overlay" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4"
+<div id="reading-popup-overlay" class="fixed inset-0 bg-scrim z-50 hidden flex items-center justify-center p-4"
      onclick="if(event.target===this)closeReadingPopup()">
-    <div class="bg-dark-900 border border-dark-600 rounded-xl max-w-lg w-full max-h-[80vh] overflow-y-auto shadow-2xl"
+    <div class="bg-surface border border-line rounded-xl max-w-lg w-full max-h-[80vh] overflow-y-auto shadow-2xl"
          onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between p-4 border-b border-dark-700">
-            <h3 id="reading-popup-title" class="text-stone-200 font-semibold text-sm"></h3>
-            <button onclick="closeReadingPopup()" class="text-stone-500 hover:text-stone-300 transition">
+        <div class="flex items-center justify-between p-4 border-b border-line">
+            <h3 id="reading-popup-title" class="text-ink font-semibold text-sm"></h3>
+            <button onclick="closeReadingPopup()" class="text-ink-3 hover:text-ink-2 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
         </div>
-        <div id="reading-popup-body" class="p-4 text-sm text-stone-300 whitespace-pre-wrap leading-relaxed"></div>
+        <div id="reading-popup-body" class="p-4 text-sm text-ink-2 whitespace-pre-wrap leading-relaxed"></div>
     </div>
 </div>
 
@@ -249,7 +249,7 @@ function _readingFillLinks(el, text) {
             a.href = parts[i];
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
-            a.className = 'text-amber-400 hover:underline break-words';
+            a.className = 'text-accent-ink hover:underline break-words';
             a.textContent = parts[i];
             el.appendChild(a);
         } else if (parts[i]) {

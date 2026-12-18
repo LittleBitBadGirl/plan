@@ -3,16 +3,16 @@
   "short_name": "Planner",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d0d0f",
-  "theme_color": "#3b82f6",
+  "background_color": "#f7f6f3",
+  "theme_color": "#f7f6f3",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%233b82f6%22 rx=%2220%22/><text y=%22.9em%22 x=%225%22 font-size=%2280%22>📅</text></svg>",
+      "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23b8620a%22 rx=%2220%22/><path d=%22M15 50L40 75L85 25%22 fill=%22none%22 stroke=%22white%22 stroke-width=%2212%22/></svg>",
       "sizes": "192x192",
       "type": "image/svg+xml"
     },
     {
-      "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%233b82f6%22 rx=%2220%22/><text y=%22.9em%22 x=%225%22 font-size=%2280%22>📅</text></svg>",
+      "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23b8620a%22 rx=%2220%22/><path d=%22M15 50L40 75L85 25%22 fill=%22none%22 stroke=%22white%22 stroke-width=%2212%22/></svg>",
       "sizes": "512x512",
       "type": "image/svg+xml"
     }

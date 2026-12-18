@@ -11,31 +11,31 @@
 {% set uncategorized = (work_tasks + personal_tasks) | selectattr('category_id', 'none') | list | length %}
 {% set uncat_filter = filter|default('') == 'uncat' %}
 {% if uncat_filter %}
-<div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-700/60 bg-amber-900/25 px-3 py-2 text-[12px] text-amber-100">
+<div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning bg-selection px-3 py-2 text-xs text-warning">
     <span>Показаны только задачи без категории — Джеф не смог определить тему. Проставь категорию кликом по метке.</span>
     <a href="/backlog" class="shrink-0 underline hover:no-underline">показать все</a>
 </div>
 {% elif uncategorized %}
 <a href="/backlog?filter=uncat"
-   class="mb-3 flex items-center justify-between gap-2 rounded-lg border border-amber-700/50 bg-amber-900/20 px-3 py-2 text-[12px] text-amber-200 hover:bg-amber-900/35 transition-colors"
+   class="mb-3 flex items-center justify-between gap-2 rounded-lg border border-warning bg-selection px-3 py-2 text-xs text-accent-ink hover:bg-selection transition-colors"
    title="Открыть список задач без категории">
     <span>Без категории: <span class="font-bold tabular-nums">{{ uncategorized }}</span> — помечены в списке, проставь руками</span>
     <span class="shrink-0 font-bold">разобрать &rarr;</span>
 </a>
 {% endif %}
 <div class="backlog-halves">
-    <section>
+    <section data-sphere="work">
         <div class="flex items-center gap-2 mb-2.5 px-1">
-            <h2 class="text-base font-bold text-white">Работа</h2>
-            <span class="text-[12px] font-bold text-gray-400 bg-dark-800 border border-dark-600 rounded-full px-2 py-0.5 tabular-nums">{{ work_tasks|length }}</span>
+            <h2 class="text-base font-bold text-work">Работа</h2>
+            <span class="text-xs font-bold text-ink-3 bg-surface border border-line rounded-full px-2 py-0.5 tabular-nums">{{ work_tasks|length }}</span>
         </div>
         {{ backlog_half(work_tasks, subtasks_map, _today) }}
     </section>
 
-    <section>
+    <section data-sphere="personal">
         <div class="flex items-center gap-2 mb-2.5 px-1">
-            <h2 class="text-base font-bold text-white">Личное</h2>
-            <span class="text-[12px] font-bold text-gray-400 bg-dark-800 border border-dark-600 rounded-full px-2 py-0.5 tabular-nums">{{ personal_tasks|length }}</span>
+            <h2 class="text-base font-bold text-personal">Личное</h2>
+            <span class="text-xs font-bold text-ink-3 bg-surface border border-line rounded-full px-2 py-0.5 tabular-nums">{{ personal_tasks|length }}</span>
         </div>
         {{ backlog_half(personal_tasks, subtasks_map, _today) }}
     </section>

@@ -82,7 +82,7 @@
     }
 
     function clr(v) {
-        return v > 0 ? 'text-emerald-400' : v < 0 ? 'text-red-400' : 'text-gray-600';
+        return v > 0 ? 'text-success' : v < 0 ? 'text-error' : 'text-ink-3';
     }
 
     function esc(s) {
@@ -130,7 +130,7 @@
 
         load: async function () {
             var root = document.getElementById('portfolioRoot');
-            if (root) root.classList.add('opacity-60');
+            if (root) root.classList.add('text-muted-state');
             try {
                 var pid = this.portfolioId;
                 var r1 = await fetch('/api/portfolios/' + pid + '/analytics', { credentials: 'same-origin' });
@@ -150,7 +150,7 @@
                     err.classList.remove('hidden');
                 }
             } finally {
-                if (root) root.classList.remove('opacity-60');
+                if (root) root.classList.remove('text-muted-state');
             }
         },
 
@@ -289,8 +289,8 @@
             var self = this;
             var btnCls = function (active) {
                 return active
-                    ? 'px-2.5 py-1 text-[10px] rounded border transition bg-yellow-600/20 text-yellow-300 border-yellow-600/40'
-                    : 'px-2.5 py-1 text-[10px] rounded border transition bg-dark-700 text-gray-400 border-dark-600 hover:border-dark-500';
+                    ? 'px-2.5 py-1 text-xs rounded border transition bg-selection text-warning border-warning'
+                    : 'px-2.5 py-1 text-xs rounded border transition bg-surface-2 text-ink-3 border-line hover:border-ink-3';
             };
             var html = years.map(function (y) {
                 return '<button type="button" data-year="' + y + '" class="' + btnCls(self.cfYear === parseInt(y, 10)) + '">' + y + '</button>';
@@ -318,14 +318,14 @@
             var prevBtn = document.getElementById('paBtnPrev');
             var yearBtn = document.getElementById('paBtnYear');
             var yoyBtn = document.getElementById('paYoY');
-            var activeCls = 'px-2.5 py-1 text-[10px] rounded-lg border transition font-medium bg-yellow-600/20 text-yellow-300 border-yellow-600/40';
-            var idleCls = 'px-2.5 py-1 text-[10px] rounded-lg border transition font-medium bg-dark-700 text-gray-400 border-dark-600';
+            var activeCls = 'px-2.5 py-1 text-xs rounded-lg border transition font-medium bg-selection text-warning border-warning';
+            var idleCls = 'px-2.5 py-1 text-xs rounded-lg border transition font-medium bg-surface-2 text-ink-3 border-line';
             if (prevBtn) prevBtn.className = (this.period === 'prevMonth' && !this.yoy) ? activeCls : idleCls;
             if (yearBtn) yearBtn.className = (this.period === 'curYear' && !this.yoy) ? activeCls : idleCls;
             if (yoyBtn) {
                 yoyBtn.className = this.yoy
-                    ? 'px-2.5 py-1 text-[10px] rounded-lg border transition font-medium border-yellow-600/40 bg-yellow-600/10 text-yellow-300'
-                    : 'px-2.5 py-1 text-[10px] rounded-lg border transition font-medium border-dark-600 text-gray-500 hover:text-yellow-300';
+                    ? 'px-2.5 py-1 text-xs rounded-lg border transition font-medium border-warning bg-selection text-warning'
+                    : 'px-2.5 py-1 text-xs rounded-lg border transition font-medium border-line text-ink-3 hover:text-warning';
             }
         },
 
@@ -367,17 +367,17 @@
             });
 
             function kpiCard(label, value, color) {
-                return '<div class="bg-dark-800 rounded-xl border border-dark-600 px-4 py-3">' +
-                    '<p class="text-[10px] text-gray-500 mb-1">' + label + '</p>' +
+                return '<div class="bg-surface rounded-xl border border-line px-4 py-3">' +
+                    '<p class="text-xs text-ink-3 mb-1">' + label + '</p>' +
                     '<p class="text-lg font-bold ' + color + '">' + value + '</p></div>';
             }
 
             el.innerHTML =
-                kpiCard('Баланс', balance != null ? fmtPlain(balance) + ' ₽' : '—', 'text-white') +
-                kpiCard('Δ мес', monthDelta != null ? fmtRub(monthDelta) : '—', monthDelta >= 0 ? 'text-emerald-400' : 'text-red-400') +
-                kpiCard('Δ год', yearDelta != null ? fmtRub(yearDelta) : '—', yearDelta >= 0 ? 'text-emerald-400' : 'text-red-400') +
-                kpiCard('Купоны YTD', fmtPlain(couponsYtd) + ' ₽', 'text-emerald-400') +
-                kpiCard('Дивиденды YTD', fmtPlain(dividendsYtd) + ' ₽', 'text-amber-400');
+                kpiCard('Баланс', balance != null ? fmtPlain(balance) + ' ₽' : '—', 'text-ink') +
+                kpiCard('Δ мес', monthDelta != null ? fmtRub(monthDelta) : '—', monthDelta >= 0 ? 'text-success' : 'text-error') +
+                kpiCard('Δ год', yearDelta != null ? fmtRub(yearDelta) : '—', yearDelta >= 0 ? 'text-success' : 'text-error') +
+                kpiCard('Купоны YTD', fmtPlain(couponsYtd) + ' ₽', 'text-success') +
+                kpiCard('Дивиденды YTD', fmtPlain(dividendsYtd) + ' ₽', 'text-warning');
         },
 
         renderSparkline: function () {
@@ -388,7 +388,7 @@
             var cutoff = this.getCutoff();
 
             if (snaps.length === 0) {
-                sparkDiv.innerHTML = '<p class="text-sm text-gray-500">Нет данных по балансу</p>';
+                sparkDiv.innerHTML = '<p class="text-sm text-ink-3">Нет данных по балансу</p>';
                 return;
             }
 
@@ -421,15 +421,15 @@
             }
 
             if (displaySnaps.length === 0) {
-                sparkDiv.innerHTML = '<p class="text-sm text-gray-500">Нет данных за период</p>';
+                sparkDiv.innerHTML = '<p class="text-sm text-ink-3">Нет данных за период</p>';
                 return;
             }
             if (displaySnaps.length === 1) {
                 sparkDiv.innerHTML =
-                    '<p class="text-[10px] text-gray-500 mb-1">Баланс</p>' +
+                    '<p class="text-xs text-ink-3 mb-1">Баланс</p>' +
                     '<div class="text-center py-2">' +
-                    '<p class="text-[10px] text-gray-500">' + esc(displaySnaps[0].date) + '</p>' +
-                    '<p class="text-xl font-bold text-white">' + fmtPlain(displaySnaps[0].balance) + ' ₽</p></div>';
+                    '<p class="text-xs text-ink-3">' + esc(displaySnaps[0].date) + '</p>' +
+                    '<p class="text-xl font-bold text-ink">' + fmtPlain(displaySnaps[0].balance) + ' ₽</p></div>';
                 return;
             }
 
@@ -440,13 +440,10 @@
             var yMin = Math.max(0, Math.floor((min - range * 0.15) / 1000) * 1000);
             var yMax = Math.ceil((max + range * 0.15) / 1000) * 1000;
             var yRange = yMax - yMin || 1;
-            // Подписи осей не мельче 11px. Ширина viewBox берётся по факту
-            // блока, поэтому единица viewBox = пиксель и 11 единиц читаются как
-            // 11px и на телефоне, и на широком экране (при фиксированных 600
-            // единицах подписи на узком экране сжимались в полтора раза).
-            var W = Math.max(320, Math.round(sparkDiv.clientWidth || 600));
+            // Подписи осей: единица viewBox соответствует пикселю контейнера.
+            var W = sparkDiv.clientWidth || 600;
             var H = 112, padL = 58, padR = 18, padT = 10, padB = 28;
-            var fs = 11;
+            var fs = 12;
             var cW = W - padL - padR, cH = H - padT - padB;
             var toX = function (i) { return padL + (i / (displaySnaps.length - 1)) * cW; };
             var toY = function (v) { return padT + cH - ((v - yMin) / yRange) * cH; };
@@ -456,16 +453,16 @@
                 var y = yMin + yRange * gi / 4;
                 var yp = toY(y);
                 var label = y >= 1000000 ? (y / 1e6).toFixed(1) + 'M' : y >= 1000 ? (y / 1000).toFixed(0) + 'k' : y;
-                gridHtml += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + yp + '" y2="' + yp + '" stroke="#374151" stroke-width="0.5" stroke-dasharray="3,3"/>' +
-                    '<text x="' + (padL - 6) + '" y="' + (yp + fs * 0.35) + '" fill="#6b7280" font-size="' + fs + '" text-anchor="end">' + label + '</text>';
+                gridHtml += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + yp + '" y2="' + yp + '" stroke="var(--line)" stroke-width="0.5" stroke-dasharray="3,3"/>' +
+                    '<text x="' + (padL - 6) + '" y="' + (yp + fs * 0.35) + '" fill="var(--ink-3)" font-size="' + fs + '" text-anchor="end">' + label + '</text>';
             }
             sparkDiv.innerHTML =
-                '<p class="text-[10px] text-gray-500 mb-2">Динамика баланса</p>' +
+                '<p class="text-xs text-ink-3 mb-2">Динамика баланса</p>' +
                 '<svg class="w-full" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" style="max-height:120px">' +
                 gridHtml +
-                '<polyline fill="none" stroke="#ca8a04" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="' + allPts + '"/>' +
-                '<text x="' + padL + '" y="' + (H - 6) + '" fill="#6b7280" font-size="' + fs + '">' + esc(displaySnaps[0].date) + '</text>' +
-                '<text x="' + (W - padR) + '" y="' + (H - 6) + '" fill="#6b7280" font-size="' + fs + '" text-anchor="end">' +
+                '<polyline fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="' + allPts + '"/>' +
+                '<text x="' + padL + '" y="' + (H - 6) + '" fill="var(--ink-3)" font-size="' + fs + '">' + esc(displaySnaps[0].date) + '</text>' +
+                '<text x="' + (W - padR) + '" y="' + (H - 6) + '" fill="var(--ink-3)" font-size="' + fs + '" text-anchor="end">' +
                 esc(displaySnaps[displaySnaps.length - 1].date) + '</text></svg>';
         },
 
@@ -539,8 +536,8 @@
         },
 
         _groupHeader: function (label, colCount) {
-            return "<tr class='border-b border-dark-700/50'>" +
-                "<td class='px-2 py-1 text-[9px] uppercase tracking-wide text-gray-500 font-semibold'>" +
+            return "<tr class='border-b border-line'>" +
+                "<td class='px-2 py-1 text-xs uppercase tracking-wide text-ink-3 font-semibold'>" +
                 esc(label) + '</td>' +
                 "<td colspan='" + (colCount - 1) + "'></td></tr>";
         },
@@ -550,11 +547,11 @@
         },
 
         _buildYearTable: function (instruments, summary, year) {
-            var h = "<table class='w-full text-[10px] min-w-[640px]'><thead><tr>";
-            h += "<th class='px-2 py-1.5 text-left text-gray-500'>Инструмент</th>";
-            h += "<th class='px-1.5 py-1.5 text-right text-gray-500 w-14'>∑</th>";
+            var h = "<table class='w-full text-xs min-w-[640px]'><thead><tr>";
+            h += "<th class='px-2 py-1.5 text-left text-ink-3'>Инструмент</th>";
+            h += "<th class='px-1.5 py-1.5 text-right text-ink-3 w-14'>∑</th>";
             for (var mi = 1; mi <= 12; mi++) {
-                h += "<th class='px-1.5 py-1.5 text-right text-gray-500'>" + MONTHS[mi - 1] + '</th>';
+                h += "<th class='px-1.5 py-1.5 text-right text-ink-3'>" + MONTHS[mi - 1] + '</th>';
             }
             h += '</tr></thead><tbody>';
 
@@ -566,23 +563,23 @@
                     h += this._incomeGroupHeader(instrType, 14);
                     prevType = instrType;
                 }
-                h += "<tr class='border-b border-dark-700/30 hover:bg-dark-700/30 cursor-pointer' data-instrument=\"" + esc(instr.name) + '">';
+                h += "<tr class='border-b border-line hover:bg-surface-2 cursor-pointer' data-instrument=\"" + esc(instr.name) + '">';
                 var shown = displayInstrumentName(instr.name);
                 var mat = (instrType === 'coupon' || instrType === 'redemption')
                     ? fmtMaturityMonthYear(instr.maturity_date)
                     : '';
                 var title = mat ? shown + ' · ' + mat : shown;
-                h += "<td class='px-2 py-1.5 text-gray-300' title=\"" + esc(title) + '">';
+                h += "<td class='px-2 py-1.5 text-ink-2' title=\"" + esc(title) + '">';
                 h += "<span class='pa-cf-name'>" + esc(shown);
                 if (mat) {
-                    h += " <span class='text-gray-500 whitespace-nowrap'>" + esc(mat) + '</span>';
+                    h += " <span class='text-ink-3 whitespace-nowrap'>" + esc(mat) + '</span>';
                 }
                 h += '</span></td>';
-                h += "<td class='px-1.5 py-1.5 text-right font-semibold text-emerald-400'>" + this._yearInstrumentTotal(instr, year).toLocaleString('ru-RU') + '</td>';
+                h += "<td class='px-1.5 py-1.5 text-right font-semibold text-success'>" + this._yearInstrumentTotal(instr, year).toLocaleString('ru-RU') + '</td>';
                 for (var mj = 1; mj <= 12; mj++) {
                     var ym2 = year + '-' + String(mj).padStart(2, '0');
                     var val = (instr.months && instr.months[ym2]) || 0;
-                    h += "<td class='px-1.5 py-1.5 text-right " + (val > 0 ? 'text-emerald-400' : 'text-gray-600') + "'>" +
+                    h += "<td class='px-1.5 py-1.5 text-right " + (val > 0 ? 'text-success' : 'text-ink-3') + "'>" +
                         (val > 0 ? val.toLocaleString('ru-RU') : '') + '</td>';
                 }
                 h += '</tr>';
@@ -610,39 +607,39 @@
         _buildYearTotals: function (summary, year) {
             var yr = this._yearSummary(summary, year);
             var rows = [
-                { key: 'deposits', label: 'Пополнения', hint: 'деньги, которые внесла на счёт', cls: 'text-blue-400' },
-                { key: 'coupons', label: 'Купоны', hint: 'выплаты по облигациям', cls: 'text-emerald-400' },
-                { key: 'dividends', label: 'Дивиденды', hint: 'выплаты по акциям', cls: 'text-amber-400' },
-                { key: 'redemptions', label: 'Погашения', hint: 'номинал вернулся на счёт', cls: 'text-purple-400' },
-                { key: 'taxes', label: 'Налоги', hint: 'НДФЛ с выплат', cls: 'text-red-400' },
-                { key: 'withdrawals', label: 'Выводы', hint: 'сняла со счёта', cls: 'text-red-400' },
+                { key: 'deposits', label: 'Пополнения', hint: 'деньги, которые внесла на счёт', cls: 'text-work' },
+                { key: 'coupons', label: 'Купоны', hint: 'выплаты по облигациям', cls: 'text-success' },
+                { key: 'dividends', label: 'Дивиденды', hint: 'выплаты по акциям', cls: 'text-warning' },
+                { key: 'redemptions', label: 'Погашения', hint: 'номинал вернулся на счёт', cls: 'text-personal' },
+                { key: 'taxes', label: 'Налоги', hint: 'НДФЛ с выплат', cls: 'text-error' },
+                { key: 'withdrawals', label: 'Выводы', hint: 'сняла со счёта', cls: 'text-error' },
             ];
             var visible = rows.filter(function (sr) { return yr[sr.key]; });
             if (visible.length === 0) return '';
 
             var cards = visible.map(function (sr) {
-                return '<div class="rounded-lg bg-dark-900 border border-dark-700 px-3 py-2">' +
-                    '<p class="text-[9px] uppercase tracking-wide text-gray-500">' + esc(sr.label) + '</p>' +
+                return '<div class="rounded-lg bg-surface border border-line px-3 py-2">' +
+                    '<p class="text-xs uppercase tracking-wide text-ink-3">' + esc(sr.label) + '</p>' +
                     '<p class="text-sm font-semibold tabular-nums ' + sr.cls + '">' +
                     Math.abs(yr[sr.key]).toLocaleString('ru-RU') + ' ₽</p>' +
-                    '<p class="text-[9px] text-gray-600 mt-0.5">' + esc(sr.hint) + '</p></div>';
+                    '<p class="text-xs text-ink-3 mt-0.5">' + esc(sr.hint) + '</p></div>';
             }).join('');
 
-            var h = '<div class="mt-4 pt-4 border-t border-dark-600">';
-            h += '<p class="text-[10px] font-semibold text-gray-300 mb-2">Итого по счёту за ' + year +
-                ' <span class="font-normal text-gray-600">— не бумаги, а весь счёт</span></p>';
+            var h = '<div class="mt-4 pt-4 border-t border-line">';
+            h += '<p class="text-xs font-semibold text-ink-2 mb-2">Итого по счёту за ' + year +
+                ' <span class="font-normal text-ink-3">— не бумаги, а весь счёт</span></p>';
             h += '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">' + cards + '</div>';
-            h += "<div class='overflow-x-auto'><table class='w-full text-[10px] min-w-[640px]'>";
-            h += "<thead><tr class='border-b border-dark-700'>";
-            h += "<th class='px-2 py-1.5 text-left text-gray-500'>Тип</th>";
-            h += "<th class='px-1.5 py-1.5 text-right text-gray-500'>за год</th>";
+            h += "<div class='overflow-x-auto'><table class='w-full text-xs min-w-[640px]'>";
+            h += "<thead><tr class='border-b border-line'>";
+            h += "<th class='px-2 py-1.5 text-left text-ink-3'>Тип</th>";
+            h += "<th class='px-1.5 py-1.5 text-right text-ink-3'>за год</th>";
             for (var mi = 1; mi <= 12; mi++) {
-                h += "<th class='px-1.5 py-1.5 text-right text-gray-500'>" + MONTHS[mi - 1] + '</th>';
+                h += "<th class='px-1.5 py-1.5 text-right text-ink-3'>" + MONTHS[mi - 1] + '</th>';
             }
             h += '</tr></thead><tbody>';
             for (var j = 0; j < visible.length; j++) {
                 var sr = visible[j];
-                h += "<tr class='border-b border-dark-700/40'>";
+                h += "<tr class='border-b border-line'>";
                 h += "<td class='px-2 py-1.5 " + sr.cls + "'>" + esc(sr.label) + '</td>';
                 h += "<td class='px-1.5 py-1.5 text-right font-semibold " + sr.cls + "'>" +
                     Math.abs(yr[sr.key]).toLocaleString('ru-RU') + '</td>';
@@ -668,9 +665,9 @@
         },
 
         _buildAllYearsTable: function (instruments, summary) {
-            var h = "<table class='w-full text-[10px]'><thead><tr>";
-            h += "<th class='px-2 py-1.5 text-left text-gray-500'>Инструмент</th>";
-            h += "<th class='px-2 py-1.5 text-right text-gray-500'>∑ за всё время</th>";
+            var h = "<table class='w-full text-xs'><thead><tr>";
+            h += "<th class='px-2 py-1.5 text-left text-ink-3'>Инструмент</th>";
+            h += "<th class='px-2 py-1.5 text-right text-ink-3'>∑ за всё время</th>";
             h += '</tr></thead><tbody>';
             var prevType = null;
             for (var i = 0; i < instruments.length; i++) {
@@ -680,18 +677,18 @@
                     h += this._incomeGroupHeader(instrType, 2);
                     prevType = instrType;
                 }
-                h += "<tr class='border-b border-dark-700/30 hover:bg-dark-700/30 cursor-pointer' data-instrument=\"" + esc(instr.name) + '">';
+                h += "<tr class='border-b border-line hover:bg-surface-2 cursor-pointer' data-instrument=\"" + esc(instr.name) + '">';
                 var shownAll = displayInstrumentName(instr.name);
                 var matAll = (instrType === 'coupon' || instrType === 'redemption')
                     ? fmtMaturityMonthYear(instr.maturity_date)
                     : '';
-                h += "<td class='px-2 py-1.5 text-gray-300'>";
+                h += "<td class='px-2 py-1.5 text-ink-2'>";
                 h += "<span class='pa-cf-name'>" + esc(shownAll);
                 if (matAll) {
-                    h += " <span class='text-gray-500 whitespace-nowrap'>" + esc(matAll) + '</span>';
+                    h += " <span class='text-ink-3 whitespace-nowrap'>" + esc(matAll) + '</span>';
                 }
                 h += '</span></td>';
-                h += "<td class='px-2 py-1.5 text-right font-semibold text-emerald-400'>" +
+                h += "<td class='px-2 py-1.5 text-right font-semibold text-success'>" +
                     (instr.total || 0).toLocaleString('ru-RU') + ' ₽</td></tr>';
             }
             h += '</tbody></table>';
@@ -704,7 +701,7 @@
             if (!el) return;
             var comp = this.composition;
             if (!comp || !comp.positions || comp.positions.length === 0) {
-                el.innerHTML = '<p class="text-sm text-gray-500 py-4">Нет данных о составе. Импортируйте отчёт брокера.</p>';
+                el.innerHTML = '<p class="text-sm text-ink-3 py-4">Нет данных о составе. Импортируйте отчёт брокера.</p>';
                 if (meta) meta.textContent = '';
                 return;
             }
@@ -752,13 +749,13 @@
         _buildCompositionGroupTable: function (group, rows, spaced) {
             var showMaturity = group === 'bond';
             var label = COMPOSITION_GROUP_LABELS[group] || COMPOSITION_GROUP_LABELS.other;
-            var h = "<p class='text-[9px] uppercase tracking-wide text-gray-500 font-semibold px-2 pb-1" +
+            var h = "<p class='text-xs uppercase tracking-wide text-ink-3 font-semibold px-2 pb-1" +
                 (spaced ? " pt-4" : "") + "'>" + esc(label) + '</p>';
-            h += "<table class='pa-comp-table w-full text-[11px]'>";
+            h += "<table class='pa-comp-table w-full text-xs'>";
             h += "<colgroup><col class='pa-comp-col-ticker'><col class='pa-comp-col-name'>" +
                 "<col class='pa-comp-col-pct'><col class='pa-comp-col-qty'>" +
                 "<col class='pa-comp-col-value'><col class='pa-comp-col-mat'></colgroup>";
-            h += "<thead><tr class='border-b border-dark-700 text-gray-500'>";
+            h += "<thead><tr class='border-b border-line text-ink-3'>";
             h += '<th class="px-2 py-2 text-left">Ticker</th>';
             h += '<th class="px-2 py-2 text-left">Название</th>';
             h += '<th class="px-2 py-2 text-right">Доля</th>';
@@ -767,17 +764,17 @@
             h += '<th class="px-2 py-2 text-left">' + (showMaturity ? 'Погашение' : '') + '</th>';
             h += '</tr></thead><tbody>';
             rows.forEach(function (p) {
-                h += "<tr class='border-b border-dark-700/30 hover:bg-dark-700/20 cursor-pointer' data-instrument=\"" +
+                h += "<tr class='border-b border-line hover:bg-surface-2 cursor-pointer' data-instrument=\"" +
                     esc(p.name) + '">';
-                h += '<td class="px-2 py-1.5 text-yellow-300/80 font-mono">' + esc(p.ticker || '—') + '</td>';
-                h += '<td class="px-2 py-1.5 text-gray-300">' + esc(p.name) + '</td>';
-                h += '<td class="px-2 py-1.5 text-right text-gray-400 tabular-nums">' +
+                h += '<td class="px-2 py-1.5 text-warning font-mono">' + esc(p.ticker || '—') + '</td>';
+                h += '<td class="px-2 py-1.5 text-ink-2">' + esc(p.name) + '</td>';
+                h += '<td class="px-2 py-1.5 text-right text-ink-3 tabular-nums">' +
                     (p.weight_pct != null ? p.weight_pct.toFixed(1) + '%' : '—') + '</td>';
-                h += '<td class="px-2 py-1.5 text-right text-gray-300 tabular-nums">' +
+                h += '<td class="px-2 py-1.5 text-right text-ink-2 tabular-nums">' +
                     (p.quantity != null ? p.quantity.toLocaleString('ru-RU') : '—') + '</td>';
-                h += '<td class="px-2 py-1.5 text-right text-white tabular-nums">' +
+                h += '<td class="px-2 py-1.5 text-right text-ink tabular-nums">' +
                     (p.market_value != null ? fmtPlain(p.market_value) + ' ₽' : '—') + '</td>';
-                h += '<td class="px-2 py-1.5 text-gray-500">' +
+                h += '<td class="px-2 py-1.5 text-ink-3">' +
                     (showMaturity ? esc(fmtMaturityMonthYear(p.maturity_date) || '—') : '') + '</td>';
                 h += '</tr>';
             });
@@ -795,9 +792,9 @@
             }
             if (rows.length === 0) {
                 el.innerHTML =
-                    '<div class="rounded-lg border border-dashed border-dark-600 px-4 py-5 text-center">' +
-                    '<p class="text-[11px] text-gray-400 tracking-wide">покупка → выплаты → выход = итог</p>' +
-                    '<p class="text-[11px] text-gray-600 mt-2">Пока пусто. Заполнится после продажи или погашения.</p>' +
+                    '<div class="rounded-lg border border-dashed border-line px-4 py-5 text-center">' +
+                    '<p class="text-xs text-ink-3 tracking-wide">покупка → выплаты → выход = итог</p>' +
+                    '<p class="text-xs text-ink-3 mt-2">Пока пусто. Заполнится после продажи или погашения.</p>' +
                     '</div>';
                 return;
             }
@@ -808,25 +805,25 @@
             var html = '<div class="space-y-2">';
             rows.forEach(function (row) {
                 var result = row.result;
-                var resultCls = result == null ? 'text-gray-500' : result >= 0 ? 'text-emerald-400' : 'text-red-400';
+                var resultCls = result == null ? 'text-ink-3' : result >= 0 ? 'text-success' : 'text-error';
                 var resultText = result == null ? '—' : fmtRub(result);
-                var accent = row.asset_type === 'bond' ? 'border-l-yellow-600/70' : 'border-l-amber-500/70';
+                var accent = row.asset_type === 'bond' ? 'border-l-work' : 'border-l-accent';
                 var exitLabel = row.exit_kind === 'buyback' ? 'выкуп'
                     : row.exit_kind === 'redemption' ? 'погашение' : 'продажа';
-                html += '<button type="button" class="w-full text-left rounded-lg bg-dark-800 border border-dark-700 border-l-2 ' +
-                    accent + ' px-4 py-3 hover:border-dark-500 transition" data-closed="' + esc(row.name) + '">';
+                html += '<button type="button" class="w-full text-left rounded-lg bg-surface border border-line border-l-2 ' +
+                    accent + ' px-4 py-3 hover:border-ink-3 transition" data-closed="' + esc(row.name) + '">';
                 html += '<div class="flex items-baseline justify-between gap-2 mb-2">';
-                html += '<p class="text-[13px] text-white font-medium truncate">' + esc(row.name) + '</p>';
-                html += '<p class="text-[10px] text-gray-500 shrink-0">' +
+                html += '<p class="text-[13px] text-ink font-medium truncate">' + esc(row.name) + '</p>';
+                html += '<p class="text-xs text-ink-3 shrink-0">' +
                     esc(typeLabel[row.asset_type] || '') +
                     (row.exit_kind ? ' · ' + esc(kindLabel[row.exit_kind] || row.exit_kind) : '') +
                     (row.closed_on ? ' · ' + esc(row.closed_on.substring(0, 7)) : '') +
                     '</p></div>';
                 html += '<div class="grid grid-cols-4 gap-2">';
-                html += self._closedCell('покупка', row.cost, 'text-gray-300');
-                html += self._closedCell('выплаты', row.income, 'text-amber-400');
-                html += self._closedCell(exitLabel, row.exit, 'text-gray-200');
-                html += '<div><p class="text-[9px] uppercase tracking-wider text-gray-600 mb-0.5">итог</p>' +
+                html += self._closedCell('покупка', row.cost, 'text-ink-2');
+                html += self._closedCell('выплаты', row.income, 'text-warning');
+                html += self._closedCell(exitLabel, row.exit, 'text-ink');
+                html += '<div><p class="text-xs uppercase tracking-wider text-ink-3 mb-0.5">итог</p>' +
                     '<p class="text-sm font-semibold tabular-nums ' + resultCls + '">' + resultText + '</p></div>';
                 html += '</div></button>';
             });
@@ -841,8 +838,8 @@
 
         _closedCell: function (label, value, cls) {
             var text = value == null ? '—' : Math.abs(value).toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ₽';
-            return '<div><p class="text-[9px] uppercase tracking-wider text-gray-600 mb-0.5">' + esc(label) + '</p>' +
-                '<p class="text-[12px] tabular-nums ' + cls + '">' + text + '</p></div>';
+            return '<div><p class="text-xs uppercase tracking-wider text-ink-3 mb-0.5">' + esc(label) + '</p>' +
+                '<p class="text-xs tabular-nums ' + cls + '">' + text + '</p></div>';
         },
 
         openDrilldown: async function (instrumentName, allYears) {
@@ -853,7 +850,7 @@
             if (!panel || !body) return;
 
             if (title) title.textContent = displayInstrumentName(instrumentName);
-            body.innerHTML = '<p class="text-gray-500 text-sm">Загрузка...</p>';
+            body.innerHTML = '<p class="text-ink-3 text-sm">Загрузка...</p>';
             panel.classList.remove('hidden');
 
             var yearParam = this.cfYear === 'all' ? '' : '&year=' + this.cfYear;
@@ -866,23 +863,23 @@
                 var data = await r.json();
                 var payments = data.payments || [];
                 if (payments.length === 0) {
-                    body.innerHTML = '<p class="text-gray-500 text-sm">Нет выплат за выбранный период</p>';
+                    body.innerHTML = '<p class="text-ink-3 text-sm">Нет выплат за выбранный период</p>';
                     return;
                 }
-                var html = "<table class='w-full text-[11px]'><thead><tr class='text-gray-500 border-b border-dark-700'>";
+                var html = "<table class='w-full text-xs'><thead><tr class='text-ink-3 border-b border-line'>";
                 html += '<th class="py-2 text-left">Дата</th><th class="py-2 text-left">Тип</th>';
                 html += '<th class="py-2 text-right">Сумма</th><th class="py-2 text-left">Описание</th></tr></thead><tbody>';
                 payments.forEach(function (p) {
-                    html += "<tr class='border-b border-dark-700/30'>";
-                    html += '<td class="py-1.5 text-gray-400 font-mono">' + esc(p.date) + '</td>';
-                    html += '<td class="py-1.5 text-gray-300">' + esc(FLOW_LABELS[p.type] || p.type) + '</td>';
+                    html += "<tr class='border-b border-line'>";
+                    html += '<td class="py-1.5 text-ink-3 font-mono">' + esc(p.date) + '</td>';
+                    html += '<td class="py-1.5 text-ink-2">' + esc(FLOW_LABELS[p.type] || p.type) + '</td>';
                     html += '<td class="py-1.5 text-right ' + clr(p.amount) + '">' + fmtRub(p.amount) + '</td>';
-                    html += '<td class="py-1.5 text-gray-400">' + esc(p.description || '') + '</td></tr>';
+                    html += '<td class="py-1.5 text-ink-3">' + esc(p.description || '') + '</td></tr>';
                 });
                 html += '</tbody></table>';
                 body.innerHTML = html;
             } catch (e) {
-                body.innerHTML = '<p class="text-red-400 text-sm">' + esc(e.message) + '</p>';
+                body.innerHTML = '<p class="text-error text-sm">' + esc(e.message) + '</p>';
             }
         },
 

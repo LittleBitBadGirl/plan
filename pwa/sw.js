@@ -25,6 +25,7 @@ const PRECACHE_URLS = [
     '/web/static/manifest.json',
     '/web/static/css/tailwind.css',
     '/web/static/css/style.css',
+    '/web/static/css/design.css',
     '/web/static/js/htmx.min.js',
     '/web/static/js/alpine.min.js',
     '/web/static/js/date-mask.js',
