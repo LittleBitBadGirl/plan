@@ -1,88 +1,42 @@
-"""Аналитика: сводка задач и поток (прилетело против закрытого).
-
-Блок «Анализ Гермеса» и всё, что его обслуживало, убрано 07.10.2026: Вера им не
-пользовалась, а карточка занимала верх страницы и показывала старый сохранённый
-отчёт. Вместе с блоком ушли запросы в ai_reports и приём результата от крона;
-таблица ai_reports и её данные оставлены как есть, схему не ломаем.
-
-Карьерный капитал и цикл живут своими страницами (/career, /cycle), здесь от них
-только ссылки.
-"""
-
-from fastapi import APIRouter, Request
+from datetime import date,timedelta
+from fastapi import APIRouter,Request,HTTPException,Header
 from fastapi.responses import HTMLResponse
-from sqlalchemy import select, func
-from datetime import date
-
+from app.web.deps import templates,get_flow_data
 from app.db.database import async_session
-from app.models.task import Task, task_is_active
-from app.models.category import Category
-from app.services.day_win_service import day_wins_summary
+from app.services import insights as ins
+from starlette.concurrency import run_in_threadpool
+router=APIRouter()
 
-from app.web.deps import (
-    templates,
-    get_flow_data,
-    get_productivity_insights,
-)
+def report(start,end):
+    with ins.db() as c:
+        c.execute('begin')
+        return ins.stats(c,str(start),str(end))
 
-router = APIRouter()
+@router.get('/stats')
+def stats_page(request:Request,start:date=None,end:date=None):
+    end=end or date.today()-timedelta(days=1);start=start or end-timedelta(days=29)
+    data=report(start,end)
+    return templates.TemplateResponse(request,'stats.html',{'request':request,'z':data},headers={'Cache-Control':'private, no-store'})
 
+@router.post('/stats/morning')
+def morning(x_planner:str=Header()):return ins.lock_day()
 
-@router.get("/stats", response_class=HTMLResponse)
-async def stats_page(request: Request, period: str = "month"):
-    """Статистика"""
-    async with async_session() as db:
-        # Общие показатели (всегда за все время)
-        completed_result = await db.execute(select(func.count(Task.id)).where(Task.status == "выполнена"))
-        total_completed = completed_result.scalar() or 0
+@router.get('/stats/morning')
+def current_morning():
+    with ins.db() as c:
+        r=c.execute('select ids from insight_days where day=?',(str(date.today()),)).fetchone()
+        return {'day':str(date.today()),'count':len(ins.json.loads(r[0])) if r else None}
 
-        active_result = await db.execute(select(func.count(Task.id)).where(task_is_active(), Task.status != "выполнена"))
-        total_active = active_result.scalar() or 0
+@router.post('/stats/mark')
+def mark(day:date,tid:int,extra:int,x_planner:str=Header()):
+    plans=report(day,day)['plans']
+    if not plans or tid not in plans[0]['left'] or (extra and extra not in plans[0]['extra']):raise HTTPException(422)
+    with ins.db() as c:c.execute('insert or replace into insight_links values(?,?,?)',(str(day),tid,extra))
+    return {'ok':True}
 
-        cat_stats_query = (
-            select(Category.name, func.count(Task.id))
-            .join(Task, Task.category_id == Category.id)
-            .where(Task.status == "выполнена")
-            .group_by(Category.name).order_by(func.count(Task.id).desc()).limit(3)
-        )
-        cat_stats_result = await db.execute(cat_stats_query)
-        category_distribution = cat_stats_result.all()
-
-        insights = await get_productivity_insights(db)
-        # Поток задач: сколько прилетает против того, сколько закрывается.
-        flow = await get_flow_data(db, "month")
-
-        # Карьерный капитал и цикл вынесены своими страницами (/career, /cycle):
-        # на аналитике от них остались ссылки, чтобы страница не превращалась
-        # в свалку и чтобы у каждого числа был один хозяин.
-
-        # Аналитика переносов по категориям
-        postpones_query = await db.execute(
-            select(Category.name, 
-                   func.count(Task.id).label("cnt"),
-                   func.sum(Task.postpones).label("total_postpones"),
-                   func.avg(Task.postpones).label("avg_postpones"))
-            .join(Task, Task.category_id == Category.id)
-            .where(Task.postpones > 0, Task.status != "выполнена", task_is_active())
-            .group_by(Category.name)
-            .order_by(func.sum(Task.postpones).desc())
-        )
-        postpones_stats = postpones_query.all()
-
-        # Дни без хвоста: память о днях, закрытых целиком (таблица day_wins).
-        wins = await day_wins_summary(db, date.today())
-
-    return templates.TemplateResponse(request, "stats.html", {
-        "request": request,
-        "total_completed": total_completed,
-        "total_active": total_active,
-        "category_distribution": category_distribution,
-        "insights": insights,
-        "flow": flow,
-        "wins": wins,
-        "postpones_stats": postpones_stats,
-    })
-
+@router.post('/stats/explain')
+async def ai(start:date,end:date,x_planner:str=Header(),tid:int=0):
+    return await ins.explain(await run_in_threadpool(report,start,end),tid)
 
 @router.get("/api/stats/flow", response_class=HTMLResponse)
 async def get_stats_flow(request: Request, period: str = "month"):

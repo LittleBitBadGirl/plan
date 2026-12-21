@@ -1,131 +1,32 @@
-{% extends "base.html" %}
-
-{% block title %}Аналитика — Планировщик{% endblock %}
-
-{% block content %}
-<div class="max-w-6xl mx-auto">
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-ink">Аналитика</h1>
-        <p class="text-ink-3 mt-1">Анализ вашей продуктивности</p>
-    </div>
-
-    <!-- Сводка: KPI + топ категорий + темп/неделя -->
-    <section class="bg-surface rounded-2xl border border-line shadow-xl mb-6 overflow-hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-3 border-b border-line">
-            <div class="grid grid-cols-2 lg:col-span-2 divide-x divide-line">
-                <a href="/"
-                   class="px-5 py-5 sm:px-8 sm:py-6 flex flex-col gap-1 group hover:bg-surface-2 transition-colors">
-                    <p class="text-xs font-bold text-ink-3 uppercase tracking-widest group-hover:text-work">В работе</p>
-                    <p class="text-4xl sm:text-5xl font-black text-work tabular-nums leading-none">{{ total_active }}</p>
-                </a>
-                <a href="/archive"
-                   class="px-5 py-5 sm:px-8 sm:py-6 flex flex-col gap-1 group hover:bg-surface-2 transition-colors">
-                    <p class="text-xs font-bold text-ink-3 uppercase tracking-widest group-hover:text-success">Выполнено</p>
-                    <p class="text-4xl sm:text-5xl font-black text-success tabular-nums leading-none">{{ total_completed }}</p>
-                </a>
-            </div>
-
-            {% if category_distribution %}
-            {% set max_val = category_distribution[0][1] %}
-            <div class="border-t lg:border-t-0 lg:border-l border-line px-4 py-4 sm:px-5 sm:py-5 flex flex-col justify-center min-h-0">
-                <div class="flex items-baseline justify-between gap-2 mb-3">
-                    <p class="text-xs font-bold text-ink-3 uppercase tracking-widest">Топ категорий</p>
-                    <p class="text-xs text-ink-3 shrink-0">закрытые</p>
-                </div>
-                <div class="space-y-2">
-                    {% for name, count in category_distribution %}
-                    <div class="flex items-center gap-2 min-w-0 rounded-lg bg-surface px-2.5 py-1.5">
-                        <span class="text-xs sm:text-xs text-ink-3 truncate flex-1 min-w-0" title="{{ name | noemoji }}">{{ name | noemoji }}</span>
-                        <span class="text-xs font-black text-ink tabular-nums shrink-0">{{ count }}</span>
-                        <div class="w-10 sm:w-14 bg-surface-2 rounded-full h-1 shrink-0">
-                            <div class="bg-progress h-full rounded-full" style="width: {{ (count / max_val * 100)|int }}%"></div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
-        </div>
-
-        <div class="px-4 py-4 sm:px-6 sm:py-5">
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                {% if insights.avg_workday %}
-                <div class="rounded-xl bg-surface border border-line px-3 py-2.5">
-                    <p class="text-xs text-ink-3 uppercase tracking-wide mb-0.5">Ср. темп</p>
-                    <p class="text-sm font-bold text-ink tabular-nums">~{{ insights.avg_workday }}<span class="text-ink-3 font-normal">/раб. день</span></p>
-                    <p class="text-xs text-ink-3 mt-0.5">{{ insights.avg_workdays }} раб. дней · {{ insights.avg_period }}</p>
-                </div>
-                {% endif %}
-                <div class="rounded-xl bg-surface border border-line px-3 py-2.5"
-                     title="Полных дней: 7, {{ insights.week_period }}. Считаются будни, закрытые корневые задачи без регулярных. Прошлое окно {{ insights.week_prev_period }}: {{ insights.completed_prev_7d }}.">
-                    <p class="text-xs text-ink-3 uppercase tracking-wide mb-0.5">7 дней</p>
-                    <p class="text-sm font-bold text-success tabular-nums">{{ insights.completed_7d }} <span class="text-ink-3 font-normal text-xs">закрыто</span></p>
-                    <p class="text-xs text-ink-3 mt-0.5">{{ insights.week_period }} · пн–пт</p>
-                </div>
-                <div class="rounded-xl bg-surface border border-line px-3 py-2.5"
-                     title="Закрыто за {{ insights.week_period }} (пн–пт) vs {{ insights.week_prev_period }}: {{ insights.completed_prev_7d }}">
-                    <p class="text-xs text-ink-3 uppercase tracking-wide mb-0.5">Δ неделя</p>
-                    <p class="text-sm font-bold tabular-nums {{ 'text-success' if insights.week_delta > 0 else 'text-error' if insights.week_delta < 0 else 'text-ink-3' }}">{{ insights.week_delta_label }}</p>
-                    <p class="text-xs text-ink-3 mt-0.5">к прошлой</p>
-                </div>
-                <div class="rounded-xl bg-surface border border-line px-3 py-2.5">
-                    <p class="text-xs text-ink-3 uppercase tracking-wide mb-0.5">30 дней</p>
-                    <p class="text-sm font-bold text-success tabular-nums">{{ insights.completed_30d }}</p>
-                    <p class="text-xs text-ink-3 mt-0.5">{{ insights.month_period }} · пн–пт</p>
-                </div>
-            </div>
-
-
-            <p class="text-xs text-ink-3 mt-4 pt-3 border-t border-line">
-                Все числа — закрытые корневые задачи без регулярных; сегодняшний неполный день в них не входит.
-                Окна: неделя {{ insights.week_period }}, прошлая {{ insights.week_prev_period }}, 30 дней {{ insights.month_period }}, темп {{ insights.avg_period }}.
-                Выходные на графике подсвечены; в цифрах темпа — только пн–пт.
-            </p>
-        </div>
-    </section>
-
-    <!-- Дни без хвоста: закрытые до последней задачи дни, подсвечены отдельно -->
-    {% if wins %}{% include "partials/day_wins_block.html" %}{% endif %}
-
-    <!-- Поток задач: прилетело против закрытого -->
-    {% include "partials/stats_flow.html" %}
-
-    <!-- Карьерный капитал и цикл вынесены отдельными страницами: на аналитике
-         от них остались только входы, чтобы у каждого числа был один хозяин. -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        <a href="/career" class="block bg-surface rounded-2xl border border-line hover:border-accent p-5 shadow-lg transition-all">
-            <h2 class="text-lg font-bold text-ink">Карьерный капитал</h2>
-            <p class="text-ink-3 text-xs mt-1">Закрытые задачи, которые работают на карьеру: список достижений и выгрузка в .md.</p>
-            <span class="inline-block mt-3 text-xs font-bold text-accent-ink">Открыть &rarr;</span>
-        </a>
-        <a href="/cycle" class="block bg-surface rounded-2xl border border-line hover:border-accent p-5 shadow-lg transition-all">
-            <h2 class="text-lg font-bold text-ink">Цикл — для врача</h2>
-            <p class="text-ink-3 text-xs mt-1">Длина и отклонения циклов, мазня, боли и готовый текст для врача.</p>
-            <span class="inline-block mt-3 text-xs font-bold text-accent-ink">Открыть &rarr;</span>
-        </a>
-    </div>
-
-
-    <!-- Аналитика переносов -->
-    {% if postpones_stats %}
-    <div class="mt-6 bg-surface rounded-2xl border border-line shadow-sm p-4 sm:p-6">
-        <h2 class="text-sm font-bold text-ink-2 tracking-wide mb-4">Переносы по категориям</h2>
-        <div class="space-y-2">
-            {% for row in postpones_stats %}
-            {% set cat_name = row[0] %}
-            {% set cnt = row[1] %}
-            {% set total = row[2] or 0 %}
-            {% set avg = (row[3] or 0)|round(1) %}
-            <div class="flex items-center justify-between text-xs">
-                <span class="text-ink-3 w-36 truncate">{{ cat_name }}</span>
-                <span class="text-warning tabular-nums w-12 text-right">{{ total }}×</span>
-                <span class="text-ink-3 tabular-nums w-16 text-right">{{ cnt }} задач</span>
-                <span class="text-ink-3 tabular-nums w-16 text-right">~{{ avg }}/задачу</span>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-    {% endif %}
-</div>
-
-{% endblock %}
+{% extends "base.html" %}{% block title %}Аналитика{% endblock %}{% block content %}
+<style>
+#ins{max-width:980px;margin:auto;color:var(--ink);font-size:15px;overflow-wrap:anywhere}#ins h1{font-size:28px;font-weight:750}#ins h2{font-size:18px;font-weight:700;margin-bottom:10px}#ins article{border:1px solid var(--line);background:var(--surface);padding:16px;border-radius:18px;margin:12px 0}#ins p,#ins small{display:block;color:var(--ink-2);margin:7px 0;white-space:pre-line}#ins small{font-size:13px}#ins .flexi{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}#ins :is(button,input,select,.ln){font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;max-width:100%;background:var(--surface);color:var(--ink)}#ins .active,#ins button:hover{border-color:#b45309;box-shadow:inset 0 -2px #b45309}#ins summary{cursor:pointer;padding:9px 0}#ins details{border-bottom:1px solid var(--line);padding-bottom:5px}#ins .gridi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,44%),1fr));gap:7px}#ins strong{font-size:24px;display:block;font-variant-numeric:tabular-nums}#ins a{text-decoration:underline;text-underline-offset:3px}#ins .heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}#ins .heat button{padding:7px 0;font-size:12px}#ins .line{height:5px;border-radius:9px;background:#b45309;margin:4px 0}#ins .muted{color:var(--ink-3)}#ins .scroll{max-height:380px;overflow:auto}#ins section[hidden]{display:none}
+</style>
+<div id="ins"><h1>Аналитика</h1><nav class="flexi" id="tabs"></nav><div class="flexi" id="ranges"></div>
+<form class="flexi" action="/stats"><input aria-label="С" required type="date" name="start" value="{{z.current.start}}" max="{{z.today}}"><input aria-label="По" required type="date" name="end" value="{{z.current.end}}" max="{{z.today}}"><button>Показать</button></form>
+<small>Дни по времени планера (МСК). Без подзадач и регулярных. В быстрых периодах — до вчера включительно.</small>
+<section id="overview"><article><h2>Что изменилось</h2><div class="gridi" id="numbers"></div><small id="compare"></small><p id="ai" aria-live="polite"></p><small>OpenRouter получает только сводные числа и даты. Повторный ответ для тех же данных берётся из кэша.</small></article><article><h2>Мой ритм</h2><div id="week"></div><details open><summary>Календарь · выполнено за день</summary><small>Чем темнее заливка акцентом, тем больше закрыто. ✓ — запись «День без хвоста». Нажми на дату для разбора.</small><div class="scroll"><div id="heat" class="heat"></div></div><div id="chosen"></div></details></article></section>
+<section id="plan" hidden><article><h2>Утренний план</h2><p>После выбора задач на <a href="/">дашборде</a> нажми «Зафиксировать утренний план» до начала работы. Учитываются только открытые задачи на этот день. Сохранённые в бэклог идеи не попадают в план.</p><div id="score"></div><a id="tod">Посмотреть сегодня →</a></article><article><h2>При какой нагрузке всё получается?</h2><div id="sizes"></div><small>Весь утренний список выполнен в тот же день. Только завершённые дни со снимком. Мало наблюдений — не повод выбирать норму.</small></article><article><h2>По дням</h2><small>Дополнительные — попали в день или закрыты после снимка. Вытеснение отмечаешь ты сама напротив незакрытой задачи. Перенос — назначение именно на следующий день, не сброс в бэклог.</small><div id="journal"></div></article></section>
+<section id="pool" hidden><article><h2>Бэклог сейчас · {{z.pool|length}}</h2><p>Это возможности, не долг. Здесь задачи без даты и с датой в будущем. Возраст — со дня создания.</p><div id="flow"></div><div id="ages"></div><button id="old">Разобрать залежавшиеся задачи</button><div id="review"></div></article><article><h2>Что я откладываю?</h2><small>По числу переносов за всё время среди задач в бэклоге. Это не диагноз. По кнопке в OpenRouter уйдут заголовок и число переносов, без описания. Задача не изменится.</small><div id="avoid"></div></article></section>
+<section id="balance" hidden><article><h2>Куда уходило внимание</h2><p>Доля выполненных задач, не затраченное время. Только твои категории, без догадок о ценности дел.</p><div id="cats"></div></article><article><a href="/cycle"><b>Цикл — для врача →</b></a><p>История и текст для врача. Не передаются в AI.</p></article></section>
+<section id="history" hidden><article><h2>История итогов</h2><p>Сравнивай полные периоды по темпу за календарный день. Неполные отрезки отмечены отдельно. Данные с {{z.first}}.</p><div id="hist"></div></article><article><a href="/career">Карьерный капитал →</a></article></section></div>
+<script>(()=>{
+const z={{z|tojson}},c=z.current,p=z.previous,$=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),date=d=>d.split('-').reverse().join('.'),shift=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),url=(a,b)=>`/stats?start=${a}&end=${b}`,sum=(xs,f)=>xs.reduce((v,x)=>v+f(x),0),pct=(a,b)=>b?Math.round(a*100/b)+'%':'—',edit=i=>`<a href="/tasks/${i}/edit?next=${encodeURIComponent(location.pathname+location.search+location.hash)}">${esc(z.names[i]||'#'+i)}</a>`,list=a=>a.map(i=>`<p>${edit(i)}</p>`).join(''),box=(t,b)=>`<details><summary>${t}</summary>${b}</details>`,metric=(n,l)=>`<div><strong>${n}</strong><small>${l}</small></div>`,post=async u=>{let r=await fetch(u,{method:'POST',headers:{'X-Planner':'1'}});if(!r.ok)throw Error();return r.json()},tabs={overview:'Обзор',plan:'Планирование',pool:'Бэклог',balance:'Баланс жизни',history:'Итоги'};
+function tab(){let k=Object.keys(tabs).find(x=>x===location.hash.slice(1))||'overview';for(let i in tabs){$(i).hidden=i!==k;$('tab'+i).classList.toggle('active',i===k)}document.querySelector('#ins form').action='/stats#'+k}
+for(let i in tabs){let b=document.createElement('button');b.id='tab'+i;b.textContent=tabs[i];b.onclick=()=>{history.replaceState(null,'','#'+i);tab()};$('tabs').append(b)}tab();window.addEventListener('hashchange',tab);
+for(let n of [7,30,90,365]){let b=document.createElement('button');b.textContent=n===365?'Год':n+' дней';if(c.start===shift(z.today,-n)&&c.end===shift(z.today,-1))b.className='active';b.onclick=()=>location.href=url(shift(z.today,-n),shift(z.today,-1))+location.hash;$('ranges').append(b)}
+$('numbers').innerHTML=metric(c.closed,'Выполнено')+metric(c.added,'Записано, включая идеи')+metric(c.same,'Из новых — в тот же день')+metric(c.wins,'Дней без хвоста');$('compare').textContent=`Ранее, ${date(p.start)} — ${date(p.end)}: ${p.start<z.first?'неполные данные':p.closed+' выполнено, '+p.added+' записано'}. ${c.end===z.today?'Сегодня ещё не закончилось.':''}`;
+async function ask(el,i=0){el.textContent='Готовлю разбор…';try{el.textContent=(await post(`/stats/explain?start=${c.start}&end=${c.end}&tid=${i}`)).text}catch{el.innerHTML='<button>AI недоступен · повторить</button>';el.firstChild.onclick=()=>ask(el,i)}}ask($('ai'));
+let labels=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],max=Math.max(1,...z.days.map(x=>x.done.length));$('week').innerHTML='<small>Среднее за такой день недели · выполнено / записано</small>'+labels.map((l,i)=>{let a=z.days.filter(d=>d.w===i&&d.day>=z.first&&d.day<z.today);return a.length?`<div>${l} · ${(sum(a,x=>x.done.length)/a.length).toFixed(1)} / ${(sum(a,x=>x.new.length)/a.length).toFixed(1)} <span class="muted">· ${a.length} дн.</span><div class="line" style="width:${pct(sum(a,x=>x.done.length),a.length*max)}"></div></div>`:''}).join('');
+$('heat').innerHTML=labels.map(l=>`<small>${l}</small>`).join('')+'<i></i>'.repeat(z.days[0].w)+z.days.map((d,i)=>`<button data-index="${i}" style="background:rgba(180,83,9,${.58*d.done.length/max})" title="${d.day}">${date(d.day).slice(0,5)}<br><b>${d.day<z.first?'—':d.done.length}${d.win?' ✓':''}</b></button>`).join('');$('heat').onclick=e=>{let d=z.days[e.target.closest('button')?.dataset.index];if(d){$('chosen').innerHTML=`<h2>${date(d.day)}</h2>Выполнено · ${d.done.length}${list(d.done)}`+box('Записано · '+d.new.length,list(d.new));$('chosen').scrollIntoView({block:'nearest'})}};
+$('tod').href=url(z.today,z.today)+'#plan';let a=z.plans.filter(x=>x.day<z.today),n=sum(a,x=>x.ids.length),m=n-sum(a,x=>x.left.length);$('score').innerHTML=n?`<p>За ${a.length} дн. со снимком: ${m} из ${n} выполнено (${pct(m,n)}). В среднем взято ${(n/a.length).toFixed(1)} в день.</p><p>Сверх плана ${sum(a,x=>x.extra.length)} · из них новых ${sum(a,x=>x.fresh.length)} · вытеснено по отметкам ${sum(a,x=>Object.keys(x.marked).length)} · на завтра ${sum(a,x=>x.moved.length)}</p>`:'Нет снимков завершённых дней за период. Прошлое не додумываю.';
+$('sizes').innerHTML=z.groups.map(([k,v,t])=>`<p>План: ${k} · закрыто целиком ${v} из ${t} дней (${pct(v,t)})</p>`).join('')||'Пока нет сравнения';
+$('journal').innerHTML=z.plans.map(x=>box(`${date(x.day)} · ${x.stamp} · ${x.ids.length-x.left.length}/${x.ids.length} · сверх плана ${x.extra.length}`,list(x.ids.filter(i=>!x.left.includes(i)))+box('Дополнительно · новых '+x.fresh.length,list(x.extra))+x.left.map(i=>`<p>${edit(i)} · ${x.moved.includes(i)?'на завтра':'не закрыто'}</p>`+(x.extra.length?`<select data-day="${x.day}" data-tid="${i}"><option value="0">Вытеснение не отмечено</option>${x.extra.map(j=>`<option value="${j}" ${x.marked[i]===j?'selected':''}>Вместо неё: ${esc(z.names[j])}</option>`).join('')}</select>`:'')).join(''))).join('');$('journal').onchange=async e=>{let b=e.target;try{await post(`/stats/mark?day=${b.dataset.day}&tid=${b.dataset.tid}&extra=${b.value}`);location.reload()}catch{alert('Не сохранено')}};
+const pool=z.pool,row=t=>`<p><a href="/tasks/${t.id}/edit?next=%2Fstats%23pool">${esc(t.title)}</a> · ${t.age} дн. · ${t.plan?date(t.plan):'без даты'} · переносов ${t.skips} · возвратов за период ${t.returns}</p>`,bucket=(l,a)=>box(l+' · '+a.length,a.map(row).join(''));
+$('flow').textContent=c.end<=z.tracking?'История входов и выходов начата '+date(z.tracking):`С ${date(c.start>z.tracking?c.start:shift(z.tracking,1))} по ${date(c.end)}: вошло ${z.flow[0]}, вышло ${z.flow[1]} (включая переход в план дня).`;
+$('ages').innerHTML=bucket('Без даты',pool.filter(t=>!t.plan))+bucket('На будущее',pool.filter(t=>t.plan))+[[0,7],[7,30],[30,90],[90,Infinity]].map(([a,b])=>bucket(a===90?'90+ дней':a+'–'+(b-1)+' дней',pool.filter(t=>t.age>=a&&t.age<b))).join('')+bucket('Не брались в день · созданы после '+date(z.tracking),pool.filter(t=>t.untouched))+bucket('Вернулись 2+ раза за период · учёт с '+date(z.tracking),pool.filter(t=>t.returns>=2));
+$('old').onclick=()=>$('review').innerHTML=pool.filter(t=>t.age>=30).map(row).join('')||'Нет задач старше 30 дней';
+$('avoid').innerHTML=pool.filter(t=>t.skips>0).sort((a,b)=>b.skips-a.skips).map(t=>`<article>${row(t)}<button data-help="${t.id}">Почему я откладываю? · AI</button><p></p></article>`).join('')||'Нет переносов';$('avoid').onclick=e=>{if(e.target.dataset.help)ask(e.target.nextElementSibling,e.target.dataset.help)};
+$('cats').innerHTML=[...new Set([...Object.keys(c.cats),...Object.keys(p.cats)])].map(k=>{let v=c.cats[k]||0;return box(`${esc(k)} · ${v} (${pct(v,c.closed)}) · ранее ${p.cats[k]||0}`,`<div class="line" style="width:${c.closed?pct(v,c.closed):'0'}"></div>`) }).join('')||'Нет закрытых задач';
+$('hist').innerHTML=['month','week'].map(u=>`<h2>${u==='month'?'Месяцы':'Недели'}</h2>`+z.history[u].map(h=>box(`${date(h.start)} — ${date(h.end)}${h.partial?' · часть':''} · ${h.closed} выполнено · ${h.pace}/день`,`<p>Записано ${h.added} · без хвоста ${h.wins} дн. · отметок привычек ${h.habits} · пересказов ${h.books}</p><p>${Object.entries(h.cats).map(([k,v])=>esc(k)+' '+v).join(' · ')}</p><a href="${url(h.start,h.end)}#overview">Разбор периода →</a>`)).join('')).join('');
+})();</script>{% endblock %}

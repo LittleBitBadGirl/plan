@@ -2694,3 +2694,18 @@ h3,
     border: 1px solid var(--line);
     border-radius: 8px;
 }
+
+@media (max-width: 640px) {
+  .ach-quick { padding: 8px; height: 100dvh; align-items: center; z-index: 120; }
+  .ach-quick__panel { min-width: 0; max-height: 100%; padding: 12px; overscroll-behavior: contain; }
+  .ach-quick__head { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin-bottom: 8px; }
+  .ach-quick__head-right { display: contents; }
+  .ach-quick__all { grid-row: 2; justify-self: start; }
+  .ach-quick__close { grid-area: 1 / 2; width: 44px; height: 44px; }
+  .ach-quick .acw-row { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+  .ach-quick .acw-row select, .ach-quick .acw-submit { min-width: 0; min-height: 44px; }
+  .ach-quick .acw-form textarea, .ach-quick .acw-row select { font-size: 16px; }
+  #amSnap { min-height: 44px; max-width: 100%; white-space: normal; }
+}
+
+@media (max-width: 640px) { main:has(#amSnap) { overflow-x: clip; min-width: 0; } }
