@@ -2684,3 +2684,13 @@ h3,
     color: var(--ink-2);
     text-decoration: underline;
 }
+/* Картинка из описания (![](/uploads/…) в task_description): во всю ширину
+   карточки, но не больше своей натуральной ширины. */
+.tdesc__img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 6px 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}

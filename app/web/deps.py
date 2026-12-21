@@ -689,6 +689,66 @@ def _linkify(text: str) -> Markup:
 
 templates.env.filters["linkify"] = _linkify
 
+# Картинки в описании задачи: ![подпись](/uploads/...) — только внутренняя
+# статика приложения, внешние URL картинками не становятся (чужой запрос из
+# карточки = трекинг и битая картинка без входа).
+# Кандидат ловится широко, а допустимость проверяет _valid_upload_image:
+# «/uploads/../tickets/a.png», «/uploads/x.pdf#a.png», «%2e%2e» и обратный
+# слеш браузер нормализует в чужой путь, поэтому такие ссылки остаются текстом.
+_IMAGE_CANDIDATE = re.compile(r"!\[([^\[\]]*)\]\((/uploads/[^\s<>\"')]+)\)")
+_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
+
+
+def _valid_upload_image(src: str) -> bool:
+    if not src.startswith("/uploads/") or any(ch in src for ch in "?#\\%"):
+        return False
+    segments = src[len("/uploads/"):].split("/")
+    if any(seg in ("", ".", "..") for seg in segments):
+        return False
+    name = segments[-1]
+    if "." not in name:
+        return False
+    stem, ext = name.rsplit(".", 1)
+    return bool(stem) and ext.lower() in _IMAGE_EXTENSIONS
+
+
+def _task_desc(text: str) -> Markup:
+    """Описание задачи: ссылки кликабельны, картинки из /uploads видны."""
+    if not text:
+        return Markup("")
+    parts: list[str] = []
+    pos = 0
+    for match in _IMAGE_CANDIDATE.finditer(text):
+        src = match.group(2)
+        if not _valid_upload_image(src):
+            continue
+        parts.append(str(_linkify(text[pos:match.start()])))
+        alt = match.group(1)
+        parts.append(
+            f'<img class="tdesc__img" src="{escape(src)}" alt="{escape(alt)}" loading="lazy">'
+        )
+        pos = match.end()
+    parts.append(str(_linkify(text[pos:])))
+    return Markup("".join(parts))
+
+
+templates.env.filters["task_desc"] = _task_desc
+
+
+def _strip_images(text: str) -> str:
+    """Описание без markdown-картинок — для двухстрочного превью."""
+    if not text:
+        return ""
+
+    def _repl(match: re.Match) -> str:
+        # Пробел, а не пустая строка: «До![](/uploads/a.png)После» не склеится.
+        return " " if _valid_upload_image(match.group(2)) else match.group(0)
+
+    return _IMAGE_CANDIDATE.sub(_repl, text)
+
+
+templates.env.filters["strip_images"] = _strip_images
+
 
 def _first_url(text: Optional[str]) -> str:
     """Первая ссылка в тексте — чтобы покупку можно было открыть по ссылке."""
