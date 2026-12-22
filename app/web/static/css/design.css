@@ -950,7 +950,7 @@ h3,
   }
   .dash-quick-42 form {
     width: 100%;
-    display: block;
+    display: flex;
   }
   .dash-quick-42 > div {
     width: 100%;
@@ -2604,8 +2604,14 @@ h3,
         flex: 1 1 auto;
     }
 }
+.dash-quick textarea:focus {
+    box-shadow: none;
+    outline-offset: 0;
+}
 .dash-quick__notice {
-    padding-left: 2px;
+    margin: 0;
+    overflow-wrap: anywhere;
+    padding: 2px 2px 0;
 }
 @media (min-width: 1024px) {
     .dash-quick textarea,
