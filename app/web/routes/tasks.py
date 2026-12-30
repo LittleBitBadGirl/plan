@@ -85,47 +85,14 @@ def _parse_due_date_form(value: str) -> Optional[date]:
 from app.services.ai_service import ai_service
 from app.services.postpones_service import apply_manual_plan
 
-
-
 @router.get("/tasks/strategy-2027", response_class=HTMLResponse)
 async def strategy_2027(request: Request):
     return templates.TemplateResponse(request, "strategy27.html", {}, headers={"Cache-Control": "private, no-store"})
 
-@router.get("/tasks", response_class=HTMLResponse)
-async def tasks_page(request: Request, status: Optional[str] = None):
-    """Все задачи"""
-    async with async_session() as db:
-        filters = [task_is_active(), Task.due_date != None]
-        if status:
-            filters.append(Task.status == status)
-        else:
-            # Закрытое не «мелькает» в списке: место закрытой задачи — Архив.
-            # Явный фильтр по статусу остаётся рабочим — можно посмотреть
-            # «выполнена» осознанно.
-            filters.append(Task.completed_at.is_(None))
-        result = await db.execute(
-            select(Task)
-            .options(selectinload(Task.category))
-            .where(*filters)
-            .order_by(Task.due_date.asc())
-        )
-        tasks = result.scalars().all()
-        categories = await get_categories_list()
 
-    return templates.TemplateResponse(request, "tasks.html", {
-        "request": request,
-        "tasks": tasks,
-        "categories": categories,
-        "total": len(tasks),
-        "status_filter": status,
-        "category_id_filter": None,
-        "from_date_filter": None,
-        "to_date_filter": None,
-        "has_prev": False,
-        "has_next": False,
-        "prev_offset": 0,
-        "next_offset": 0,
-    })
+@router.get("/tasks", include_in_schema=False)
+async def tasks_page():
+    return RedirectResponse(url="/backlog", status_code=303)
 
 
 # ---- Web CRUD form-data (перед {task_id} роутами!) ----

@@ -88,12 +88,10 @@
                         </a>
                     </div>
                     <div class="pnav__children" id="nav-dash-children" role="group" aria-label="Разделы дашборда">
-                        <a href="/tasks" @click="sidebarOpen = false"
-                           class="pnav__child {% if p == '/tasks' or p.startswith('/tasks/') %}is-active{% endif %}">Задачи</a>
                         <div class="pnav__children" id="nav-tasks-children" role="group" aria-label="Вкладки раздела задач">
 <a href="/tasks/strategy-2027" @click="sidebarOpen = false" class="pnav__child {% if p == '/tasks/strategy-2027' %}is-active{% endif %}">Стратегия 2027</a>
                             <a href="/backlog" @click="sidebarOpen = false"
-                               class="pnav__child {% if on_backlog and v not in ('calendar', 'categories') %}is-active{% endif %}">Бэклог</a>
+                               class="pnav__child {% if (on_backlog and v not in ('calendar', 'categories')) or p == '/tasks/new' or (p.startswith('/tasks/') and p.endswith('/edit')) %}is-active{% endif %}">Бэклог</a>
                             <a href="/backlog?view=calendar" @click="sidebarOpen = false"
                                class="pnav__child {% if on_backlog and v == 'calendar' %}is-active{% endif %}">Календарь</a>
                             <a href="/backlog?view=categories" @click="sidebarOpen = false"
