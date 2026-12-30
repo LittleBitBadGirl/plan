@@ -2,14 +2,14 @@
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Literal
 
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.category import Category
-from app.models.task import Task, task_is_active
+from app.models.task import Task, task_is_active, task_is_open
 from app.services.ai_service import ai_service
 from app.web.deps import dashboard_task_order_by, get_today_stats
 
@@ -70,10 +70,10 @@ def parse_time_from_title(title: str) -> tuple[str, time | None]:
 
 
 def today_open_tasks_filter(today: date | None = None) -> list:
-    """Активные корневые задачи на сегодня (как дашборд)."""
+    """Активные корневые задачи на сегодня (как дашборд: по planned_for; due_date — для старых строк)."""
     today = today or date.today()
     return [
-        Task.due_date == today,
+        or_(Task.planned_for == today, Task.due_date == today),
         task_is_active(),
         Task.status.in_(["новая", "в_работе"]),
         Task.parent_task_id == None,
@@ -82,13 +82,15 @@ def today_open_tasks_filter(today: date | None = None) -> list:
     ]
 
 
-def backlog_tasks_filter() -> list:
-    """Корневые задачи бэклога."""
+def backlog_tasks_filter(today: date | None = None) -> list:
+    """Корневые задачи бэклога (как веб: не взято на день или взято на будущий день)."""
+    today = today or date.today()
     return [
         task_is_active(),
-        Task.due_date == None,
+        or_(Task.planned_for.is_(None), Task.planned_for > today),
         Task.parent_task_id == None,
-        Task.status.in_(["новая", "в_работе", "отложена"]),
+        task_is_open(),
+        Task.source.is_distinct_from("recurring"),
         Task.item_kind == "task",
     ]
 
@@ -103,11 +105,22 @@ async def load_task_categories(db: AsyncSession) -> list[dict]:
     return [{"id": c.id, "name": c.name, "is_global": c.is_global} for c in categories]
 
 
+_DATE_WORD_RE = re.compile(r"(?<![А-Яа-яЁёA-Za-z])(послезавтра|завтра|сегодня)(?![А-Яа-яЁёA-Za-z])", re.IGNORECASE)
+_DATE_WORD_SHIFT = {"сегодня": 0, "завтра": 1, "послезавтра": 2}
+
+
+def _date_word_shift(text: str) -> int | None:
+    """Слово-дата отдельным словом: «завтрак» — это не «завтра»."""
+    m = _DATE_WORD_RE.search(text)
+    if not m:
+        return None
+    return _DATE_WORD_SHIFT[m.group(1).lower()]
+
+
 def _strip_date_words(text: str) -> str:
-    clean = text
-    for word in ["завтра", "сегодня", "послезавтра"]:
-        clean = clean.replace(word, "").replace(word.capitalize(), "").strip()
-    return clean
+    """Убрать слово-дату из заголовка целиком (по границам слова)."""
+    cleaned = _DATE_WORD_RE.sub(" ", text)
+    return re.sub(r"\s{2,}", " ", cleaned).strip()
 
 
 async def create_task_from_text(
@@ -128,6 +141,7 @@ async def create_task_from_text(
         target = "backlog"
 
     clean_title, due_time = parse_time_from_title(text)
+    day_shift = _date_word_shift(clean_title)
     clean_title = _strip_date_words(clean_title) or text
 
     # Категория и теги НЕ проставляются ботом — кривая AI-категоризация убрана.
@@ -135,8 +149,10 @@ async def create_task_from_text(
     # обучением на правках). Бот лишь быстро кладёт задачу.
     if target == "backlog":
         task_due_date = None
+        task_planned = None
     else:
-        task_due_date = date.today()
+        task_due_date = date.today() + timedelta(days=day_shift or 0)
+        task_planned = task_due_date
 
     dup_filters = [
         Task.title == clean_title,
@@ -144,9 +160,9 @@ async def create_task_from_text(
         Task.parent_task_id == None,
     ]
     if target == "backlog":
-        dup_filters.append(Task.due_date == None)
+        dup_filters.append(Task.planned_for.is_(None))
     else:
-        dup_filters.append(Task.due_date == task_due_date)
+        dup_filters.append(or_(Task.planned_for == task_planned, Task.due_date == task_due_date))
 
     dup = await db.execute(select(Task).where(*dup_filters))
     if dup.scalar_one_or_none():
@@ -158,6 +174,7 @@ async def create_task_from_text(
         category_id=None,
         source=source,
         due_date=task_due_date,
+        planned_for=task_planned,
         due_time=due_time if target == "today" else None,
         status="новая",
     )
@@ -203,7 +220,7 @@ async def plan_task_for_today(db: AsyncSession, task_id: int) -> Task | None:
     if not task:
         return None
     task.due_date = date.today()
-    task.postpones = 0
+    task.planned_for = date.today()
     task.status = "новая"
     await db.commit()
     return task
@@ -239,7 +256,12 @@ async def find_tasks_to_complete(db: AsyncSession, task_name: str) -> list[Task]
             Task.parent_task_id == None,
             Task.item_kind == "task",
             Task.title.ilike(pattern),
-            or_(Task.due_date == today, Task.due_date == None),
+            or_(
+                Task.planned_for == today,
+                Task.planned_for.is_(None),
+                Task.due_date == today,
+                Task.due_date.is_(None),
+            ),
         )
     )
     return list(result.scalars().all())

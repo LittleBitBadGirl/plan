@@ -9,7 +9,6 @@ from app.config import settings
 # Пути без токена (health, статика, OpenAPI)
 PUBLIC_PREFIXES = (
     "/web/static",
-    "/uploads",
     "/pwa",  # офлайн-слой PWA: service worker, скрипт очереди, офлайн-заглушка
 )
 PUBLIC_EXACT = {

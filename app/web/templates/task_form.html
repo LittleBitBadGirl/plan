@@ -74,6 +74,7 @@
                         {% for cat in categories %}
                             {% if cat.is_global %}
                             <optgroup label="{{ cat.name }}">
+                                <option value="{{ cat.id }}" {% if task and task.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
                                 {% for subcat in categories %}
                                     {% if subcat.parent_id == cat.id %}
                                     <option value="{{ subcat.id }}" {% if task and task.category_id == subcat.id %}selected{% endif %}>
@@ -148,8 +149,18 @@
                 <label class="block text-sm font-medium text-ink-2 mb-2">
                     Куда задачу
                 </label>
-                {% set _on_today = task and task.planned_for == today %}
+                {% set _pf = task.planned_for if task else none %}
+                {% set _on_today = _pf == today %}
+                {% set _on_future = _pf and _pf > today %}
                 <div class="grid grid-cols-2 gap-2">
+                    {% if _on_future %}
+                    <label class="cursor-pointer col-span-2">
+                        <input type="radio" name="where" value="keep" class="peer sr-only" checked>
+                        <span class="block text-center px-4 py-3 rounded-lg border border-line bg-surface-2 text-ink-2 font-medium text-sm transition-colors peer-checked:border-accent peer-checked:bg-selection peer-checked:text-ink">
+                            Оставить на {{ _pf.strftime('%d.%m') }}
+                        </span>
+                    </label>
+                    {% endif %}
                     <label class="cursor-pointer">
                         <input type="radio" name="where" value="today" class="peer sr-only"
                                {% if _on_today %}checked{% endif %}>
@@ -159,7 +170,7 @@
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="where" value="backlog" class="peer sr-only"
-                               {% if not _on_today %}checked{% endif %}>
+                               {% if not _on_today and not _on_future %}checked{% endif %}>
                         <span class="block text-center px-4 py-3 rounded-lg border border-line bg-surface-2 text-ink-2 font-medium text-sm transition-colors peer-checked:border-accent peer-checked:bg-selection peer-checked:text-ink">
                             В бэклог
                         </span>

@@ -3,7 +3,7 @@ import hashlib
 from datetime import date, datetime
 from pathlib import Path
 
-from aiogram import Router, F, Bot
+from aiogram import Router, F, Bot, BaseMiddleware
 from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
 from aiogram.filters import Command
 from sqlalchemy import select
@@ -35,6 +35,31 @@ import httpx
 import re
 
 router = Router()
+
+# Названия задач для кнопки «Добавить как новую» (в callback_data не влезает).
+_PENDING_NEW: dict[int, str] = {}
+
+
+class OwnerOnlyMiddleware(BaseMiddleware):
+    """Пропускать только чат владельца (telegram_admin_chat_id).
+
+    Раньше бот отвечал любому, кто его нашёл: видел /tasks и /plan, создавал
+    и закрывал задачи. Чужие сообщения молча игнорируем (не отвечаем, чтобы
+    не раскрывать, что бот живой).
+    """
+
+    async def __call__(self, handler, event, data):
+        admin = settings.telegram_admin_chat_id
+        chat = getattr(event, "chat", None)
+        if chat is None:
+            chat = getattr(getattr(event, "message", None), "chat", None)
+        if admin and getattr(chat, "id", None) != admin:
+            app_logger.warning(
+                "Чужой чат %s — сообщение боту проигнорировано",
+                getattr(chat, "id", None),
+            )
+            return None
+        return await handler(event, data)
 
 # Слова-маркеры завершения задачи
 _DONE_WORDS = (
@@ -218,8 +243,11 @@ async def _complete_task_by_name(task_name: str, message: Message) -> None:
         matches = await find_tasks_to_complete(db, task_name)
 
     if not matches:
+        # Название держим в памяти процесса: в callback_data оно не влезает.
+        chat_id = message.chat.id
+        _PENDING_NEW[chat_id] = task_name
         kb = InlineKeyboardMarkup(inline_keyboard=[[
-            InlineKeyboardButton(text="➕ Добавить как новую", callback_data=f"add_new:{task_name[:60]}"),
+            InlineKeyboardButton(text="➕ Добавить как новую", callback_data="add_new"),
             InlineKeyboardButton(text="❌ Отмена", callback_data="cancel_action"),
         ]])
         await message.answer(
@@ -306,10 +334,19 @@ async def cb_complete_task(callback: CallbackQuery):
     await callback.answer()
 
 
-@router.callback_query(F.data.startswith("add_new:"))
+@router.callback_query(F.data == "add_new")
 async def cb_add_new_task(callback: CallbackQuery):
-    """Добавить задачу как новую (из кнопки 'не найдено')"""
-    task_name = callback.data.split(":", 1)[1]
+    """Добавить задачу как новую (из кнопки 'не найдено').
+
+    Название не едет в callback_data (лимит Telegram — 64 байта, кириллица
+    вдвое длиннее и длинные имена роняли кнопку); оно лежит в памяти процесса
+    по чату до нажатия.
+    """
+    chat_id = callback.message.chat.id if callback.message else callback.from_user.id
+    task_name = _PENDING_NEW.pop(chat_id, None)
+    if not task_name:
+        await callback.answer("Название потерялось — напиши задачу ещё раз", show_alert=True)
+        return
     await callback.message.edit_text(f"➕ Добавляю «{task_name}»...")
     await _process_and_create_task(task_name, callback.message, source="telegram")
     await callback.answer()

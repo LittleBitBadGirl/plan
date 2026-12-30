@@ -72,6 +72,13 @@ async def lifespan(app: FastAPI):
     # Перенос просроченных задач при запуске
     rollover_result = await rollover_overdue_tasks()
 
+    # Догоняющая генерация периодических: если в 00:05 сервер спал, вхождения
+    # на сегодня не создались бы до следующего года… точнее, до завтра.
+    try:
+        await generate_recurring_tasks()
+    except Exception as e:
+        app_logger.warning(f"Recurring generation on startup skipped: {e}")
+
     # APScheduler — фоновые задачи
     scheduler = AsyncIOScheduler()
 

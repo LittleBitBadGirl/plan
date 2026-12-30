@@ -78,7 +78,11 @@ def _parse_due_date_form(value: str) -> Optional[date]:
             return date.fromisoformat(raw)
         day, month = _parse_ddmm(raw)
         today = date.today()
-        return date(today.year, month, day)
+        parsed = date(today.year, month, day)
+        # «05.01» 30 декабря — это будущий январь, а не прошлый.
+        if parsed < today:
+            parsed = date(today.year + 1, month, day)
+        return parsed
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=400, detail="Неверный формат даты (ДД.ММ)") from exc
 
@@ -244,7 +248,11 @@ async def task_web_edit(
             task.size = size if size in ("L", "XL") else None
         if where is not None:
             # Перевод между днём и бэклогом из формы редактирования.
-            task.planned_for = date.today() if where == "today" else None
+            # «keep» — задача с будущим днём (из «⋯»): день не трогаем.
+            if where == "today":
+                task.planned_for = date.today()
+            elif where == "backlog":
+                task.planned_for = None
 
         if status is not None:
             # Форму можно прислать руками: чужое слово (`open`, `done`) — в
@@ -269,6 +277,8 @@ async def task_web_edit(
                     # снимает: иначе задача со статусом «новая» осталась бы
                     # невидимой.
                     task.is_archived = False
+                    if task.planned_for and task.planned_for < date.today():
+                        task.planned_for = None  # прошлый день — в бэклог
         await db.commit()
 
     # Возвращаем туда, откуда пришли: из бэклога (с его фильтром) — в бэклог,

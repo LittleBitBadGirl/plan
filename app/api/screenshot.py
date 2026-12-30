@@ -27,7 +27,7 @@ async def upload_screenshot(
     uploads_dir = settings.uploads_dir / "screenshots"
     uploads_dir.mkdir(parents=True, exist_ok=True)
 
-    file_path = uploads_dir / file.filename
+    file_path = uploads_dir / Path(file.filename or "screenshot.jpg").name
     with open(file_path, "wb") as f:
         shutil.copyfileobj(file.file, f)
 

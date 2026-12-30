@@ -451,6 +451,9 @@ async def _apply_one(
         task.status = "новая"
         task.completed_at = None
         task.overdue_since = None  # вернули из архива — отсчёт просрочки с нуля
+        if task.planned_for and task.planned_for < date.today():
+            # Прошлый день не тянем: иначе задача скрыта до ночи и получает переносы.
+            task.planned_for = None
         await _remember(db, client_uuid, kind, task.id, payload, "applied")
         return {
             "client_uuid": client_uuid,

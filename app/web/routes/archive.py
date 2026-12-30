@@ -45,6 +45,9 @@ async def restore_task(task_id: int):
             task.status = "новая"
             task.completed_at = None
             task.overdue_since = None  # вернули из архива — отсчёт просрочки с нуля
+            if task.planned_for and task.planned_for < date.today():
+                # Прошлый день не тянем: иначе задача скрыта до ночи и получает переносы.
+                task.planned_for = None
             await db.commit()
             # Возвращаем пустой блок, чтобы HTMX удалил строку из таблицы
             return HTMLResponse(f'<div id="archive-task-{task_id}" class="hidden"></div>')

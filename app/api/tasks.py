@@ -259,6 +259,8 @@ async def update_task(
                 # статусом «новая» осталась бы невидимой (все списки идут через
                 # task_is_active). Так же делает оффлайн-очередь при возврате.
                 task.is_archived = False
+                if task.planned_for and task.planned_for < date.today():
+                    task.planned_for = None  # прошлый день — в бэклог
 
     await db.flush()
     await db.refresh(task)

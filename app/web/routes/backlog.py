@@ -10,7 +10,7 @@ import re
 import json
 
 from app.db.database import async_session
-from app.models.task import Task, task_is_active
+from app.models.task import Task, task_is_active, task_is_open
 from app.models.category import Category
 from app.models.recurring import RecurringTask
 from app.models.shopping import ShoppingItem
@@ -56,6 +56,7 @@ def _backlog_where(side: Optional[str] = None) -> list:
     """
     where = [
         task_is_active(),
+        task_is_open(),
         planned_ahead_filter(),
         Task.parent_task_id == None,
         Task.source.is_distinct_from("recurring"),
@@ -296,6 +297,13 @@ async def make_task_recurring(
         if not task:
             return HTMLResponse(f'<div id="task-{task_id}" class="hidden"></div>')
 
+        # 1.5. «Еженедельно» без дней — шаблон, который никогда не сработает.
+        if recurrence_type == "weekly" and not recurrence_days:
+            return HTMLResponse(
+                f'<div id="task-{task_id}" class="px-3 py-2 text-xs text-error">'
+                f'Отметь хотя бы один день недели — иначе повтор не сработает.</div>'
+            )
+
         # 2. Проверка на дубликат (title + recurrence_type)
         existing = await db.execute(
             select(RecurringTask).where(
@@ -304,10 +312,12 @@ async def make_task_recurring(
             )
         )
         if existing.scalar_one_or_none():
-            # Если уже есть такой шаблон, просто удаляем задачу из бэклога
-            await delete_tasks_hard(db, task)
-            await db.commit()
-            return HTMLResponse(f'<div id="task-{task_id}" class="hidden"></div>')
+            # Раньше задача молча удалялась, а нового повтора не появлялось.
+            # Оставляем задачу в бэклоге и говорим, что шаблон уже есть.
+            return HTMLResponse(
+                f'<div id="task-{task_id}" class="px-3 py-2 text-xs text-error">'
+                f'Шаблон «{task.title}» с таким повтором уже есть — задача осталась в бэклоге.</div>'
+            )
 
         # 3. Создаем RecurringTask
         recurring = RecurringTask(
@@ -381,6 +391,10 @@ async def plan_task_date(
         target = _parse_due_date_form(planned_for)
         if target is None:
             await return_to_backlog(db, task)
+        elif target < date.today():
+            # Прошлый день из «⋯» — ловушка: задача до ночи не видна нигде,
+            # а потом получает переносы за все прошедшие дни. Не принимаем.
+            raise HTTPException(status_code=400, detail="Дата в прошлом")
         else:
             await take_to_day(db, task, target)
         await db.commit()

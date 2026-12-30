@@ -49,7 +49,10 @@ def recurring_applies_on_date(template: RecurringTask, day: date) -> bool:
         days = parse_recurrence_days(template.recurrence_days)
         return bool(days) and weekday_name(day) in days
     if rtype == "monthly":
-        return day.day == template.start_date.day
+        # 31-е в коротком месяце — последний день месяца, а не пропуск.
+        import calendar
+        last_day = calendar.monthrange(day.year, day.month)[1]
+        return day.day == min(template.start_date.day, last_day)
     if rtype == "custom":
         interval = template.recurrence_interval or 1
         if interval <= 0:
