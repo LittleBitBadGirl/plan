@@ -55,6 +55,11 @@ async def _link_retellings_job() -> None:
 async def lifespan(app: FastAPI):
     """Lifespan: инициализация БД и seed категорий"""
     app_logger.info("🚀 Запуск планировщика задач...")
+
+    # Пустой API_TOKEN выключает всю авторизацию — на VPS это недопустимо.
+    # В тестах/локально токена нет намеренно, поэтому только предупреждение.
+    if not settings.api_token.strip():
+        app_logger.warning("API_TOKEN не задан — веб и API без авторизации")
     
     # Startup
     await init_db()
@@ -155,12 +160,14 @@ app = FastAPI(
 
 app.add_middleware(ApiAuthMiddleware)
 
-# CORS
+# CORS: интерфейс живёт на том же домене, чужим origin'ам хватает чтения без
+# cookie. Раньше стояло allow_origins=["*"] + allow_credentials=True — браузеры
+# такой набор отклоняют, а по смыслу это раздача входа кому угодно.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "HEAD", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -272,13 +279,11 @@ async def global_exception_handler(request: Request, exc: Exception):
     except Exception:
         pass
     
+    # Наружу — только факт ошибки. Трейсбек и путь к debug-файлу остаются
+    # в логе и в uploads/last_error.txt (uploads теперь под авторизацией).
     return JSONResponse(
         status_code=500,
-        content={
-            "detail": msg,
-            "traceback": tb,
-            "debug_file": "/uploads/last_error.txt",
-        },
+        content={"detail": "Внутренняя ошибка сервера"},
     )
 
 
