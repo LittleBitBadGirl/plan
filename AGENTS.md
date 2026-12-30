@@ -156,7 +156,9 @@ pytest tests/ -q
 ## Git-воркфлоу (обязательно)
 
 - **Пушь напрямую в `main`.** НЕ создавай feature-ветки (`cursor/...`, `fix/...` и т.п.), если Вера явно не попросила отдельную ветку.
-- Порядок: `git checkout main` → `git pull` → правки → `git add -A` → `git commit -m "..."` → `git push origin main`.
+- Порядок: `git checkout main` → `git pull origin main` → правки → `git add <явные файлы>` → `git commit -m "..."` → `git push origin main`.
+- **`git add -A` не использовать:** в рабочем дереве бывают `.env.bak-*` с ключами и `planner.db`, GitHub push protection отклоняет такой пуш (GH013). Перечисляй файлы явно и проверяй `git show --stat HEAD`.
+- Любую правку — через коммит и пуш в `main`. Файл, поправленный прямо на сервере и не запушенный, исчезнет при следующем деплое: GH Actions делает `git reset --hard origin/main`.
 - Если оказался не на `main` — сначала `git checkout main`.
 - Перед началом работы всегда `git pull origin main`, чтобы не конфликтовать.
 
