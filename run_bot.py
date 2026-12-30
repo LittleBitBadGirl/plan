@@ -2,7 +2,7 @@ import asyncio
 import logging
 from aiogram import Bot, Dispatcher
 from app.config import settings
-from app.bot.handlers import router, send_daily_plan
+from app.bot.handlers import router, send_daily_plan, OwnerOnlyMiddleware
 from app.db.database import init_db
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -23,6 +23,9 @@ async def main():
     
     # Подключение роутера с обработчиками
     dp.include_router(router)
+    # Бот слушает только чат владельца: чужие сообщения отбрасываются сразу.
+    dp.message.outer_middleware(OwnerOnlyMiddleware())
+    dp.callback_query.outer_middleware(OwnerOnlyMiddleware())
     
     # Настройка планировщика для утреннего пуша
     scheduler = AsyncIOScheduler()
