@@ -199,6 +199,7 @@ async def dashboard(request: Request):
         # пересказы по каждой. Отложенные («не читаю») на дашборде не показываем —
         # они живут большим блоком вверху страницы «Читать».
         reading_now, _reading_paused = await books_in_progress(db)
+        watching_now, _ = await books_in_progress(db, "watch")
 
         # Мероприятия: блок «ближайшая неделя» в правой колонке и переход
         # в календарь мероприятий. Считает сервис — тот же код, что отдаёт
@@ -262,6 +263,7 @@ async def dashboard(request: Request):
         "period_data": period_data,
         "shopping_items": shopping_items,
         "reading_now": reading_now,
+        "watching_now": watching_now,
         "shop_stats": {
             "total": len(shopping_items),
             "remaining": len(shopping_items),

@@ -226,6 +226,7 @@
 
             {# Сводка дня и утренний ритуал: сколько в бэклоге, сколько взято.
                Стоит сразу под календарём — с этого начинается день. #}
+            {% include "partials/focus27.html" %}
             {% with pool = day_pool %}
                 {% include "partials/day_pool_block.html" %}
             {% endwith %}
@@ -348,6 +349,7 @@
                 каждой. Вера просила вынести их на дашборд и связать с её
                 голосовыми «5 мыслей на диктофон». #}
             {% include "partials/reading_now_block.html" %}
+            {% with watch=true, reading_now=watching_now %}{% include "partials/reading_now_block.html" %}{% endwith %}
             {# Вес: последний замер и график — рядом с чтением, в узкой колонке. #}
             <div class="order-15 lg:order-none dash-m-2">
                 {% include "partials/weight_block.html" %}

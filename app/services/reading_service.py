@@ -39,6 +39,10 @@ READING_CATEGORY_ORDER = [
     "Путешествия",
 ]
 
+from contextvars import ContextVar
+
+shelf_kind = ContextVar("shelf_kind", default="reading")
+WATCH_FORMATS = ["фильм", "сериал", "видео", "подкаст", "плейлист", "подборка", "лекция"]
 READING_FORMATS = [
     "книга",
     "статья",
@@ -136,7 +140,7 @@ def parse_filters(source) -> ReadingFilters:
 
 def _base_query(filters: ReadingFilters, skip: str = ""):
     """Условия выборки. skip позволяет посчитать счётчики без учёта своей оси."""
-    conditions = [ShoppingItem.item_kind == "reading"]
+    conditions = [ShoppingItem.item_kind == shelf_kind.get()]
     if filters.status == "active":
         conditions.append(ShoppingItem.is_archived == False)  # noqa: E712
     elif filters.status == "arch":
@@ -171,12 +175,12 @@ def _base_query(filters: ReadingFilters, skip: str = ""):
         tagged = (
             select(shopping_item_tags.c.item_id)
             .join(Tag, Tag.id == shopping_item_tags.c.tag_id)
-            .where(func.lower(Tag.name).like(needle))
+            .where(func.shelf_lower(Tag.name).like(needle))
         )
         conditions.append(
             or_(
-                func.lower(ShoppingItem.title).like(needle),
-                func.lower(func.coalesce(ShoppingItem.content, "")).like(needle),
+                func.shelf_lower(ShoppingItem.title).like(needle),
+                func.shelf_lower(func.coalesce(ShoppingItem.content, "")).like(needle),
                 ShoppingItem.id.in_(tagged),
             )
         )
@@ -248,7 +252,7 @@ async def tag_counts(db: AsyncSession, filters: ReadingFilters | None = None) ->
     query = select(Tag.name, func.count(shopping_item_tags.c.item_id)).join(
         shopping_item_tags, shopping_item_tags.c.tag_id == Tag.id
     ).join(ShoppingItem, ShoppingItem.id == shopping_item_tags.c.item_id).where(
-        ShoppingItem.item_kind == "reading"
+        ShoppingItem.item_kind == shelf_kind.get()
     )
     if filters is not None:
         # Тот же набор условий, но без учёта тегов: иначе после выбора одного
@@ -273,7 +277,7 @@ async def count_reading(db: AsyncSession, filters: ReadingFilters) -> int:
 
 
 async def total_reading(db: AsyncSession, include_archived: bool = False) -> int:
-    conditions = [ShoppingItem.item_kind == "reading"]
+    conditions = [ShoppingItem.item_kind == shelf_kind.get()]
     if not include_archived:
         conditions.append(ShoppingItem.is_archived == False)  # noqa: E712
     result = await db.execute(select(func.count()).select_from(ShoppingItem).where(*conditions))
@@ -349,7 +353,7 @@ async def apply_taxonomy(
         item.category_id = None
 
     reading_format = (reading_format or "").strip()
-    item.reading_format = reading_format if reading_format in READING_FORMATS else None
+    item.reading_format = reading_format if reading_format in (WATCH_FORMATS if item.item_kind == "watch" else READING_FORMATS) else None
 
     names = parse_tags(tags_raw)
     # Связи пишем напрямую в таблицу связей: присваивание item.tags = [...] в

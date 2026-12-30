@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy import select
 
@@ -18,7 +18,16 @@ from app.web.deps import (
     templates,
 )
 
-router = APIRouter()
+async def select_shelf(request: Request):
+    kind = "watch" if request.url.path.startswith(("/watch", "/api/watch/")) else "reading"
+    token = rs.shelf_kind.set(kind)
+    try:
+        yield
+    finally:
+        rs.shelf_kind.reset(token)
+
+
+router = APIRouter(dependencies=[Depends(select_shelf)])
 
 
 async def _reading_item(db, item_id: int) -> ShoppingItem:
@@ -26,7 +35,7 @@ async def _reading_item(db, item_id: int) -> ShoppingItem:
     result = await db.execute(
         select(ShoppingItem).where(
             ShoppingItem.id == item_id,
-            ShoppingItem.item_kind == "reading",
+            ShoppingItem.item_kind == rs.shelf_kind.get(),
         )
     )
     item = result.scalar_one_or_none()
@@ -35,6 +44,7 @@ async def _reading_item(db, item_id: int) -> ShoppingItem:
     return item
 
 
+@router.get("/watch", response_class=HTMLResponse)
 @router.get("/reading", response_class=HTMLResponse)
 async def reading_page(request: Request, focus: int | None = None):
     """Страница «Читать»: полки категорий, теги и фильтры.
@@ -78,6 +88,7 @@ async def reading_retellings(request: Request, item_id: int):
     )
 
 
+@router.get("/watch/list", response_class=HTMLResponse)
 @router.get("/reading/list", response_class=HTMLResponse)
 async def reading_list(request: Request):
     """Только список: htmx подменяет его при смене фильтров."""
@@ -85,6 +96,7 @@ async def reading_list(request: Request):
         return await _reading_list_response(request, db)
 
 
+@router.post("/api/watch/create", response_class=HTMLResponse)
 @router.post("/api/reading/create", response_class=HTMLResponse)
 async def create_reading_item(
     request: Request,
@@ -117,7 +129,7 @@ async def create_reading_item(
         if clean and not existing:
             item = ShoppingItem(
                 title=clean,
-                item_kind="reading",
+                item_kind=rs.shelf_kind.get(),
                 imported_from=source or None,
                 external_id=ext or None,
             )
@@ -130,6 +142,7 @@ async def create_reading_item(
         return await _reading_list_response(request, db)
 
 
+@router.post("/api/watch/{item_id}/meta", response_class=HTMLResponse)
 @router.post("/api/reading/{item_id}/meta", response_class=HTMLResponse)
 async def update_reading_meta(
     request: Request,
@@ -146,6 +159,7 @@ async def update_reading_meta(
         return await _reading_list_response(request, db)
 
 
+@router.post("/api/watch/{item_id}/toggle", response_class=HTMLResponse)
 @router.post("/api/reading/{item_id}/toggle", response_class=HTMLResponse)
 async def mark_reading_done(request: Request, item_id: int):
     """Отметить прочитанным → убрать из списка, отправить в архив."""
@@ -157,6 +171,7 @@ async def mark_reading_done(request: Request, item_id: int):
         return HTMLResponse("")
 
 
+@router.post("/api/watch/{item_id}/progress", response_class=HTMLResponse)
 @router.post("/api/reading/{item_id}/progress", response_class=HTMLResponse)
 async def toggle_reading_progress(request: Request, item_id: int):
     """Переключить статус чтения: want_to_read → reading → done."""
@@ -195,6 +210,7 @@ async def _reading_page_response(request: Request, db) -> HTMLResponse:
     return HTMLResponse(html)
 
 
+@router.post("/api/watch/{item_id}/pause", response_class=HTMLResponse)
 @router.post("/api/reading/{item_id}/pause", response_class=HTMLResponse)
 async def pause_reading(
     request: Request,
@@ -231,6 +247,7 @@ async def pause_reading(
         return await _reading_list_response(request, db)
 
 
+@router.post("/api/watch/{item_id}/pages", response_class=HTMLResponse)
 @router.post("/api/reading/{item_id}/pages", response_class=HTMLResponse)
 async def update_reading_pages(
     request: Request,
@@ -254,6 +271,7 @@ async def update_reading_pages(
         return await _reading_list_response(request, db)
 
 
+@router.delete("/api/watch/{item_id}", response_class=HTMLResponse)
 @router.delete("/api/reading/{item_id}", response_class=HTMLResponse)
 async def delete_reading_item(request: Request, item_id: int):
     """Удалить пункт из списка «Читать» (в том числе из архива)."""

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Читать — Планировщик{% endblock %}
+{% block title %}{{ 'Смотреть' if watch else 'Читать' }} — Планировщик{% endblock %}
 
 {% block content %}
 <style>
@@ -18,31 +18,31 @@
 <div class="reading-page">
     <header class="reading-page__head">
         <div>
-            <h1 class="reading-page__title">Читать</h1>
+            <h1 class="reading-page__title">{{ 'Смотреть' if watch else 'Читать' }}</h1>
             <p class="reading-page__lead">
-                Книги, статьи, видео и подкасты по категориям. Теги на карточках, фильтры ниже.
+                {{ 'Фильмы, сериалы и видео по категориям.' if watch else 'Книги, статьи, видео и подкасты по категориям.' }} Теги на карточках, фильтры ниже.
                 {% if found is not none %}<span id="reading-found">Найдено {{ found }} из {{ total }}{% if shown < found %} · показано {{ shown }}{% endif %}.</span>{% endif %}
-                {% if reading_now_count %}Читаю сейчас: {{ reading_now_count }}.{% endif %}
+                {% if reading_now_count %}{{ 'Смотрю сейчас' if watch else 'Читаю сейчас' }}: {{ reading_now_count }}.{% endif %}
             </p>
         </div>
-        <a href="/archive" class="reading-page__archive">прочитанное — в архиве</a>
+        {% if watch %}<a href="/watch?status=arch" class="reading-page__archive">просмотренное</a>{% else %}<a href="/archive" class="reading-page__archive">{{ 'просмотренное' if watch else 'прочитанное' }} — в архиве</a>{% endif %}
     </header>
 
-    {# Большой блок вверху страницы: что читаю и что отложила. Вера просила
+    {# Большой блок вверху страницы: что {{ 'смотрю' if watch else 'читаю' }} и что отложила. Вера просила
        видеть это первым делом, чтобы «прям видно было, что я тормознула». #}
     {% include "partials/reading_top_block.html" %}
 
     {# Добавление: название, заметки, категория, формат и теги.
        hx-include подтягивает текущие фильтры, чтобы список не сбрасывался. #}
     <form class="reading-add"
-          hx-post="/api/reading/create"
+          hx-post="/api/{{ 'watch' if watch else 'reading' }}/create"
           hx-target="#reading-list"
           hx-swap="innerHTML"
           hx-include="#reading-filters"
           hx-on::after-request="this.reset()">
-        <input type="text" name="title" placeholder="Ссылка, книга или название материала..." required
+        <input type="text" name="title" placeholder="{{ 'Ссылка или название фильма, сериала, видео…' if watch else 'Ссылка, книга или название материала...' }}" required
                class="reading-add__title">
-        <textarea name="content" rows="1" placeholder="Заметки: где взять, зачем читаю (необязательно)"
+        <textarea name="content" rows="1" placeholder="Заметки: где взять, зачем {{ 'смотрю' if watch else 'читаю' }} (необязательно)"
                   class="reading-add__notes"></textarea>
         <div class="reading-add__row">
             <select name="category" class="reading-add__select" title="Категория">
@@ -69,7 +69,7 @@
     {# Фильтры. Живут в строке запроса: срез можно сохранить в закладки.
        Кнопки внутри списка подтягивают эту форму через hx-include. #}
     <form id="reading-filters" class="reading-filters"
-          hx-get="/reading/list"
+          hx-get="/{{ 'watch' if watch else 'reading' }}/list"
           hx-target="#reading-list"
           hx-swap="innerHTML"
           hx-push-url="true"
@@ -81,11 +81,11 @@
                    placeholder="поиск по названию, заметке и тегам">
             <select name="status" class="reading-filters__select" title="Что показывать">
                 <option value="active" {% if filters.status == 'active' %}selected{% endif %}>активные</option>
-                <option value="all" {% if filters.status == 'all' %}selected{% endif %}>все, включая прочитанное</option>
-                <option value="arch" {% if filters.status == 'arch' %}selected{% endif %}>только прочитанное</option>
+                <option value="all" {% if filters.status == 'all' %}selected{% endif %}>все, включая {{ 'просмотренное' if watch else 'прочитанное' }}</option>
+                <option value="arch" {% if filters.status == 'arch' %}selected{% endif %}>только {{ 'просмотренное' if watch else 'прочитанное' }}</option>
             </select>
             <select name="sort" class="reading-filters__select" title="Порядок">
-                <option value="" {% if filters.sort != 'title' %}selected{% endif %}>сначала читаю, потом свежие</option>
+                <option value="" {% if filters.sort != 'title' %}selected{% endif %}>сначала {{ 'смотрю' if watch else 'читаю' }}, потом свежие</option>
                 <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>по названию</option>
             </select>
             <button type="submit" class="reading-filters__reset" name="cat" value="">все категории</button>

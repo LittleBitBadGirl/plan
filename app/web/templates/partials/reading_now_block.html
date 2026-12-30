@@ -1,11 +1,11 @@
-<section id="reading-now" class="rnow">
-    {# Книги, которые читаю сейчас. Вера: «те книги которые я сейчас читаю надо
-   выносить в дашборд». Отложенные («не читаю») здесь не показываем: на дашборде
+<section id="{{ 'watch' if watch else 'reading' }}-now" class="rnow">
+    {# Книги, которые {{ 'смотрю' if watch else 'читаю' }} сейчас. Вера: «те книги которые я сейчас {{ 'смотрю' if watch else 'читаю' }} надо
+   выносить в дашборд». Отложенные («не {{ 'смотрю' if watch else 'читаю' }}») здесь не показываем: на дашборде
    для них места нет и смысла тоже — они живут большим блоком вверху страницы
-   «Читать», чтобы было видно, где я тормознула. #}
+   «{{ 'Смотреть' if watch else 'Читать' }}», чтобы было видно, где я тормознула. #}
     <div class="rnow__head">
-        <span class="rnow__label">Читаю сейчас</span>
-        <a href="/reading" class="rnow__all">весь список &rarr;</a>
+        <span class="rnow__label">{{ 'Смотрю сейчас' if watch else 'Читаю сейчас' }}</span>
+        <a href="/{{ 'watch' if watch else 'reading' }}" class="rnow__all">весь список &rarr;</a>
     </div>
 
     {% if reading_now %}
@@ -36,17 +36,17 @@
             </div>
 
             {% if book.retellings.count %}
-            <a class="rnow__btn" href="/reading/{{ book.id }}/retellings">Все мысли и пересказы</a>
+            <a class="rnow__btn" href="/{{ 'watch' if watch else 'reading' }}/{{ book.id }}/retellings">Все мысли и пересказы</a>
             {% endif %}
             {% if book.thought %}
             <p class="rnow__thought">{{ book.thought }}</p>
             {% endif %}
 
             {% if book.pages_total %}
-            <form class="rnow__pages" hx-post="/api/reading/{{ book.id }}/pages"
-                  hx-target="#reading-now" hx-swap="outerHTML">
+            <form class="rnow__pages" hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ book.id }}/pages"
+                  hx-target="#{{ 'watch' if watch else 'reading' }}-now" hx-swap="outerHTML">
                 <input type="hidden" name="surface" value="dashboard">
-                <label class="rnow__pages-label" for="rnow-pages-{{ book.id }}">прочитано</label>
+                <label class="rnow__pages-label" for="rnow-pages-{{ book.id }}">{{ 'просмотрено' if watch else 'прочитано' }}</label>
                 <input id="rnow-pages-{{ book.id }}" class="rnow__pages-input" type="number"
                        inputmode="numeric" name="pages_read" value="{{ book.pages_read }}"
                        min="0" max="{{ book.pages_total }}">
@@ -56,16 +56,16 @@
             {% endif %}
 
             <div class="rnow__actions">
-                <form hx-post="/api/reading/{{ book.id }}/pause" hx-target="#reading-now" hx-swap="outerHTML">
+                <form hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ book.id }}/pause" hx-target="#{{ 'watch' if watch else 'reading' }}-now" hx-swap="outerHTML">
                     <input type="hidden" name="surface" value="dashboard">
-                    <button type="submit" class="rnow__btn" title="Отложить книгу, страницы сохранятся">не читаю</button>
+                    <button type="submit" class="rnow__btn" title="{{ 'Приостановить просмотр' if watch else 'Отложить книгу, страницы сохранятся' }}">не {{ 'смотрю' if watch else 'читаю' }}</button>
                 </form>
-                <a href="/reading" class="rnow__btn rnow__btn--ghost" title="Карточка книги в списке чтения">карточка</a>
+                <a href="/{{ 'watch' if watch else 'reading' }}" class="rnow__btn rnow__btn--ghost" title="{{ 'Карточка в списке просмотра' if watch else 'Карточка книги в списке чтения' }}">карточка</a>
             </div>
         </div>
         {% endfor %}
     {% else %}
-        <p class="rnow__empty">Ничего не читаю. <a href="/reading">Взять из списка &rarr;</a></p>
+        <p class="rnow__empty">Ничего не {{ 'смотрю' if watch else 'читаю' }}. <a href="/{{ 'watch' if watch else 'reading' }}">Взять из списка &rarr;</a></p>
     {% endif %}
 
     {# Стили живут в самом блоке: он приезжает и ответом на кнопку, а файлы

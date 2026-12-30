@@ -1,11 +1,11 @@
-{# Большой блок «Что читаю» вверху страницы «Читать».
+{# Большой блок «Что {{ 'смотрю' if watch else 'читаю' }}» вверху страницы «{{ 'Смотреть' if watch else 'Читать' }}».
 
-   Вера: «есть смысл на странице риддинг вверху сделать большой блок что читаю и
+   Вера: «есть смысл на странице риддинг вверху сделать большой блок что {{ 'смотрю' if watch else 'читаю' }} и
    там уже что на паузе выложить, чтоб прям видно было, что я тормознула». На
    дашборде место тесное, поэтому отложенные книги живут здесь. #}
 <section id="reading-top" class="rtop"{% if oob %} hx-swap-oob="outerHTML"{% endif %}>
     <div class="rtop__head">
-        <h2 class="rtop__title">Я читаю сейчас</h2>
+        <h2 class="rtop__title">Я {{ 'смотрю' if watch else 'читаю' }} сейчас</h2>
         <span class="rtop__counts">
             в процессе: {{ reading_now | length }}
             {% if reading_paused %} · на паузе: {{ reading_paused | length }}{% endif %}
@@ -47,12 +47,12 @@
 
             <div class="rtop__actions">
                 {% if book.retellings.count %}
-                <a class="rtop__btn rtop__btn--ghost" href="/reading/{{ book.id }}/retellings">Все мысли и пересказы</a>
+                <a class="rtop__btn rtop__btn--ghost" href="/{{ 'watch' if watch else 'reading' }}/{{ book.id }}/retellings">Все мысли и пересказы</a>
                 {% endif %}
                 <button type="button" class="rtop__btn"
-                        hx-post="/api/reading/{{ book.id }}/pause" hx-target="#reading-top" hx-swap="none"
-                        title="Отложить книгу: страницы останутся">не читаю</button>
-                <a href="/reading?focus={{ book.id }}#reading-{{ book.id }}" class="rtop__btn rtop__btn--ghost">к карточке</a>
+                        hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ book.id }}/pause" hx-target="#reading-top" hx-swap="none"
+                        title="{{ 'Приостановить просмотр' if watch else 'Отложить книгу: страницы останутся' }}">не {{ 'смотрю' if watch else 'читаю' }}</button>
+                <a href="/{{ 'watch' if watch else 'reading' }}?focus={{ book.id }}#reading-{{ book.id }}" class="rtop__btn rtop__btn--ghost">к карточке</a>
             </div>
         </article>
         {% endfor %}
@@ -68,13 +68,13 @@
             {% if book.pages_total %}<span class="rtop__pages">{{ book.pages_read }} / {{ book.pages_total }}</span>{% endif %}
             {% if book.paused_days is not none %}<span class="rtop__days">стоит {{ book.paused_days }} дн.</span>{% endif %}
             <button type="button" class="rtop__btn rtop__btn--mini"
-                    hx-post="/api/reading/{{ book.id }}/pause" hx-target="#reading-top" hx-swap="none"
-                    title="Вернуться к книге с той же страницы">продолжаю</button>
+                    hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ book.id }}/pause" hx-target="#reading-top" hx-swap="none"
+                    title="{{ 'Продолжить просмотр' if watch else 'Вернуться к книге с той же страницы' }}">продолжаю</button>
         </div>
         {% endfor %}
     </div>
     {% elif not reading_now %}
-    <p class="rtop__empty">Ничего не читаю. Взять книгу можно ниже, из списка.</p>
+    <p class="rtop__empty">{{ 'Пока ничего не смотрю. Выбери что-нибудь из списка ниже.' if watch else 'Ничего не читаю. Взять книгу можно ниже, из списка.' }}</p>
     {% endif %}
 
     {# Стили в самом блоке: он приезжает и ответом на кнопку, а файлы статики

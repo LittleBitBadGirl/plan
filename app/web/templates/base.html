@@ -91,6 +91,7 @@
                         <a href="/tasks" @click="sidebarOpen = false"
                            class="pnav__child {% if p == '/tasks' or p.startswith('/tasks/') %}is-active{% endif %}">Задачи</a>
                         <div class="pnav__children" id="nav-tasks-children" role="group" aria-label="Вкладки раздела задач">
+<a href="/tasks/strategy-2027" @click="sidebarOpen = false" class="pnav__child {% if p == '/tasks/strategy-2027' %}is-active{% endif %}">Стратегия 2027</a>
                             <a href="/backlog" @click="sidebarOpen = false"
                                class="pnav__child {% if on_backlog and v not in ('calendar', 'categories') %}is-active{% endif %}">Бэклог</a>
                             <a href="/backlog?view=calendar" @click="sidebarOpen = false"
@@ -103,10 +104,14 @@
                                class="pnav__child {% if p == '/recurring' %}is-active{% endif %}">Периодические</a>
                             <a href="/archive" @click="sidebarOpen = false"
                                class="pnav__child {% if p == '/archive' %}is-active{% endif %}">Архив</a>
+                            <a href="/exercises" @click="sidebarOpen = false"
+                               class="pnav__child {% if p == '/exercises' %}is-active{% endif %}">Спина и шея</a>
                         </div>
                         {# «Читать» к задачам не относится — остаётся на уровне дашборда. #}
                         <a href="/reading" @click="sidebarOpen = false"
                            class="pnav__child {% if p == '/reading' or p.startswith('/reading/') %}is-active{% endif %}">Читать</a>
+                        <a href="/watch" @click="sidebarOpen = false"
+                           class="pnav__child {% if p == '/watch' or p.startswith('/watch/') %}is-active{% endif %}">Смотреть</a>
                     </div>
                 </div>
 

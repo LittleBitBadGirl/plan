@@ -1409,7 +1409,10 @@ def reading_items_view(items: list) -> list:
     return view
 
 
-async def books_in_progress(db: AsyncSession) -> tuple[list[dict], list[dict]]:
+from app.services.reading_service import shelf_kind
+
+
+async def books_in_progress(db: AsyncSession, kind=None) -> tuple[list[dict], list[dict]]:
     """Книги «читаю сейчас» и отдельно «на паузе» — для блока на дашборде.
 
     Вера: «те книги которые я сейчас читаю надо выносить в дашборд». Прогресс
@@ -1427,7 +1430,7 @@ async def books_in_progress(db: AsyncSession) -> tuple[list[dict], list[dict]]:
     result = await db.execute(
         select(ShoppingItem)
         .where(
-            ShoppingItem.item_kind == "reading",
+            ShoppingItem.item_kind == (kind or shelf_kind.get()),
             ShoppingItem.is_archived == False,  # noqa: E712
             ShoppingItem.reading_status.in_(("reading", "paused")),
         )
@@ -1460,7 +1463,7 @@ async def render_reading_now_block(request: Request, db: AsyncSession) -> str:
     """Блок «Читаю сейчас» на дашборде — ответ на кнопку «не читаю»."""
     now, _paused = await books_in_progress(db)
     tpl = templates.get_template("partials/reading_now_block.html")
-    return tpl.render({"request": request, "reading_now": now})
+    return tpl.render({"request": request, "watch": shelf_kind.get() == "watch", "reading_now": now})
 
 
 async def render_reading_top_block(request: Request, db: AsyncSession, oob: bool = False) -> str:
@@ -1473,7 +1476,7 @@ async def render_reading_top_block(request: Request, db: AsyncSession, oob: bool
     now, paused = await books_in_progress(db)
     tpl = templates.get_template("partials/reading_top_block.html")
     return tpl.render(
-        {"request": request, "reading_now": now, "reading_paused": paused, "oob": oob}
+        {"request": request, "watch": shelf_kind.get() == "watch", "reading_now": now, "reading_paused": paused, "oob": oob}
     )
 
 
@@ -1536,7 +1539,8 @@ async def build_reading_context(db: AsyncSession, filters) -> dict:
         "total": await rs.total_reading(db, include_archived=True),
         "categories": [category.name for category in categories],
         "category_counts": await rs.category_counts(db, filters),
-        "formats": rs.READING_FORMATS,
+        "watch": shelf_kind.get() == "watch",
+        "formats": rs.WATCH_FORMATS if shelf_kind.get() == "watch" else rs.READING_FORMATS,
         "format_counts": await rs.format_counts(db, filters),
         "tag_pairs": tag_pairs,
         # Теги отдаём все: на широком экране срезать нечего — чипсы влезают целиком,

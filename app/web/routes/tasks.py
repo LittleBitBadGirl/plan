@@ -85,6 +85,12 @@ def _parse_due_date_form(value: str) -> Optional[date]:
 from app.services.ai_service import ai_service
 from app.services.postpones_service import apply_manual_plan
 
+
+
+@router.get("/tasks/strategy-2027", response_class=HTMLResponse)
+async def strategy_2027(request: Request):
+    return templates.TemplateResponse(request, "strategy27.html", {}, headers={"Cache-Control": "private, no-store"})
+
 @router.get("/tasks", response_class=HTMLResponse)
 async def tasks_page(request: Request, status: Optional[str] = None):
     """Все задачи"""
@@ -700,3 +706,6 @@ async def set_task_deadline(request: Request, task_id: int, deadline: str = Form
             raise
         except Exception as exc:
             raise HTTPException(status_code=400, detail="Неверный формат даты (ДД.ММ)") from exc
+
+from app.web.routes.focus27 import router as focus27_router
+router.include_router(focus27_router)

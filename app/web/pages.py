@@ -4,6 +4,7 @@ from fastapi import APIRouter
 from app.web.routes import (
     achievements,
     archive,
+    exercises,
     backlog,
     calendar,
     career,
@@ -30,6 +31,7 @@ router.include_router(backlog.router)
 router.include_router(categories.router)
 router.include_router(calendar.router)
 router.include_router(archive.router)
+router.include_router(exercises.router)
 router.include_router(stats.router)
 router.include_router(recurring.router)
 router.include_router(shopping.router)

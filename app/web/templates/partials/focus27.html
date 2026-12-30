@@ -1,0 +1,59 @@
+<div id="focus27" class="bg-surface rounded-xl border border-line p-4 mb-4">
+<style>
+#focus27 .f27-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#focus27 .f27-place{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--ink-3)}
+#focus27 .f27-selwrap{position:relative;display:inline-flex}
+#focus27 select{appearance:none;font:inherit;font-size:.85rem;font-weight:400;padding:.4rem 2rem .4rem .65rem;min-height:0;border:1px solid var(--line);border-radius:.5rem;background:var(--surface);color:var(--ink)}
+#focus27 .f27-selwrap::after{content:"";position:absolute;right:.6rem;top:50%;width:.42rem;height:.42rem;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+#focus27 small{color:var(--ink-3);display:block;font-size:.78rem;line-height:1.45}
+#focus27 .f27-fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:7px;margin:12px 0}
+#focus27 .f27-fc{border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:14px;background:var(--surface)}
+#focus27 .f27-fc:has(input:checked){background:var(--selection)}
+#focus27 .f27-fc label{cursor:pointer;display:flex;align-items:flex-start;gap:7px}
+#focus27 .f27-fc input{flex:none;margin-top:3px}
+#focus27 .f27-fc input{accent-color:#b45309}
+#focus27 .f27-kind{font-size:.72rem;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
+#focus27 .f27-why{margin-top:4px}
+#focus27 .f27-step{display:inline}
+#focus27 .f27-swap{margin-top:6px;padding:2px 8px;font:inherit;font-size:.76rem;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink-3)}
+#focus27 .f27-act{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#focus27 button{font:inherit;font-size:.85rem;padding:.46rem .8rem;border-radius:.5rem;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+#focus27 #f27-take{background:transparent;border-color:var(--line);color:var(--ink-3);cursor:not-allowed}
+#focus27 #f27-take.f27-on{background:#b45309;border-color:#b45309;color:#fff;cursor:pointer}
+#focus27 .f27-done{font-size:.9rem;margin:8px 0 0;padding:0;list-style:none}
+#focus27 .f27-done li{padding:6px 0;border-top:1px solid var(--line)}
+#focus27 .f27-done li:first-child{border-top:0}
+</style>
+<div class="f27-head">
+  <a class="font-bold" href="/tasks/strategy-2027">Свобода выбора · Стратегия 2027 →</a>
+  <span class="f27-place">Где я сегодня:
+    <span class="f27-selwrap"><select id="f27-place" aria-label="Где я сегодня"></select></span>
+  </span>
+</div>
+<div id="f27-body">Загружаю варианты…</div>
+</div>
+<script>(()=>{
+const box=document.getElementById('f27-body'),selBox=document.getElementById('f27-place'),base='/tasks/strategy-2027/';
+let place=0;try{const v=Number(localStorage.getItem('focus27-place'));if(Number.isInteger(v)&&v>=0&&v<64)place=v}catch(e){}
+async function api(url,data){const r=await fetch(base+url,data?{method:'POST',headers:{'X-Focus':'1','Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.json()}
+function fillSelect(places){selBox.innerHTML='';places.forEach((p,i)=>selBox.add(new Option(p,i)));selBox.value=String(place)}
+selBox.onchange=()=>{place=Number(selBox.value);try{localStorage.setItem('focus27-place',String(place))}catch(e){}boot()};
+async function boot(){try{let d;try{d=await api('focus?place='+place)}catch(e){place=0;d=await api('focus?place=0')}render(d)}catch(e){box.textContent='Не удалось загрузить варианты. Обнови страницу.'}}
+function render(d){fillSelect(d.places);
+ if(d.chosen.length){box.innerHTML='<small style="margin-top:8px">Выбрано на сегодня:</small><ul class="f27-done"></ul>';const ul=box.querySelector('ul');d.chosen.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});return}
+ box.innerHTML='<small style="margin-top:8px">Нужно выбрать три — по одному из трёх разных направлений. Остальные пять в бэклог не попадут.</small><div class="f27-fg"></div><div class="f27-act"><button id="f27-take" disabled></button><button id="f27-ai">ИИ: предложить тройку</button><small id="f27-status" role="status" hidden></small></div><small>ИИ получает только номера направлений, типы и число выборов за 30 дней — без названий задач.</small>';
+ const grid=box.querySelector('.f27-fg'),take=box.querySelector('#f27-take'),ai=box.querySelector('#f27-ai'),msg=box.querySelector('#f27-status');
+ const idx=d.groups.map(()=>0),inputs=()=>Array.from(grid.querySelectorAll('input')),picked=()=>inputs().filter(x=>x.checked).map(x=>Number(x.value));
+ function sync(){const n=picked().length;take.textContent='Взять на сегодня · '+n+'/3';take.disabled=n!==3;take.classList.toggle('f27-on',n===3);inputs().forEach(x=>x.disabled=!x.checked&&n>=3)}
+ d.groups.forEach((gr,i)=>{const el=document.createElement('div');el.className='f27-fc';grid.appendChild(el);
+  function draw(){const it=gr[idx[i]];el.innerHTML='<div class="f27-kind"></div><label><input type="checkbox"><span class="f27-step"></span></label><small class="f27-why"></small><button type="button" class="f27-swap">Заменить</button>';
+   el.querySelector('.f27-kind').textContent=it.g+' · '+it.typ;el.querySelector('.f27-step').textContent=it.step;el.querySelector('.f27-why').textContent=it.why;
+   const inp=el.querySelector('input');inp.value=it.k;inp.onchange=sync;
+   el.querySelector('.f27-swap').onclick=()=>{idx[i]=(idx[i]+1)%gr.length;draw();sync()}}
+  draw()});
+ sync();
+ take.onclick=async()=>{take.disabled=true;try{await api('choose',{place,day:d.day,keys:picked()});boot()}catch(e){msg.hidden=false;msg.textContent='Не удалось подтвердить выбор. Обнови страницу.'}};
+ ai.onclick=async()=>{ai.disabled=true;msg.hidden=false;msg.textContent='Подбираю…';let ranks=[];try{ranks=(await api('suggest',{keys:inputs().map(x=>Number(x.value))})).ranks}catch(e){}
+  ai.disabled=false;if(!ranks.length){msg.textContent='ИИ не ответил. Выбери три пункта вручную.';return}
+  msg.textContent='★ — совет ИИ. Выбор за тобой.';inputs().forEach((x,i)=>{const k=x.parentNode.querySelector('.f27-kind');k.textContent=k.textContent.replace(/^★ /,'');if(ranks.includes(i+1))k.textContent='★ '+k.textContent})}}
+boot()})();</script>

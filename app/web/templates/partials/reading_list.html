@@ -29,18 +29,18 @@
                 <div class="reading-card__top">
                     {% if item.status == 'reading' %}
                     <button type="button" class="reading-card__status reading-card__status--reading"
-                            hx-post="/api/reading/{{ item.id }}/progress" hx-target="#reading-list"
+                            hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ item.id }}/progress" hx-target="#reading-list"
                             hx-swap="innerHTML" hx-include="#reading-filters"
-                            title="В процессе, нажми чтобы завершить">читаю</button>
+                            title="В процессе, нажми чтобы завершить">{{ 'смотрю' if watch else 'читаю' }}</button>
                     {% elif item.status == 'paused' %}
-                    <span class="reading-card__status" title="Книга отложена, прогресс сохранён">на паузе</span>
+                    <span class="reading-card__status" title="{{ 'Просмотр на паузе' if watch else 'Книга отложена, прогресс сохранён' }}">на паузе</span>
                     {% elif item.is_archived %}
-                    <span class="reading-card__status reading-card__status--done">прочитано</span>
+                    <span class="reading-card__status reading-card__status--done">{{ 'просмотрено' if watch else 'прочитано' }}</span>
                     {% else %}
                     <button type="button" class="reading-card__status"
-                            hx-post="/api/reading/{{ item.id }}/progress" hx-target="#reading-list"
+                            hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ item.id }}/progress" hx-target="#reading-list"
                             hx-swap="innerHTML" hx-include="#reading-filters"
-                            title="Начать читать">к прочтению</button>
+                            title="{{ 'Начать смотреть' if watch else 'Начать читать' }}">{{ 'хочу посмотреть' if watch else 'к прочтению' }}</button>
                     {% endif %}
                     {% if item.reading_format %}
                     <span class="reading-card__format">{{ item.reading_format }}</span>
@@ -58,7 +58,7 @@
                 {% endif %}
 
                 {% if item.id in recorded_books %}
-                <a class="reading-card__action" href="/reading/{{ item.id }}/retellings">Все мысли и пересказы</a>
+                <a class="reading-card__action" href="/{{ 'watch' if watch else 'reading' }}/{{ item.id }}/retellings">Все мысли и пересказы</a>
                 {% endif %}
 
                 {% if item.tags %}
@@ -86,14 +86,14 @@
                 </div>
                 {% endif %}
 
-                {# --- Прогресс: полоса с правкой страниц, или подсказка --- #}
+                {% if not watch %}{# --- Прогресс: полоса с правкой страниц, или подсказка --- #}
                 {% if item.pages_total and item.pages_total > 0 %}
                 <div class="reading-progress" id="pg-row-{{ item.id }}">
                     <span id="pg-display-{{ item.id }}" class="reading-progress__counter"
                           onclick="document.getElementById('pg-display-{{ item.id }}').classList.add('hidden'); document.getElementById('pg-edit-{{ item.id }}').classList.remove('hidden'); document.getElementById('pg-input-{{ item.id }}').focus()"
                           title="Кликни чтобы обновить страницу">{{ item.pages_read }}/{{ item.pages_total }}</span>
                     <form id="pg-edit-{{ item.id }}" class="reading-progress__form hidden"
-                          hx-post="/api/reading/{{ item.id }}/pages" hx-target="#reading-list"
+                          hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ item.id }}/pages" hx-target="#reading-list"
                           hx-swap="innerHTML" hx-include="#reading-filters">
                         <input id="pg-input-{{ item.id }}" type="number" name="pages_read" value="{{ item.pages_read }}"
                                min="0" max="{{ item.pages_total }}" class="reading-progress__input">
@@ -105,7 +105,7 @@
                         <div class="reading-progress__fill" style="width: {{ item.pages_pct }}%"></div>
                     </div>
                     <span class="reading-progress__pct">{{ item.pages_pct }}%</span>
-                    <form hx-post="/api/reading/{{ item.id }}/pages" hx-target="#reading-list"
+                    <form hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ item.id }}/pages" hx-target="#reading-list"
                           hx-swap="innerHTML" hx-include="#reading-filters" class="reading-progress__total">
                         <input type="number" name="pages_total" value="{{ item.pages_total }}" min="1"
                                class="reading-progress__input">
@@ -114,7 +114,7 @@
                 </div>
                 {% elif item.status == 'reading' %}
                 <form class="reading-progress reading-progress--empty"
-                      hx-post="/api/reading/{{ item.id }}/pages" hx-target="#reading-list"
+                      hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ item.id }}/pages" hx-target="#reading-list"
                       hx-swap="innerHTML" hx-include="#reading-filters">
                     <span class="reading-progress__hint">всего страниц:</span>
                     <input type="number" name="pages_total" placeholder="0" min="1" class="reading-progress__input">
@@ -122,7 +122,7 @@
                 </form>
                 {% else %}
                 <form class="reading-progress reading-progress--hint"
-                      hx-post="/api/reading/{{ item.id }}/pages" hx-target="#reading-list"
+                      hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ item.id }}/pages" hx-target="#reading-list"
                       hx-swap="innerHTML" hx-include="#reading-filters">
                     <span class="reading-progress__hint">стр:</span>
                     <input type="number" name="pages_total" placeholder="..." min="1" class="reading-progress__input">
@@ -130,19 +130,20 @@
                 </form>
                 {% endif %}
 
+                {% endif %}
                 <div class="reading-card__actions">
-                    {# «Не читаю» — пауза без потери прогресса: страницы остаются,
+                    {# «Не {{ 'смотрю' if watch else 'читаю' }}» — пауза без потери прогресса: страницы остаются,
                        меняется только статус. Вернуться можно с той же страницы. #}
                     {% if item.status == 'reading' %}
                     <button type="button" class="reading-card__action"
-                            hx-post="/api/reading/{{ item.id }}/pause" hx-target="#reading-list"
+                            hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ item.id }}/pause" hx-target="#reading-list"
                             hx-swap="innerHTML" hx-include="#reading-filters"
-                            title="Отложить книгу: страницы останутся">не читаю</button>
+                            title="{{ 'Приостановить просмотр' if watch else 'Отложить книгу: страницы останутся' }}">не {{ 'смотрю' if watch else 'читаю' }}</button>
                     {% elif item.status == 'paused' %}
                     <button type="button" class="reading-card__action"
-                            hx-post="/api/reading/{{ item.id }}/pause" hx-target="#reading-list"
+                            hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ item.id }}/pause" hx-target="#reading-list"
                             hx-swap="innerHTML" hx-include="#reading-filters"
-                            title="Вернуться к книге с той же страницы">продолжаю</button>
+                            title="{{ 'Продолжить просмотр' if watch else 'Вернуться к книге с той же страницы' }}">продолжаю</button>
                     {% endif %}
                     {% if item.content %}
                     <button type="button" class="reading-card__action" onclick="showReadingPopup({{ item.id }})"
@@ -150,7 +151,7 @@
                     {% endif %}
                     <details class="reading-card__edit" data-open="0">
                         <summary class="reading-card__action">изменить</summary>
-                        <form class="reading-edit" hx-post="/api/reading/{{ item.id }}/meta"
+                        <form class="reading-edit" hx-post="/api/{{ 'watch' if watch else 'reading' }}/{{ item.id }}/meta"
                               hx-target="#reading-list" hx-swap="innerHTML" hx-include="#reading-filters">
                             <label class="reading-edit__field">
                                 <span>категория</span>
@@ -180,7 +181,7 @@
                             </div>
                         </form>
                     </details>
-                    <form hx-delete="/api/reading/{{ item.id }}" hx-target="#reading-list" hx-swap="innerHTML"
+                    <form hx-delete="/api/{{ 'watch' if watch else 'reading' }}/{{ item.id }}" hx-target="#reading-list" hx-swap="innerHTML"
                           hx-include="#reading-filters" class="reading-card__delete">
                         <button type="submit" class="icon-action icon-action--danger" title="Удалить">
                             {{ icon_trash() }}

@@ -25,6 +25,16 @@ engine = create_async_engine(
     connect_args={"check_same_thread": False},
 )
 
+# SQLite lower() only handles ASCII; shelf search also needs Cyrillic.
+from sqlalchemy import event as db_event
+
+
+@db_event.listens_for(engine.sync_engine, 'connect')
+def _register_shelf_lower(connection, _record):
+    if engine.dialect.name == 'sqlite':
+        connection.create_function('shelf_lower', 1, lambda value: (value or '').lower())
+
+
 async_session = async_sessionmaker(
     engine,
     class_=AsyncSession,
