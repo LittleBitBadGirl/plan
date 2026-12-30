@@ -94,7 +94,7 @@
             </p>
             <div class="hidden sm:flex items-center gap-1 shrink-0">
                 {% for i in range(pool.min_day_tasks) %}
-                <span class="rounded-full {{ 'bg-selection' if i < pool.taken else 'bg-surface border border-line' }}"
+                <span class="rounded-full {{ 'bg-progress' if i < pool.taken else 'bg-surface border border-line' }}"
                       style="width:10px;height:10px;display:inline-block"></span>
                 {% endfor %}
             </div>

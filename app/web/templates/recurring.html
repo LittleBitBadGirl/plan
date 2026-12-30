@@ -130,7 +130,7 @@
                     <div x-show="type === 'weekly'" class="mt-4 flex flex-wrap gap-2">
                         {% for day, label in [('mon','Пн'),('tue','Вт'),('wed','Ср'),('thu','Чт'),('fri','Пт'),('sat','Сб'),('sun','Вс')] %}
                         <label class="cursor-pointer group">
-                            <input type="checkbox" name="days" value="{{ day }}" class="hidden peer">
+                            <input type="checkbox" name="days" value="{{ day }}" class="sr-only peer">
                             <div class="px-2 py-1 bg-surface border border-line rounded text-xs text-ink-3 peer-checked:bg-selection peer-checked:text-ink peer-checked:border-accent transition-all uppercase font-bold">
                                 {{ label }}
                             </div>
@@ -174,7 +174,7 @@
                     </div>
                     <form hx-post="/api/recurring/{{ rt.id }}/toggle" hx-swap="none" hx-on::after-request="window.location.reload()">
                         <button type="submit" 
-                                class="w-8 h-8 rounded-full bg-surface-2 flex items-center justify-center border border-line hover:bg-selection hover:border-accent transition-all text-sm">
+                                class="px-3 py-1 rounded-full bg-surface-2 flex items-center justify-center border border-line hover:bg-selection hover:border-accent transition-all text-xs font-medium whitespace-nowrap">
                             {{ 'Пауза' if rt.is_active else 'Возобновить' }}
                         </button>
                     </form>
@@ -194,8 +194,9 @@
                     {% if rt.recurrence_type == 'weekly' and rt.recurrence_days %}
                         {% set days = rt.recurrence_days if rt.recurrence_days is iterable and rt.recurrence_days is not string else [] %}
                         <div class="flex gap-1">
+                            {% set _dow = {'mon':'Пн','tue':'Вт','wed':'Ср','thu':'Чт','fri':'Пт','sat':'Сб','sun':'Вс'} %}
                             {% for d in days %}
-                                <span class="px-1.5 py-0.5 bg-surface-2 rounded text-xs text-ink-3 font-bold uppercase">{{ d }}</span>
+                                <span class="px-1.5 py-0.5 bg-surface-2 rounded text-xs text-ink-3 font-bold uppercase">{{ _dow.get(d, d) }}</span>
                             {% endfor %}
                         </div>
                     {% endif %}

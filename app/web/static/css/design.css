@@ -138,7 +138,7 @@ body { background: var(--bg); color: var(--ink); font-size: 16px; }
 .text-muted-state { color: var(--ink-3); }
 ::selection { background: var(--selection); color: var(--accent-ink); }
 input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
-:disabled { color: var(--ink-3); opacity: 1; cursor: not-allowed; }
+:disabled { color: var(--ink-3); opacity: .55; cursor: not-allowed; }
 :where(button, a, summary):hover { color: var(--accent-ink); }
 :where(button, a, summary):active { background-color: var(--selection); }
 :is(button, a).bg-selection { color: var(--accent-ink); }
@@ -197,7 +197,7 @@ h3,
 :focus-visible {
   outline: 2px solid var(--accent) !important;
   outline-offset: 2px;
-  border-radius: 4px;
+  box-shadow: none !important;
 }
 
 /* Бесконечная пульсация раздражает и мешает читать — заменяем на статичный

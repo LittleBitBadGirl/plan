@@ -9,7 +9,7 @@
 {% from 'partials/icons_macros.html' import icon_check, icon_edit, icon_trash, icon_subtasks, icon_repeat, icon_bolt %}
 {% from 'partials/task_description.html' import task_description %}
 {% if tasks %}
-<div class="rounded-xl border border-line bg-surface overflow-hidden divide-y divide-line">
+<div class="rounded-xl border border-line bg-surface divide-y divide-line">
     {% for task in tasks %}
     {% set current_subtasks = subtasks_map.get(task.id, []) %}
     <div class="group px-3 py-2.5 sm:py-2 hover:bg-surface-2 transition-colors" id="task-{{ task.id }}">
