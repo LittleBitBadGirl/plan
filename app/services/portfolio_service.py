@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime
 from types import SimpleNamespace
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -267,6 +268,27 @@ async def _flow_exists(
     return result.scalar_one_or_none() is not None
 
 
+async def _flow_count(
+    db: AsyncSession,
+    portfolio_id: int,
+    flow_date: date,
+    flow_type: str,
+    amount: float,
+    description: str,
+) -> int:
+    """Сколько таких же операций уже лежит в базе (одинаковые в один день — не редкость)."""
+    result = await db.execute(
+        select(func.count()).select_from(InvestmentFlow).where(
+            InvestmentFlow.portfolio_id == portfolio_id,
+            InvestmentFlow.date == flow_date,
+            InvestmentFlow.type == flow_type,
+            InvestmentFlow.amount == amount,
+            InvestmentFlow.description == description,
+        )
+    )
+    return int(result.scalar() or 0)
+
+
 async def import_report(
     db: AsyncSession,
     portfolio_id: int,
@@ -300,6 +322,15 @@ async def import_report(
     await _upsert_snapshot(db, portfolio, snapshot_date, total_balance)
     await db.flush()
     await sync_snapshot_to_goals(db, portfolio)
+
+    # Отчёт за дату — это полный снимок. Исправленный отчёт с той же датой
+    # заменяет позиции дня: иначе бумаги, исчезнувшие из отчёта, оставались бы.
+    await db.execute(
+        delete(Position).where(
+            Position.portfolio_id == portfolio.id,
+            Position.snapshot_date == snapshot_date,
+        )
+    )
 
     positions_payload = payload.get("positions") or []
     total_market_value = sum(float(item.get("market_value") or 0) for item in positions_payload)
@@ -339,6 +370,7 @@ async def import_report(
 
     flows_inserted = 0
     flows_skipped_duplicate = 0
+    seen_in_payload: Counter = Counter()
 
     for item in payload.get("flows") or []:
         flow_type = item.get("type")
@@ -349,7 +381,11 @@ async def import_report(
         amount = float(item["amount"])
         description = _flow_description(item.get("description"))
 
-        if await _flow_exists(db, portfolio_id, flow_date, flow_type, amount, description):
+        # Одинаковые операции в один день (два одинаковых купона) — не дубли
+        # при повторном импорте. Сравниваем количество, а не «есть ли такая».
+        key = (flow_date, flow_type, amount, description)
+        seen_in_payload[key] += 1
+        if seen_in_payload[key] <= await _flow_count(db, portfolio_id, flow_date, flow_type, amount, description):
             flows_skipped_duplicate += 1
             continue
 

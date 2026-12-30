@@ -81,6 +81,16 @@ from app.models.portfolio import Portfolio
 # ИИС, Подушка, Переводы между счетами, Сбережения, Цели + Ипотека (кредит, отдельная плоскость)
 SAVINGS_CATEGORY_IDS = [37, 61, 157, 144, 159, 36]
 
+
+def _not_savings():
+    """Не сбережения и не переводы между своими счетами.
+
+    Единое правило дохода/расхода для месяца, года и прошлых периодов: такие
+    суммы не «потрачено» и не «заработано» (раньше год брал всё, а прошлые
+    периоды ещё и вычитали сбережения второй раз).
+    """
+    return or_(Transaction.category_id.is_(None), Transaction.category_id.notin_(SAVINGS_CATEGORY_IDS))
+
 # Названия месяцев для попапа «Аналитика → категория» (своя копия, чтобы не
 # тащить локальный словарь из finance_page).
 MONTH_NAMES_POPUP = {
@@ -297,8 +307,8 @@ async def finance_page(
         
         yearly_res = await db.execute(
             select(
-                func.sum(case((Transaction.amount > 0, Transaction.amount), else_=0)).label('income'),
-                func.sum(case((Transaction.amount < 0, func.abs(Transaction.amount)), else_=0)).label('expense')
+                func.sum(case(((Transaction.amount > 0) & _not_savings(), Transaction.amount), else_=0)).label('income'),
+                func.sum(case(((Transaction.amount < 0) & _not_savings(), func.abs(Transaction.amount)), else_=0)).label('expense')
             )
             .where(Transaction.date >= year_start, Transaction.date < year_end)
         )
@@ -337,8 +347,8 @@ async def finance_page(
                 py_end = dt.date(py, view_month + 1, 1)
             py_res = await db.execute(
                 select(
-                    func.sum(case((Transaction.amount > 0, Transaction.amount), else_=0)).label('income'),
-                    func.sum(case((Transaction.amount < 0, func.abs(Transaction.amount)), else_=0)).label('expense')
+                    func.sum(case(((Transaction.amount > 0) & _not_savings(), Transaction.amount), else_=0)).label('income'),
+                    func.sum(case(((Transaction.amount < 0) & _not_savings(), func.abs(Transaction.amount)), else_=0)).label('expense')
                 )
                 .where(Transaction.date >= py_start, Transaction.date < py_end)
             )
@@ -364,7 +374,7 @@ async def finance_page(
                 prev_years.append({
                     'year': py,
                     'income': py_income,
-                    'expense': py_expense_gross - py_savings,
+                    'expense': py_expense_gross,
                     'savings': py_savings
                 })
 
@@ -375,8 +385,8 @@ async def finance_page(
             fy_end = dt.date(fy + 1, 1, 1)
             fy_res = await db.execute(
                 select(
-                    func.sum(case((Transaction.amount > 0, Transaction.amount), else_=0)).label('income'),
-                    func.sum(case((Transaction.amount < 0, func.abs(Transaction.amount)), else_=0)).label('expense')
+                    func.sum(case(((Transaction.amount > 0) & _not_savings(), Transaction.amount), else_=0)).label('income'),
+                    func.sum(case(((Transaction.amount < 0) & _not_savings(), func.abs(Transaction.amount)), else_=0)).label('expense')
                 ).where(Transaction.date >= fy_start, Transaction.date < fy_end)
             )
             fy_row = fy_res.first()
@@ -401,7 +411,7 @@ async def finance_page(
                 full_years.append({
                     'year': fy,
                     'income': fy_income,
-                    'expense': fy_expense_gross - fy_savings,
+                    'expense': fy_expense_gross,
                     'savings': fy_savings
                 })
 
@@ -415,7 +425,8 @@ async def finance_page(
         for tx in transactions:
             entry = daily_map.setdefault(tx.date, {"income": 0.0, "expense": 0.0, "count": 0})
             if tx.amount > 0:
-                entry["income"] += tx.amount
+                if tx.category_id not in SAVINGS_CATEGORY_IDS:
+                    entry["income"] += tx.amount
             elif tx.category_id not in SAVINGS_CATEGORY_IDS:
                 entry["expense"] += abs(tx.amount)
             entry["count"] += 1
@@ -449,7 +460,7 @@ async def finance_page(
         }
 
         # Расчет итогов за месяц
-        total_income = sum(tx.amount for tx in transactions if tx.amount > 0)
+        total_income = sum(tx.amount for tx in transactions if tx.amount > 0 and tx.category_id not in SAVINGS_CATEGORY_IDS)
         total_expense = sum(abs(tx.amount) for tx in transactions if tx.amount < 0 and tx.category_id not in SAVINGS_CATEGORY_IDS)
         # Месячные сбережения (из investment_flows)
         month_inv_res = await db.execute(

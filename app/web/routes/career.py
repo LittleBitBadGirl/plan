@@ -63,10 +63,11 @@ RU_MONTHS = {
 }
 
 
-@router.get("/api/ai/generate-milestones", response_class=HTMLResponse)
+@router.post("/api/ai/generate-milestones", response_class=HTMLResponse)
 async def generate_milestones(request: Request, month: str = None, stage: str = "preview"):
     """Генератор Карьерного капитала: preview (быстрый поиск) -> analyze (AI).
-    
+
+    POST, а не GET: stage=analyze пишет в базу — GET менять состояние не должен.
     stage=preview: быстрый SQL-поиск, возвращает прогресс с автотриггером на analyze.
     stage=analyze: AI-анализ + сохранение + финальный результат.
     """

@@ -26,7 +26,7 @@
 {# Список задач — на всю ширину: он разведён на две половины, Работа и Личное,
    в узкой колонке они не помещаются. Справочник категорий — тоже на всю
    ширину (три карточки в 768px оставляли пустые поля). #}
-<div class="backlog-page {{ 'max-w-3xl mx-auto' if view == 'calendar' else 'wide-page' }}">
+<div class="backlog-page wide-page">
     <div class="mb-4">
         <h1 class="text-2xl font-bold text-ink">{{ page_title }}</h1>
         <p class="text-ink-3 text-sm mt-0.5">{{ view_leads.get(view, '') }}</p>

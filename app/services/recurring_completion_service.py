@@ -115,21 +115,3 @@ async def find_template_for_task(
     if len(candidates) > 1:
         logger.warning("Ambiguous recurring owner for %r on %s", title, day)
     return candidates[0] if len(candidates) == 1 else None
-
-
-async def sync_template_counters(db: AsyncSession, template: RecurringTask) -> None:
-    """Пересчитать счётчики из журнала."""
-    completed_r = await db.execute(
-        select(sqlfunc.count(RecurringCompletion.id)).where(
-            RecurringCompletion.recurring_task_id == template.id,
-            RecurringCompletion.status == "completed",
-        )
-    )
-    missed_r = await db.execute(
-        select(sqlfunc.count(RecurringCompletion.id)).where(
-            RecurringCompletion.recurring_task_id == template.id,
-            RecurringCompletion.status == "missed",
-        )
-    )
-    template.completed_count = completed_r.scalar() or 0
-    template.missed_count = missed_r.scalar() or 0

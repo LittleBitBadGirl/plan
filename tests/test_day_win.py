@@ -18,7 +18,6 @@ from app.models.recurring import RecurringTask
 from app.models.task import Task
 from app.services.day_win_service import day_wins_summary, load_day_state
 from app.services.rollover_service import rollover_overdue_tasks
-from app.web.deps import get_flow_data
 
 
 async def _wins(day=None, session=None):
@@ -243,22 +242,6 @@ async def test_day_wins_summary_and_stats_block(client, db):
     resp = await client.get("/stats")
     assert resp.status_code == 200
     assert "Дней без хвоста" in resp.text, "обзор аналитики считает дни без хвоста по day_wins"
-
-
-@pytest.mark.asyncio
-async def test_flow_marks_days_without_tail(db, planner_today):
-    """На графике потока день без хвоста помечен — не только в отдельном блоке."""
-    win_day = planner_today - timedelta(days=3)
-    db.add(DayWin(day=win_day, level="tasks", tasks_done=2, recurring_done=0))
-    await db.commit()
-
-    flow = await get_flow_data(db, "week")
-    marks = {s["iso"]: s["win"] for s in flow["series"]}
-
-    assert marks.get(win_day.isoformat()) is True
-    assert any(not value for value in marks.values()), "остальные дни помечены не должны"
-
-
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "planner_date, visible",

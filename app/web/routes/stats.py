@@ -1,7 +1,7 @@
 from datetime import date,timedelta
 from fastapi import APIRouter,Request,HTTPException,Header
 from fastapi.responses import HTMLResponse
-from app.web.deps import templates,get_flow_data
+from app.web.deps import templates
 from app.db.database import async_session
 from app.services import insights as ins
 from starlette.concurrency import run_in_threadpool
@@ -37,16 +37,3 @@ def mark(day:date,tid:int,extra:int,x_planner:str=Header()):
 @router.post('/stats/explain')
 async def ai(start:date,end:date,x_planner:str=Header(),tid:int=0):
     return await ins.explain(await run_in_threadpool(report,start,end),tid)
-
-@router.get("/api/stats/flow", response_class=HTMLResponse)
-async def get_stats_flow(request: Request, period: str = "month"):
-    """Блок «Поток задач» целиком — период переключается кнопками в шапке блока."""
-    if period not in ("week", "month", "year"):
-        period = "month"
-    async with async_session() as db:
-        flow = await get_flow_data(db, period)
-
-    return templates.TemplateResponse(request, "partials/stats_flow.html", {
-        "request": request,
-        "flow": flow,
-    })

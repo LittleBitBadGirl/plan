@@ -61,21 +61,6 @@ def planned_ahead_filter(today: Optional[date] = None):
     """
     today = today or date.today()
     return or_(Task.planned_for.is_(None), Task.planned_for > today)
-
-
-def backlog_filter():
-    """Бэклог: активное, не взятое на день (либо взятое на будущий день) и не регулярное.
-
-    Подзадачи тоже живут в бэклоге — но показываются внутри родителя.
-    """
-    return and_(
-        open_task_filter(),
-        planned_ahead_filter(),
-        Task.source.is_distinct_from("recurring"),
-        Task.item_kind == "task",
-    )
-
-
 async def take_to_day(db: AsyncSession, task: Task, day: Optional[date] = None) -> Task:
     """Взять задачу из бэклога на день.
 

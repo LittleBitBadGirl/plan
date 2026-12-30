@@ -920,21 +920,6 @@ def _local_date(moment: datetime) -> date:
     суткам. В базе Веры так лежат 36 закрытий — числа не сходились.
     """
     return _local_moment(moment).date()
-
-
-async def completed_local_moments(db: AsyncSession, start: date, end: date) -> list[datetime]:
-    """Закрытия в локальном времени: для часов и недель, тем же определением.
-
-    Часы и «темп по неделям» в блоке «Анализ Гермеса» считались SQL-функциями по
-    UTC и включали подзадачи, регулярные и покупки — «утро/вечер» были сдвинуты на
-    3 часа, а числа не сходились с карточками (разбор 07.10.2026).
-    """
-    rows = await db.execute(
-        select(Task.completed_at).where(*_completed_tasks_base_filter(start, end))
-    )
-    return [_local_moment(m) for (m,) in rows.all() if m is not None]
-
-
 async def completed_counts_by_local_day(
     db: AsyncSession, start: date, end: date
 ) -> dict[date, int]:
@@ -1275,57 +1260,6 @@ async def get_avg_completed_per_day(
     if workdays == 0:
         return 0.0, 0, start, end
     return completed_in_period / workdays, workdays, start, end
-
-
-async def get_productivity_insights(db: AsyncSession) -> dict:
-    """Карточки аналитики: одно определение «закрыто», равные окна полных дней.
-
-    Убрано (решение Веры 07.10.2026): «Темп нед.» — метрика сравнивала неделю с
-    базой, в которую входила та же неделя (всегда около 100%), и повторяла
-    отвергнутую «сколько обычно закрываю»; «Зависли» — статуса «в работе» в базе
-    нет вообще, карточка была всегда нулевой. «Рекорд» теперь берётся из того же
-    набора, что и карточка недели, а не из графика с другим определением.
-    """
-    today = date.today()
-    end_30 = today - timedelta(days=1)
-    start_30 = end_30 - timedelta(days=29)
-
-    avg, avg_workdays, avg_start, avg_end = await get_avg_completed_per_day(db, 14)
-    (cur_start, cur_end), (prev_start, prev_end) = rolling_week_windows(today)
-    completed_7d = await count_completed_tasks(
-        db, cur_start, cur_end, workdays_only=True
-    )
-    completed_prev_7d = await count_completed_tasks(
-        db, prev_start, prev_end, workdays_only=True
-    )
-    week_delta = completed_7d - completed_prev_7d
-    completed_30d = await count_completed_tasks(db, start_30, end_30, workdays_only=True)
-
-    def _period(a: date, b: date) -> str:
-        return f"{a.strftime('%d.%m')}–{b.strftime('%d.%m')}"
-
-    if week_delta > 0:
-        week_delta_label = f"+{week_delta}"
-    elif week_delta < 0:
-        week_delta_label = f"−{abs(week_delta)}"
-    else:
-        week_delta_label = "0"
-
-    return {
-        "avg_workday": int(round(avg)) if avg >= 0.5 else None,
-        "avg_workdays": avg_workdays,
-        "avg_period": _period(avg_start, avg_end),
-        "completed_7d": completed_7d,
-        "completed_prev_7d": completed_prev_7d,
-        "completed_30d": completed_30d,
-        "week_delta": week_delta,
-        "week_delta_label": week_delta_label,
-        "week_period": _period(cur_start, cur_end),
-        "week_prev_period": _period(prev_start, prev_end),
-        "month_period": _period(start_30, end_30),
-    }
-
-
 def _shopping_stats_oob(total: int, archived_count: int) -> str:
     """HTMX OOB: счётчики на странице /shopping (не внутри #shopping-list)."""
     return (
@@ -1629,146 +1563,6 @@ def _year_buckets_start(buckets: list[dict], fallback: date) -> date:
         return date(2000 + int(year), int(month), 1)
     except (ValueError, TypeError):
         return fallback
-
-
-async def get_flow_data(db: AsyncSession, period: str = "month") -> dict:
-    """Поток задач за период: прилетело, закрыто, взято — по дням, неделям, дням недели.
-
-    Вера: «сделай подсчёт, сколько добавляется в день (кроме 5) — 5 я утром выбираю,
-    а сегодня ещё 6 добавила, и не из бэклога, а прилетающих задач». Поэтому прилёт и
-    закрытия считаются ОДНИМ окном из полных дней и одним определением (корневые без
-    регулярных, локальные сутки), а баланс показывается на одной и той же основе.
-    """
-    today = date.today()
-    if period == "week":
-        end = today - timedelta(days=1)
-        start = end - timedelta(days=6)
-    elif period == "year":
-        last_full = today.replace(day=1) - timedelta(days=1)
-        start, end = _shift_months(last_full, -11), last_full
-    else:
-        end = today - timedelta(days=1)
-        start = end - timedelta(days=29)
-
-    created, same_day = await created_flow(db, start, end)
-    closed = await completed_counts_by_local_day(db, start, end)
-    # Дни без хвоста — для подсветки на графике: видно не только «сколько
-    # закрыто», но и где день был закрыт целиком.
-    from app.services.day_win_service import LEVEL_FULL, load_day_wins
-
-    wins = await load_day_wins(db, start, end)
-
-    days = []
-    cursor = start
-    while cursor <= end:
-        days.append(cursor)
-        cursor += timedelta(days=1)
-
-    max_val = max([created.get(d, 0) for d in days] + [closed.get(d, 0) for d in days] + [1])
-    series = [
-        {
-            "day": d,
-            "iso": d.isoformat(),
-            "short": f"{d.day:02d}.{d.month:02d}",
-            "created": created.get(d, 0),
-            "closed": closed.get(d, 0),
-            "weekend": is_weekend(d),
-            "win": d in wins,
-            "win_full": d in wins and wins[d].level == LEVEL_FULL,
-            "created_h": round(created.get(d, 0) / max_val * 100),
-            "closed_h": round(closed.get(d, 0) / max_val * 100),
-        }
-        for d in days
-    ]
-
-    created_total = sum(created.values())
-    closed_total = sum(closed.values())
-    workdays = count_workdays_between(start, end) or 1
-    created_workdays = sum(n for d, n in created.items() if not is_weekend(d))
-    closed_workdays = sum(n for d, n in closed.items() if not is_weekend(d))
-
-    dow_names = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
-    by_dow = [{"name": name, "created": 0, "closed": 0} for name in dow_names]
-    for d in days:
-        idx = d.weekday()
-        by_dow[idx]["created"] += created.get(d, 0)
-        by_dow[idx]["closed"] += closed.get(d, 0)
-
-    buckets: list[dict] = []
-    if period == "year":
-        cursor = start
-        while cursor <= end:
-            key = cursor.strftime("%Y-%m")
-            covered = sum(1 for d in days if d.strftime("%Y-%m") == key)
-            month_days = (_shift_months(cursor, 1) - cursor).days
-            buckets.append(
-                {
-                    "label": cursor.strftime("%m.%y"),
-                    "created": sum(n for d, n in created.items() if d.strftime("%Y-%m") == key),
-                    "closed": sum(n for d, n in closed.items() if d.strftime("%Y-%m") == key),
-                    "days": covered,
-                    "partial": covered < month_days,
-                }
-            )
-            cursor = _shift_months(cursor, 1)
-    else:
-        for d in days:
-            iso = d.isocalendar()
-            label = f"нед. {iso[1]:02d}"
-            if not buckets or buckets[-1]["label"] != label:
-                # ISO-неделя на краю окна бывает неполной: 30 дней не делятся на 7,
-                # поэтому у крайних недель стоит число дней — иначе полоска недели
-                # из одного дня сравнивается с полной неделей.
-                buckets.append({"label": label, "created": 0, "closed": 0, "days": 0})
-            buckets[-1]["created"] += created.get(d, 0)
-            buckets[-1]["closed"] += closed.get(d, 0)
-            buckets[-1]["days"] += 1
-        for row in buckets:
-            row["partial"] = row["days"] != 7
-    # MAJOR критика 07.10.2026: обе полоски строки обязаны жить на ОДНОЙ шкале.
-    # Раньше каждая нормировалась на свой максимум, и «прилетело 24 при максимуме 55»
-    # выходило короче «закрыто 33 при максимуме 50» — сравнение врало.
-    if period == "year":
-        # Полгода пустых месяцев съедали экран (задачи Веры начинаются с апреля 2026):
-        # ведущие месяцы без единого прилёта и закрытия не показываем. Если данных нет
-        # вовсе — оставляем полный год, чтобы блок не остался без периода.
-        first_with_data = next(
-            (i for i, b in enumerate(buckets) if b["created"] or b["closed"]), None
-        )
-        if first_with_data:
-            buckets = buckets[first_with_data:]
-
-    bucket_max = max(
-        [b["created"] for b in buckets] + [b["closed"] for b in buckets] + [1]
-    )
-    for row in buckets:
-        row["created_h"] = round(row["created"] / bucket_max * 100)
-        row["closed_h"] = round(row["closed"] / bucket_max * 100)
-
-    return {
-        "period": period,
-        "period_label": f"{start.strftime('%d.%m')}–{end.strftime('%d.%m')}"
-        if period != "year"
-        else f"{_year_buckets_start(buckets, start).strftime('%m.%Y')}–{end.strftime('%m.%Y')}",
-        "series": series,
-        "has_bars": any(s["created"] or s["closed"] for s in series),
-        "created_total": created_total,
-        "closed_total": closed_total,
-        "same_day_closed": same_day,
-        "weekend_created": sum(n for d, n in created.items() if is_weekend(d)),
-        "weekend_closed": sum(n for d, n in closed.items() if is_weekend(d)),
-        "created_workdays": created_workdays,
-        "closed_workdays": closed_workdays,
-        "workdays": workdays,
-        "created_per_workday": round(created_workdays / workdays, 1),
-        "closed_per_workday": round(closed_workdays / workdays, 1),
-        "balance": closed_total - created_total,
-        "by_dow": by_dow,
-        "buckets": buckets,
-        "bucket_word": "месяц" if period == "year" else "неделя",
-    }
-
-
 async def get_tasks_today(db: AsyncSession, request: Request):
     """Вспомогательная функция для получения списка задач на сегодня и их отрисовки"""
     today = date.today()
@@ -2008,7 +1802,6 @@ __all__ = [
     "load_subtasks_map",
     "repair_archived_subtasks",
     "get_avg_completed_per_day",
-    "get_productivity_insights",
     "get_tasks_today",
     "day_win_view",
     "load_today_day_state",
