@@ -15,7 +15,7 @@ async def test_stats_page_keeps_only_links_to_career_and_cycle(client):
     # Содержимое блоков на аналитику больше не рендерится.
     assert "На базе задачи" not in html
     assert "Текст для врача" not in html
-    assert "Поток задач" in html, "остальная аналитика на месте"
+    assert "Аналитика" in html, "остальная аналитика на месте"
 
 
 async def test_career_page_renders_and_exports(client):

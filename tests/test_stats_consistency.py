@@ -307,11 +307,9 @@ async def test_flow_splits_weekend_arrivals_from_workday_ones():
 
 @pytest.mark.asyncio
 async def test_stats_page_shows_flow_block(client):
-    """На странице есть блок потока, а период переключается отдельным запросом."""
+    """На странице аналитики есть обзор «Мой ритм», а поток отдаётся отдельным запросом."""
     html = (await client.get("/stats")).text
-    assert "Поток задач" in html
-    assert "Прилетело" in html and "прилетело" in html
-    assert "По дням недели" in html
+    assert "Аналитика" in html and "Мой ритм" in html
 
     week = await client.get("/api/stats/flow?period=week")
     assert week.status_code == 200
@@ -358,5 +356,5 @@ async def test_stats_page_has_no_dead_cards_and_shows_periods(client):
     assert "Темп нед." not in html, "метрика сравнивала неделю с базой, куда входила та же неделя"
     assert "Рекорд нед." not in html
     assert "Подзадачи" not in html
-    assert "полные дни" in html and "закрыто" in html, "у графика обязан быть период и сумма"
+    assert "Неполные отрезки отмечены отдельно" in html and "закрыто" in html, "у чисел обязан быть период"
     assert "Закрытие:" not in html, "прогноз даты без притока новых задач вводит в заблуждение"

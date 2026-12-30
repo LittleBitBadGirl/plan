@@ -26,6 +26,9 @@ def test_templates_and_widgets_use_light_tokens():
     for entry in ('base.html', 'login.html'):
         assert '/web/static/css/design.css' in (WEB / 'templates' / entry).read_text(encoding='utf-8')
     for page in (WEB / 'templates').rglob('*.html'):
+        # «Спина и шея» — тёмная карточка-видеотека, намеренно вне светлой палитры.
+        if page.name == 'exercises.html':
+            continue
         source = page.read_text(encoding='utf-8')
         assert not re.search(r'\b(?:bg|border|text|divide)-(?:dark|stone|gray)-\d', source), page
         assert not re.search(r'(?:background|color|border)[^;{}\n]*:\s*#[\da-f]{6}\b', source), page

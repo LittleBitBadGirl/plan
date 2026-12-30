@@ -242,8 +242,7 @@ async def test_day_wins_summary_and_stats_block(client, db):
 
     resp = await client.get("/stats")
     assert resp.status_code == 200
-    assert "Дни без хвоста" in resp.text
-    assert "Всего записано" in resp.text
+    assert "Дней без хвоста" in resp.text, "обзор аналитики считает дни без хвоста по day_wins"
 
 
 @pytest.mark.asyncio

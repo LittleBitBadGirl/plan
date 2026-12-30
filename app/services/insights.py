@@ -5,7 +5,9 @@ from collections import Counter, defaultdict
 import httpx
 from fastapi import HTTPException
 
-DB='/app/planner.db'
+_DB_URL = os.environ.get('DATABASE_URL', '')
+# В контейнере база — /app/planner.db; в тестах и на Маке путь приходит из DATABASE_URL.
+DB = _DB_URL.split(':///', 1)[1] if ':///' in _DB_URL else '/app/planner.db'
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS insight_events(seq INTEGER PRIMARY KEY,tid INT,at TEXT DEFAULT(datetime('now','localtime')),oldplan TEXT,plan TEXT,closed INT,gone INT,was_closed INT DEFAULT 0);
 CREATE TABLE IF NOT EXISTS insight_start(day TEXT);
@@ -25,12 +27,28 @@ def db():
         with c:yield c
     finally:c.close()
 
+def _ensure_schema(c):
+    c.executescript(SCHEMA)
+    if not c.execute('select * from insight_start').fetchone():
+        c.execute("insert into insight_start values(date('now','localtime'))")
+        c.execute('insert into insight_events(tid,plan,closed,gone) select id,planned_for,0,0 from tasks t where '+BASE+" and coalesce(is_archived,0)=0 and status!='выполнена'")
+        c.commit()
+
+def _has_schema(c):
+    return c.execute("select 1 from sqlite_master where type='table' and name='insight_start'").fetchone()
+
+@contextmanager
+def db():
+    c=sqlite3.connect('file:'+DB+'?mode=rw',uri=True,timeout=4);c.row_factory=sqlite3.Row
+    try:
+        if not _has_schema(c):
+            _ensure_schema(c)
+        with c:yield c
+    finally:c.close()
+
 def install():
     with db() as c:
-        c.executescript('BEGIN IMMEDIATE;'+SCHEMA)
-        if not c.execute('select * from insight_start').fetchone():
-            c.execute("insert into insight_start values(date('now','localtime'))")
-            c.execute('insert into insight_events(tid,plan,closed,gone) select id,planned_for,0,0 from tasks t where '+BASE+" and coalesce(is_archived,0)=0 and status!='выполнена'")
+        _ensure_schema(c)
 
 def lock_day():
     with db() as c:
