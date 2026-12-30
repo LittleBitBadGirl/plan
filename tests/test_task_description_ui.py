@@ -35,8 +35,6 @@ async def _make_task(db, title: str = "Задача с описанием", desc
         priority="средний",
         source="web",
         item_kind="task",
-        # Страница «Все задачи» показывает только задачи с датой: без неё
-        # задача живёт в бэклоге и в этом списке не появляется.
         due_date=date.today(),
         created_at=datetime.utcnow(),
     )
@@ -47,10 +45,10 @@ async def _make_task(db, title: str = "Задача с описанием", desc
 
 
 @pytest.mark.asyncio
-async def test_tasks_page_shows_long_description_expandable(client, db):
+async def test_backlog_shows_long_description_expandable(client, db):
     task = await _make_task(db, description=LONG_DESCRIPTION)
 
-    body = (await client.get("/tasks")).text
+    body = (await client.get("/backlog")).text
 
     # Длинное описание: две строки + переключатель, а не одна обрезанная строка.
     assert 'class="tdesc"' in body
@@ -66,7 +64,7 @@ async def test_tasks_page_shows_long_description_expandable(client, db):
 async def test_links_inside_description_are_clickable(client, db):
     await _make_task(db, description=LONG_DESCRIPTION)
 
-    body = (await client.get("/tasks")).text
+    body = (await client.get("/backlog")).text
 
     assert 'href="https://disk.yandex.ru/d/abc123"' in body
     assert 'href="https://docs.google.com/spreadsheets/d/xyz/edit"' in body
@@ -77,7 +75,7 @@ async def test_links_inside_description_are_clickable(client, db):
 async def test_short_description_has_no_toggle(client, db):
     await _make_task(db, description=SHORT_DESCRIPTION)
 
-    body = (await client.get("/tasks")).text
+    body = (await client.get("/backlog")).text
 
     assert SHORT_DESCRIPTION in body
     assert 'class="tdesc"' not in body
@@ -88,7 +86,7 @@ async def test_short_description_has_no_toggle(client, db):
 async def test_description_is_escaped(client, db):
     await _make_task(db, description="<script>alert(1)</script> и ещё немного текста")
 
-    body = (await client.get("/tasks")).text
+    body = (await client.get("/backlog")).text
 
     assert "<script>alert(1)</script>" not in body
     assert "&lt;script&gt;" in body

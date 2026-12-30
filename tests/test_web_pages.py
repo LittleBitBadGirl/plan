@@ -167,12 +167,11 @@ class TestPages:
         pos_new = response.text.index("Свежая сегодня")
         assert pos_old < pos_new
 
-    async def test_tasks_page(self, client):
-        """Страница задач"""
-        response = await client.get("/tasks")
-        assert response.status_code == 200
-        assert "text/html" in response.headers["content-type"]
-        assert "Все задачи" in response.text or "Задачи" in response.text
+    async def test_legacy_tasks_redirect(self, client):
+        for url in ("/tasks", "/tasks?status=новая"):
+            response = await client.get(url, follow_redirects=False)
+            assert response.status_code == 303
+            assert response.headers["location"] == "/backlog"
 
     async def test_backlog_page(self, client):
         """Страница бэклога"""

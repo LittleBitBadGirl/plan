@@ -88,7 +88,7 @@ class TestFlowFullLifecycle:
         assert dash_resp.status_code == 200
 
         # 3. Проверить что задача видна в общем списке
-        tasks_resp = await client.get("/tasks")
+        tasks_resp = await client.get("/backlog")
         assert tasks_resp.status_code == 200
 
         # 4. Отметить выполненной (HTMX)

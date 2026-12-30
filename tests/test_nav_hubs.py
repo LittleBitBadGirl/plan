@@ -7,7 +7,6 @@ import pytest
 pytestmark = pytest.mark.asyncio
 
 DASH_PARTS = [
-    "/tasks",
     "/reading",
     "/backlog",
     "/backlog?view=calendar",
@@ -56,7 +55,7 @@ async def test_hub_names_are_links_without_toggles(client):
         assert href in fin_block, f"{href} не внутри группы финансов"
 
 
-@pytest.mark.parametrize('url', ['/', '/finance', '/backlog', '/tasks', '/reading'])
+@pytest.mark.parametrize('url', ['/', '/finance', '/backlog', '/reading'])
 async def test_menu_always_shows_all_sections(client, url):
     html = (await client.get(url)).text
     nav = html.split('<nav ', 1)[1].split('</nav>', 1)[0]
@@ -64,6 +63,13 @@ async def test_menu_always_shows_all_sections(client, url):
     assert re.search(r'<a href="' + url + r'"[^>]*is-active', nav)
     for href in DASH_PARTS + FIN_PARTS:
         assert f'href="{href}"' in nav
+
+
+async def test_task_form_highlights_backlog(client):
+    html = (await client.get("/tasks/new")).text
+    nav = html.split('<nav ', 1)[1].split('</nav>', 1)[0]
+    assert nav.count('is-active') == 1
+    assert re.search(r'<a href="/backlog"[^>]*is-active', nav)
 
 
 async def test_task_categories_live_inside_backlog(client):
@@ -123,9 +129,9 @@ async def test_backlog_tabs_highlight_current_one(client):
 
     assert "Категории" in await _active_tab_label(page.text)
 
-async def test_tasks_link_and_sections(client):
+async def test_task_sections_without_legacy_link(client):
     html = (await client.get("/backlog")).text
-    assert re.search(r'<a href="/tasks"[^>]*>Задачи</a>', html)
+    assert 'href="/tasks"' not in html
     block = re.search(r'id="nav-tasks-children"(.*?)</div>', html, re.S)
     assert block
     for href in ("/backlog", "/backlog?view=calendar", "/backlog?view=categories"):
