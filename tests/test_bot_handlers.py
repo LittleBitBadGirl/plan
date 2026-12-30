@@ -87,3 +87,26 @@ class TestBotTaskLogic:
 
     def test_backlog_filter_has_no_date(self):
         assert len(backlog_tasks_filter()) >= 4
+
+
+@pytest.mark.asyncio
+async def test_owner_only_middleware_blocks_foreign_chats(monkeypatch):
+    """Бот отвечает только чату владельца: чужой chat_id молча отбрасывается."""
+    from types import SimpleNamespace
+    from app.bot.handlers import OwnerOnlyMiddleware
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "telegram_admin_chat_id", 111)
+    calls = {"n": 0}
+
+    async def handler(event, data):
+        calls["n"] += 1
+        return "ok"
+
+    mw = OwnerOnlyMiddleware()
+    event = lambda cid: SimpleNamespace(chat=SimpleNamespace(id=cid))
+
+    assert await mw(handler, event(222), {}) is None
+    assert calls["n"] == 0
+    assert await mw(handler, event(111), {}) == "ok"
+    assert calls["n"] == 1
