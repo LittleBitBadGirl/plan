@@ -52,6 +52,10 @@ class TestPages:
         # Календарь — первым блоком основной колонки, выше списка задач
         assert html.index(main_mark) < html.index(cal_mark) < html.index('id="tasks-list"')
         assert html.index(desktop_mark) < html.index(side_mark)
+        focus_mark = 'id="focus27" hidden class="dash-m-1 '
+        assert html.count('id="focus27"') == 1
+        assert html.index('id="tasks-list"') < html.index(side_mark) < html.index(focus_mark)
+        assert 'if(d.chosen.length){panel.remove();return}' in html
 
         # «Личное» — сворачиваемая строка, а не раскрытый пустой блок
         assert 'id="calendar-personal-block"' in html
