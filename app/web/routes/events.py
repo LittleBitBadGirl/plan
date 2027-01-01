@@ -469,6 +469,17 @@ async def events_update(
     return response
 
 
+@router.post("/api/events/{event_id}/dismiss", response_class=HTMLResponse)
+async def dismiss_week_event(request: Request, event_id: int):
+    """Убрать с главной, не меняя бронь и билеты в календаре."""
+    async with async_session() as db:
+        ev = await _load_event(db, event_id)
+        ev.hidden_from_week = 1
+        await db.commit()
+        week = await evs.week_block(db, date.today())
+    return templates.TemplateResponse(request, "partials/events_week_block.html", week)
+
+
 @router.post("/api/events/{event_id}/status", response_class=HTMLResponse)
 async def events_status(
     request: Request,
@@ -603,6 +614,7 @@ async def events_visit(
         ev.visit_date = moment
         ev.visit_time = evs.parse_time(visit_time)
         ev.status = STATUS_GOING
+        ev.hidden_from_week = 0
         await db.commit()
         board_ctx = await _board_context(db, today, month, day)
         week_ctx = await evs.week_block(db, today)

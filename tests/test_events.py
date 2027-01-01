@@ -49,6 +49,30 @@ async def _fresh_events() -> list[Event]:
 # ---------------------------------------------------------------- создание
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("booked", [False, True])
+async def test_dismiss_week_card_preserves_calendar(client, booked):
+    await client.post("/api/events/create", data=_form())
+    event = (await _fresh_events())[0]
+    url = f"/api/events/{event.id}"
+    visit = {"visit_date": TODAY.isoformat(), "visit_time": "19:00"}
+    if booked:
+        await client.post(url + "/visit", data=visit)
+    home = (await client.get("/")).text
+    assert home.index('id="events-week-block"') < home.index('id="focus27"')
+    assert url + "/dismiss" in home
+    response = await client.post(url + "/dismiss")
+    assert 'id="events-week-block"' in response.text and event.title not in response.text
+    assert event.title not in (await client.get("/")).text
+    assert event.title in (await client.get("/events")).text
+    saved = (await _fresh_events())[0]
+    assert saved.status == (STATUS_GOING if booked else STATUS_NONE)
+    assert saved.visit_date == (TODAY if booked else None)
+    assert saved.visit_time == ("19:00" if booked else None)
+    await client.post(url + "/visit", data=visit)
+    assert event.title in (await client.get("/")).text
+
+
+@pytest.mark.asyncio
 async def test_create_event_shows_up_on_page_and_dashboard(client):
     """Созданное мероприятие видно и в календаре, и в блоке недели."""
     response = await client.post("/api/events/create", data=_form())

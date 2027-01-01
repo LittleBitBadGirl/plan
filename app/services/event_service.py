@@ -601,7 +601,7 @@ async def week_block(db, today: date, limit: int = 6) -> dict:
     на дашборде и в ответе на смену статуса.
     """
     week = await load_week_events(db, today)
-    items = event_views(week, today)
+    items = event_views([ev for ev in week if not ev.hidden_from_week], today)
     return {
         "week_items": items[:limit],
         "week_more": max(0, len(items) - limit),
