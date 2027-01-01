@@ -70,6 +70,28 @@
         <div id="backlog-list">
             {% include "partials/backlog_list.html" %}
         </div>
+        <script>
+        (() => {
+            const list = document.getElementById('backlog-list');
+            const positions = new WeakMap();
+            // Молния заменяет обе колонки. Берём позицию перед самой заменой,
+            // чтобы не отменять прокрутку за время ожидания ответа.
+            list.addEventListener('htmx:beforeSwap', ({detail}) => {
+                if (detail.target === list && detail.shouldSwap &&
+                    /^\/backlog\/\d+\/plan-today$/.test(detail.pathInfo?.requestPath)) {
+                    positions.set(detail.xhr, window.scrollY);
+                }
+            });
+            function restore({detail}) {
+                const top = positions.get(detail.xhr);
+                if (top !== undefined && window.scrollY !== top) {
+                    window.scrollTo({top, behavior: 'instant'});
+                }
+            }
+            list.addEventListener('htmx:afterSwap', restore);
+            list.addEventListener('htmx:afterSettle', restore);
+        })();
+        </script>
     {% endif %}
 </div>
 
