@@ -57,7 +57,18 @@ function render(d){
  sync();
  take.onclick=async()=>{take.disabled=true;try{await api('choose',{place,day:d.day,keys:picked()})}catch(e){msg.hidden=false;msg.textContent='Не удалось подтвердить выбор. Обнови страницу.';sync();return}
   panel.remove();
-  htmx.ajax('GET','/tasks/list',{target:'#tasks-list',swap:'innerHTML'});
+  const list=document.getElementById('tasks-list');
+  const failed=()=>alert('Выбор сохранён. Не удалось обновить список задач. Обнови страницу.');
+  if(!list || !window.htmx){failed();return}
+  let refreshed=false;
+  function check(event){
+   if(event.detail.pathInfo?.requestPath==='/tasks/list') refreshed=event.detail.successful;
+  }
+  list.addEventListener('htmx:afterRequest',check);
+  try{await htmx.ajax('GET','/tasks/list',{source:list,target:list,swap:'innerHTML'})}
+  catch(e){refreshed=false}
+  finally{list.removeEventListener('htmx:afterRequest',check)}
+  if(!refreshed) failed();
  };
  ai.onclick=async()=>{ai.disabled=true;msg.hidden=false;msg.textContent='Подбираю…';let ranks=[];try{ranks=(await api('suggest',{keys:inputs().map(x=>Number(x.value))})).ranks}catch(e){}
   ai.disabled=false;if(!ranks.length){msg.textContent='ИИ не ответил. Выбери три пункта вручную.';return}
